@@ -62,10 +62,11 @@ usage_error() {
 fail_cmd() { fail "$(tf "$(gettext '%s failed (output above)')" "$*")"; }
 
 usage() {
-    local head pad
+    local head pad opts
     head=$(gettext 'Usage:')
+    opts=$(gettext '[OPTIONS]')
     pad=$(printf '%*s' "${#head}" '')
-    printf '%s %s [OPTIONS]\n%s %s --uninstall [-y] [OPTIONS]\n\n' "$head" "$PROG" "$pad" "$PROG"
+    printf '%s %s %s\n%s %s --uninstall [-y] %s\n\n' "$head" "$PROG" "$opts" "$pad" "$PROG" "$opts"
     printf '%s\n\n' "$(gettext 'Set up Homebrew in /home/linuxbrew/.linuxbrew, add the tap weegee/p94 (from GitHub)
 and the shell integration, and install the toolchain, base-devel and the check
 tools. Every step checks first whether it is already done; a second run
@@ -262,6 +263,7 @@ tap_dir() { printf '%s/Library/Taps/weegee/homebrew-p94' "$("$BREW" --repository
 
 step_prereq() {
     local id='' cmd
+    # shellcheck source=/dev/null
     [[ -r /etc/os-release ]] && id=$(. /etc/os-release && printf '%s' "${ID:-}")
     [[ $id == steamos ]] || fail "$(tf "$(gettext 'built for SteamOS, found ID=%s in /etc/os-release')" "${id:-?}")"
     ((EUID != 0)) || fail "$(gettext 'cannot run as root; run as a normal user (sudo is called when needed)')"
