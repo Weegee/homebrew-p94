@@ -191,8 +191,7 @@ def _build_parser():
         PROG,
         _("Check formula templates of a project (packaging/homebrew/*.rb) in a throwaway tap."),
         epilog=(
-            _("Examples:")
-            + "\n  p94-formula-try ~/Projects/Linux/claude-tools\n"
+            _("Examples:") + "\n  p94-formula-try ~/Projects/Linux/claude-tools\n"
             "  p94-formula-try --rev v20261104.01 ~/Projects/Linux/claude-tools claude-tools\n\n"
             + _(
                 "REPO is the folder of the source project; the templates come from a commit,\n"

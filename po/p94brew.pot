@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:14+0100\n"
+"POT-Creation-Date: 2026-12-02 12:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,21 +18,21 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: lib/p94brew/cli.py:97 lib/p94brew/cli.py:172
+#: lib/p94brew/cli.py:97 lib/p94brew/cli.py:172 bin/p94-brew-bootstrap:48
 msgid "error:"
 msgstr ""
 
-#: lib/p94brew/cli.py:101
+#: lib/p94brew/cli.py:101 bin/p94-brew-bootstrap:49
 msgid "warning:"
 msgstr ""
 
-#: lib/p94brew/cli.py:151
-#, python-format
+#: lib/p94brew/cli.py:151 bin/p94-brew-bootstrap:128
+#, python-format, sh-printf-format
 msgid "unknown option: %s"
 msgstr ""
 
-#: lib/p94brew/cli.py:152
-#, python-format
+#: lib/p94brew/cli.py:152 bin/p94-brew-bootstrap:133
+#, python-format, sh-printf-format
 msgid "unexpected argument: %s"
 msgstr ""
 
@@ -46,8 +46,8 @@ msgstr ""
 msgid "invalid value %(value)s for %(option)s; allowed: %(allowed)s"
 msgstr ""
 
-#: lib/p94brew/cli.py:172
-#, python-format
+#: lib/p94brew/cli.py:172 bin/p94-brew-bootstrap:58
+#, python-format, sh-printf-format
 msgid "Help: %s --help"
 msgstr ""
 
@@ -55,40 +55,40 @@ msgstr ""
 msgid "Usage: "
 msgstr ""
 
-#: lib/p94brew/cli.py:211
+#: lib/p94brew/cli.py:212 bin/p94-brew-bootstrap:92
 msgid "Details:"
 msgstr ""
 
-#: lib/p94brew/cli.py:223
-#, python-format
+#: lib/p94brew/cli.py:225 bin/p94-brew-bootstrap:87
+#, python-format, sh-printf-format
 msgid "Full help: %s --help all"
 msgstr ""
 
-#: lib/p94brew/cli.py:241
+#: lib/p94brew/cli.py:243
 msgid "Options"
 msgstr ""
 
-#: lib/p94brew/cli.py:242
+#: lib/p94brew/cli.py:244 bin/p94-brew-bootstrap:80
 msgid "print errors only"
 msgstr ""
 
-#: lib/p94brew/cli.py:243
+#: lib/p94brew/cli.py:245 bin/p94-brew-bootstrap:81
 msgid "print more"
 msgstr ""
 
-#: lib/p94brew/cli.py:248
+#: lib/p94brew/cli.py:250
 msgid "color: auto, always or never (default: auto)"
 msgstr ""
 
-#: lib/p94brew/cli.py:250
+#: lib/p94brew/cli.py:252 bin/p94-brew-bootstrap:83
 msgid "show this help"
 msgstr ""
 
-#: lib/p94brew/cli.py:253
+#: lib/p94brew/cli.py:255 bin/p94-brew-bootstrap:84
 msgid "show the version"
 msgstr ""
 
-#: lib/p94brew/cli.py:272
+#: lib/p94brew/cli.py:274
 #, python-format
 msgid "%s: canceled"
 msgstr ""
@@ -185,23 +185,23 @@ msgstr ""
 
 #: lib/p94brew/formula_try.py:194 lib/p94brew/links.py:571
 #: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:391
-#: lib/p94brew/toolchain.py:477
+#: lib/p94brew/toolchain.py:477 bin/p94-brew-bootstrap:85
 msgid "Examples:"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:198
+#: lib/p94brew/formula_try.py:197
 msgid ""
 "REPO is the folder of the source project; the templates come from a commit,\n"
 "not from the working folder."
 msgstr ""
 
-#: lib/p94brew/formula_try.py:202
+#: lib/p94brew/formula_try.py:201
 msgid ""
 "Exit status: 0 all checks passed, 1 check failed or error,\n"
 "2 wrong usage."
 msgstr ""
 
-#: lib/p94brew/formula_try.py:205
+#: lib/p94brew/formula_try.py:204
 msgid ""
 "Runs brew style, brew audit, brew install --build-from-source, brew test and "
 "brew p94-link --dry-run in the throwaway tap p94try/try; --keep leaves it in "
@@ -209,47 +209,47 @@ msgid ""
 "convention.md."
 msgstr ""
 
-#: lib/p94brew/formula_try.py:210
+#: lib/p94brew/formula_try.py:209
 msgid "[OPTIONS] REPO [FORMULA ...]"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:211 lib/p94brew/links.py:586
+#: lib/p94brew/formula_try.py:210 lib/p94brew/links.py:586
 #: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:409
 msgid "Arguments"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:212
+#: lib/p94brew/formula_try.py:211
 msgid "REPO"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:212
+#: lib/p94brew/formula_try.py:211
 msgid "folder of the source project"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:216 lib/p94brew/links.py:590
+#: lib/p94brew/formula_try.py:215 lib/p94brew/links.py:590
 #: lib/p94brew/links.py:649 lib/p94brew/sync.py:480
 msgid "FORMULA"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:217
+#: lib/p94brew/formula_try.py:216
 msgid "only these templates (default: all)"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:219 lib/p94brew/links.py:593
+#: lib/p94brew/formula_try.py:218 lib/p94brew/links.py:593
 #: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:413
 #: lib/p94brew/toolchain.py:507
 msgid "Actions"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:220
+#: lib/p94brew/formula_try.py:219
 msgid "REV"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:220
+#: lib/p94brew/formula_try.py:219
 msgid "commit instead of HEAD"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:221
+#: lib/p94brew/formula_try.py:220
 msgid "keep the throwaway tap and formulas"
 msgstr ""
 
@@ -578,7 +578,7 @@ msgstr ""
 msgid "replaced by steamos-unattended-upgrades"
 msgstr ""
 
-#: lib/p94brew/migrate.py:259
+#: lib/p94brew/migrate.py:259 bin/p94-brew-bootstrap:476
 msgid "installed"
 msgstr ""
 
@@ -894,8 +894,9 @@ msgstr ""
 msgid "%(command)s exited with %(code)d: %(error)s"
 msgstr ""
 
-#: lib/p94brew/runner.py:81
-#, python-format
+#: lib/p94brew/runner.py:81 bin/p94-brew-bootstrap:828
+#: bin/p94-brew-bootstrap:841
+#, python-format, sh-printf-format
 msgid "would run: %s"
 msgstr ""
 
@@ -1448,4 +1449,654 @@ msgstr ""
 
 #: lib/p94brew/toolchain.py:509
 msgid "show the steps, change nothing"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:39
+msgid "WARNING"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:62 bin/p94-brew-bootstrap:830
+#: bin/p94-brew-bootstrap:843
+#, sh-printf-format
+msgid "%s failed (output above)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:66
+msgid "Usage:"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:69
+msgid ""
+"Set up Homebrew in /home/linuxbrew/.linuxbrew, add the tap weegee/p94 (from "
+"GitHub)\n"
+"and the shell integration, and install the toolchain, base-devel and the "
+"check\n"
+"tools. Every step checks first whether it is already done; a second run\n"
+"changes nothing."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:73
+msgid "Options:"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:74
+msgid "show every step, change nothing"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:75
+msgid "push the chezmoi commit too"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:76
+msgid "skip the shell integration"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:77
+msgid "add the tap from the project folder instead of GitHub"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:78
+msgid "remove everything it created"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:79
+msgid "do not ask for confirmation"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:82
+msgid "auto, always or never"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:86
+msgid "Exit status: 0 success, 1 error, 2 invalid usage."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:93
+msgid ""
+"The nine steps: prerequisites, folder, Homebrew, tap, shell integration, "
+"toolchain,\n"
+"Brewfile, check tools, final check. It needs sudo once, for /home/linuxbrew."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:95
+msgid ""
+"With --uninstall it removes Homebrew with all formulas and /home/linuxbrew, "
+"including\n"
+"data under var; the project folder stays. Page: docs/homebrew-einrichten.md."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:119
+#, sh-printf-format
+msgid "--color expects auto, always or never, not '%s'"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:122
+msgid "--color expects auto, always or never"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:135
+#, sh-printf-format
+msgid "HOMEBREW_P94_COLOR expects auto, always or never, not '%s'"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:151
+msgid "aborted"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:163
+msgid "no confirmation possible without a terminal; --yes confirms"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:166
+msgid "[y/N]"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:209
+#, sh-printf-format
+msgid "%s could not be downloaded (%s); check the network"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:211
+#, sh-printf-format
+msgid ""
+"the checksum of %s differs from the expected one; nothing was run; check the "
+"commit and sha256 in the script"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:226
+#, sh-printf-format
+msgid "Step %d/%d: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:244
+#, sh-printf-format
+msgid "internal error: step %s reported no result"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:251
+#, sh-printf-format
+msgid "Dry run finished: %d step would change something, %d already done."
+msgid_plural ""
+"Dry run finished: %d steps would change something, %d already done."
+msgstr[0] ""
+msgstr[1] ""
+
+#: bin/p94-brew-bootstrap:254
+#, sh-printf-format
+msgid "Finished: %d step changed, %d already done."
+msgid_plural "Finished: %d steps changed, %d already done."
+msgstr[0] ""
+msgstr[1] ""
+
+#: bin/p94-brew-bootstrap:266
+#, sh-printf-format
+msgid "built for SteamOS, found ID=%s in /etc/os-release"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:267
+msgid "cannot run as root; run as a normal user (sudo is called when needed)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:269
+#, sh-printf-format
+msgid "command %s is missing; Homebrew cannot be set up without it"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:271
+msgid "/usr/bin/python3 is missing; the brew commands of the tap need it"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:272
+msgid "met"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:280
+#, sh-printf-format
+msgid "already present (%s, owner %s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:282
+#, sh-printf-format
+msgid "would create %s (with sudo)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:284
+#, sh-printf-format
+msgid "sudo is required to create /home/linuxbrew; run in a terminal: sudo %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:286
+#, sh-printf-format
+msgid "created (%s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:292
+#, sh-printf-format
+msgid "already installed (%s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:294
+#, sh-printf-format
+msgid "would install (install.sh from commit %s, the checksum is verified)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:297
+msgid "Downloading and installing Homebrew; this takes a few minutes."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:301
+#, sh-printf-format
+msgid "%s is missing after the installation"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:303 bin/p94-brew-bootstrap:475
+#, sh-printf-format
+msgid "%s failed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:305
+#, sh-printf-format
+msgid "installed (%s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:328
+#, sh-printf-format
+msgid "would add from %s (Homebrew is still missing)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:334
+#, sh-printf-format
+msgid "would add from %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:339
+#, sh-printf-format
+msgid "added from %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:344
+#, sh-printf-format
+msgid "the tap clone %s has uncommitted changes; check with: git -C %s status"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:350 bin/p94-brew-bootstrap:360
+#, sh-printf-format
+msgid "already added (%s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:356
+#, sh-printf-format
+msgid "the tap clone %s cannot be fast-forwarded; check with: git -C %s status"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:362
+#, sh-printf-format
+msgid "fast-forwarded to %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:366
+#, sh-printf-format
+msgid "would switch origin to %s (currently %s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:376
+#, sh-printf-format
+msgid "origin switched to %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:398
+#, sh-printf-format
+msgid ""
+"gcc is missing under %s/opt/gcc; run brew install --skip-post-install gcc "
+"first"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:410
+msgid ""
+"would set up gcc, steamos-sysroot and the toolchain (Homebrew is still "
+"missing)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:416
+msgid "tap"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:417
+msgid "install gcc"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:418
+msgid "pin gcc"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:419
+msgid "install steamos-sysroot"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:424 bin/p94-brew-bootstrap:452
+#: bin/p94-brew-bootstrap:688
+msgid "already set up"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:426
+#, sh-printf-format
+msgid "would set up (%s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:433
+msgid "mirror formulas refreshed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:435
+msgid "Downloading gcc; this takes a few minutes."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:437
+msgid "gcc installed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:441
+msgid "gcc pinned"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:445
+msgid "steamos-sysroot installed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:449
+msgid "setup"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:456
+#, sh-printf-format
+msgid "set up (%s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:463
+msgid "would install the Brewfile (Homebrew is still missing)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:467
+msgid "already installed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:469
+#, sh-printf-format
+msgid "would install (brew bundle install --file %s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:471
+msgid ""
+"Installing the Brewfile; this takes several minutes, depending on the "
+"network."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:473
+#, sh-printf-format
+msgid ""
+"%s failed (output above); run the bootstrap again after fixing the cause"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:507
+msgid "would load the check tools (Homebrew is still missing)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:509
+msgid "already loaded"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:511
+msgid "would load Ruby gems for brew style, audit and test"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:513
+msgid ""
+"Downloading and compiling the Ruby gems for brew style, audit and test; this "
+"takes a few minutes."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:517
+#, sh-printf-format
+msgid ""
+"bundle install for the check tools failed (output above); check gcc and make "
+"under %s/bin"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:521 bin/p94-brew-bootstrap:523
+#, sh-printf-format
+msgid "%s reports findings (output above)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:524
+msgid "loaded"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:530
+msgid "skipped (Homebrew is still missing)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:534
+msgid "brew doctor and brew p94-toolchain check skipped in the dry run"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:539
+msgid "brew doctor reports no findings"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:541
+msgid "brew doctor reports findings (above)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:543
+msgid ""
+"brew p94-toolchain check reports findings; details: brew p94-toolchain check"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:544
+msgid "Open a new shell: exec bash -l"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:587
+msgid ""
+"chezmoi is missing; the shell integration cannot be set up without it (--no-"
+"chezmoi skips it)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:590
+#, sh-printf-format
+msgid "the chezmoi source %s is not in a Git repository"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:616
+#, sh-printf-format
+msgid ""
+"the chezmoi source has uncommitted changes; commit or discard them first "
+"(git -C %s status)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:618
+#, sh-printf-format
+msgid "%s differs from the chezmoi source; check with: chezmoi diff %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:634
+#, sh-printf-format
+msgid ""
+"git push failed; the commit stays local; push later with: git -C %s push"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:645
+#, sh-printf-format
+msgid "would copy: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:646
+#, sh-printf-format
+msgid "would insert block: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:647
+#, sh-printf-format
+msgid "would apply: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:648
+#, sh-printf-format
+msgid "would push: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:649 bin/p94-brew-bootstrap:893
+#, sh-printf-format
+msgid "would delete: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:650
+#, sh-printf-format
+msgid "would remove block: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:664
+msgid "skipped (--no-chezmoi)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:694 bin/p94-brew-bootstrap:768
+#, sh-printf-format
+msgid "would commit: %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:697
+#, sh-printf-format
+msgid "would set up the integration (%d step, see above)"
+msgid_plural "would set up the integration (%d steps, see above)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bin/p94-brew-bootstrap:704
+msgid "applied (chezmoi apply)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:708
+msgid "pushed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:730
+#, sh-printf-format
+msgid ""
+"anchor for the block not found in %s (line \"fi\" after environment-d-"
+"generator); nothing written"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:742
+#, sh-printf-format
+msgid "set up (chezmoi commit %s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:748 bin/p94-brew-bootstrap:763
+msgid "already done (no shell integration was set up)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:770
+#, sh-printf-format
+msgid "would remove the integration (%d step, see above)"
+msgid_plural "would remove the integration (%d steps, see above)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bin/p94-brew-bootstrap:799
+#, sh-printf-format
+msgid "removed (chezmoi commit %s)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:807
+msgid "Prerequisites"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:807
+msgid "Prefix"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:807
+msgid "Tap"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:807
+msgid "Shell integration"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:807
+msgid "Toolchain"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:808
+msgid "Check tools"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:808
+msgid "Finish"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:809
+msgid "Confirmation"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:809
+msgid "Links"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:809
+msgid "Shell"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:809
+msgid "Trust"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:809
+msgid "Folders"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:809
+msgid "State"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:816
+#, sh-printf-format
+msgid "would ask: remove Homebrew with all formulas from %s?"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:817
+#, sh-printf-format
+msgid "Remove Homebrew with all formulas from %s?"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:818
+msgid "confirmed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:820
+msgid "Aborted; nothing changed."
+msgstr ""
+
+#: bin/p94-brew-bootstrap:831
+msgid "links removed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:834
+msgid "already done (brew p94-link not present)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:844
+#, sh-printf-format
+msgid "trust for %s removed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:847
+msgid "already done (tap not added)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:853 bin/p94-brew-bootstrap:867
+#: bin/p94-brew-bootstrap:891
+msgid "already removed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:855
+#, sh-printf-format
+msgid "would download uninstall.sh from commit %s, verify and run it"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:861
+msgid "Homebrew removed"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:870
+#, sh-printf-format
+msgid "would remove once Homebrew is gone: %s and /home/linuxbrew (with sudo)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:872
+#, sh-printf-format
+msgid "%s is not empty and stays; check the contents with: ls -A %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:873
+msgid "not removed (not empty)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:875
+#, sh-printf-format
+msgid "would remove: %s and /home/linuxbrew (with sudo)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:880
+#, sh-printf-format
+msgid "sudo is required to remove /home/linuxbrew; run in a terminal: sudo %s"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:881
+msgid "removed (/home/linuxbrew)"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:896
+#, sh-printf-format
+msgid "deleted: %s"
 msgstr ""

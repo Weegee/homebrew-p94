@@ -14,7 +14,6 @@ DOMAIN = "p94brew"
 LOCALEDIR = Path(__file__).resolve().parent.parent.parent / "locale"
 
 
-
 def _translation() -> gettext.NullTranslations:
     """Looked up on every call: ``env.restore_user_env`` sets LANG and friends after the import."""
     return gettext.translation(

@@ -79,12 +79,12 @@ class TapStepTest(unittest.TestCase):
 
     def test_fresh_dry_run_names_github_not_the_project(self):
         out = self.step(dry_run=True)
-        self.assertEqual(out, f"würde|würde einbinden aus {self.github}")
+        self.assertEqual(out, f"would|would add from {self.github}")
         self.assertEqual(self.log.read_text(), "")
 
     def test_fresh_taps_from_github(self):
         out = self.step(dry_run=False)
-        self.assertEqual(out, f"geändert|eingebunden aus {self.github}")
+        self.assertEqual(out, f"changed|added from {self.github}")
         self.assertEqual(
             self.log.read_text().splitlines(),
             [f"tap weegee/p94 {self.github}", "trust --tap weegee/p94"],
@@ -92,7 +92,7 @@ class TapStepTest(unittest.TestCase):
 
     def test_fresh_from_project_taps_from_the_folder(self):
         out = self.step(dry_run=False, from_project=True)
-        self.assertEqual(out, f"geändert|eingebunden aus {self.project}")
+        self.assertEqual(out, f"changed|added from {self.project}")
         self.assertIn(f"tap weegee/p94 {self.project}", self.log.read_text())
 
     def test_tap_on_github_stays_in_dry_run_and_run(self):
@@ -100,7 +100,7 @@ class TapStepTest(unittest.TestCase):
         for dry_run in (True, False):
             with self.subTest(dry_run=dry_run):
                 out = self.step(dry_run=dry_run)
-                self.assertTrue(out.startswith("erledigt|schon eingebunden"), out)
+                self.assertTrue(out.startswith("done|already added"), out)
                 self.assertEqual(self.origin(), str(self.github))
 
     def test_url_spelling_is_not_a_difference(self):
@@ -115,28 +115,28 @@ class TapStepTest(unittest.TestCase):
             with self.subTest(origin=origin):
                 git(self.tap, "remote", "set-url", "origin", origin)
                 out = self.step(dry_run=True, url=want)
-                self.assertTrue(out.startswith("erledigt|schon eingebunden"), out)
+                self.assertTrue(out.startswith("done|already added"), out)
 
     def test_tap_on_project_is_reported_and_switched_to_github(self):
         self.clone_tap(str(self.project))
         out = self.step(dry_run=True)
         self.assertEqual(
-            out, f"würde|würde origin umstellen auf {self.github} (bisher {self.project})"
+            out, f"would|would switch origin to {self.github} (currently {self.project})"
         )
         self.assertEqual(self.origin(), str(self.project))
         out = self.step(dry_run=False)
-        self.assertEqual(out, f"geändert|origin umgestellt auf {self.github}")
+        self.assertEqual(out, f"changed|origin switched to {self.github}")
         self.assertEqual(self.origin(), str(self.github))
 
     def test_from_project_keeps_a_tap_on_the_project(self):
         self.clone_tap(str(self.project))
         out = self.step(dry_run=True, from_project=True)
-        self.assertTrue(out.startswith("erledigt|schon eingebunden"), out)
+        self.assertTrue(out.startswith("done|already added"), out)
 
     def test_from_project_switches_a_tap_on_github(self):
         self.clone_tap(str(self.github))
         out = self.step(dry_run=False, from_project=True)
-        self.assertEqual(out, f"geändert|origin umgestellt auf {self.project}")
+        self.assertEqual(out, f"changed|origin switched to {self.project}")
         self.assertEqual(self.origin(), str(self.project))
 
 

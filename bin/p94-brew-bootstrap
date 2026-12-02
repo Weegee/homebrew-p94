@@ -10,6 +10,22 @@ SCRIPT=$(readlink -f "${BASH_SOURCE[0]}")
 PROJECT_DIR=$(dirname "$(dirname "$SCRIPT")")
 VERSION=$(<"$PROJECT_DIR/VERSION")
 
+# Translations: the catalog p94brew lives in <project>/locale; without gettext the English texts stay.
+TEXTDOMAIN=p94brew
+TEXTDOMAINDIR=${TEXTDOMAINDIR:-$PROJECT_DIR/locale}
+export TEXTDOMAIN TEXTDOMAINDIR
+if ! command -v gettext >/dev/null 2>&1; then
+    gettext() { printf '%s' "$1"; }
+    ngettext() { if (($3 == 1)); then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+fi
+# tf FORMAT ARG...: printf with a translated format.
+tf() {
+    local fmt=$1
+    shift
+    # shellcheck disable=SC2059
+    printf "$fmt" "$@"
+}
+
 PREFIX=/home/linuxbrew/.linuxbrew
 BREW=$PREFIX/bin/brew
 TAP=weegee/p94
@@ -20,7 +36,7 @@ INSTALL_SHA256=5f333bbe53bc490e51e7ccb1df8779b3dd6ee73a1a7379efda216edb08ccb148
 UNINSTALL_SHA256=60cd24138f98095ae6e34fd5e5fae46a0f04971ef6ebb12cea6dac7bc681d25e
 RAW_URL=https://raw.githubusercontent.com/Homebrew/install/$INSTALL_COMMIT
 
-RED='' YEL='' GRN='' BLD='' OFF='' OK='OK' WARN='WARNUNG'
+RED='' YEL='' GRN='' BLD='' OFF='' OK='OK' WARN="$(gettext 'WARNING')"
 # Deviation from FAR-4: the program setting is HOMEBREW_P94_COLOR, shared with the brew commands.
 COLOR=${HOMEBREW_P94_COLOR:-auto}
 use_color() { # $1: file descriptor
@@ -29,8 +45,8 @@ use_color() { # $1: file descriptor
     [[ -z ${FORCE_COLOR:-} || $FORCE_COLOR == 0 ]] || return 0
     [[ ${TERM:-dumb} != dumb && -t $1 ]]
 }
-err() { printf '%s: %sFehler:%s %s\n' "$PROG" "$RED" "$OFF" "$*" >&2; }
-warn() { printf '%s: %sWarnung:%s %s\n' "$PROG" "$YEL" "$OFF" "$*" >&2; }
+err() { printf '%s: %s%s%s %s\n' "$PROG" "$RED" "$(gettext 'error:')" "$OFF" "$*" >&2; }
+warn() { printf '%s: %s%s%s %s\n' "$PROG" "$YEL" "$(gettext 'warning:')" "$OFF" "$*" >&2; }
 note() { ((QUIET)) || printf '%s%s%s %s\n' "$GRN" "$OK" "$OFF" "$*" >&2; }
 info() { ((QUIET)) || printf '%s\n' "$*" >&2; }
 fail() {
@@ -39,57 +55,45 @@ fail() {
 }
 usage_error() {
     err "$@"
-    printf 'Hilfe: %s --help\n' "$PROG" >&2
+    tf "$(gettext 'Help: %s --help')\n" "$PROG" >&2
     exit 2
 }
-plural() { if (($1 == 1)); then printf '%s %s' "$1" "$2"; else printf '%s %s' "$1" "$3"; fi; }
+# fail_cmd COMMAND: the command failed, its output is above.
+fail_cmd() { fail "$(tf "$(gettext '%s failed (output above)')" "$*")"; }
 
 usage() {
-    cat <<'EOF'
-Aufruf: p94-brew-bootstrap [OPTIONEN]
-        p94-brew-bootstrap --uninstall [-y] [OPTIONEN]
-
-Richtet Homebrew in /home/linuxbrew/.linuxbrew ein, bindet
-den Tap weegee/p94 (von GitHub) und die Shell ein und
-installiert Toolchain, base-devel und die Prüfwerkzeuge.
-Jeder Schritt prüft zuerst, ob er schon erledigt ist;
-ein zweiter Lauf ändert nichts.
-
-Optionen:
-  -n, --dry-run      zeigt jeden Schritt, ändert nichts
-      --push         auch den chezmoi-Commit pushen
-      --no-chezmoi   Shell-Einbindung überspringen
-      --tap-from-project
-                     Tap aus dem Projektordner statt GitHub
-      --uninstall    alles entfernen, was er angelegt hat
-  -y, --yes          ohne Rückfrage
-  -q, --quiet        nur Fehler ausgeben
-  -v, --verbose      mehr ausgeben
-      --color=WANN   auto, always oder never
-  -h, --help         diese Hilfe
-  -V, --version      Version
-
-Beispiele:
-  p94-brew-bootstrap --dry-run
-  p94-brew-bootstrap --push
-  p94-brew-bootstrap --uninstall --dry-run
-
-Exit-Status: 0 Erfolg, 1 Fehler, 2 falscher Aufruf.
-
-Alle Einzelheiten: p94-brew-bootstrap --help all
-EOF
+    local head pad
+    head=$(gettext 'Usage:')
+    pad=$(printf '%*s' "${#head}" '')
+    printf '%s %s [OPTIONS]\n%s %s --uninstall [-y] [OPTIONS]\n\n' "$head" "$PROG" "$pad" "$PROG"
+    printf '%s\n\n' "$(gettext 'Set up Homebrew in /home/linuxbrew/.linuxbrew, add the tap weegee/p94 (from GitHub)
+and the shell integration, and install the toolchain, base-devel and the check
+tools. Every step checks first whether it is already done; a second run
+changes nothing.')"
+    printf '%s\n' "$(gettext 'Options:')"
+    printf '  %-18s %s\n' '-n, --dry-run' "$(gettext 'show every step, change nothing')"
+    printf '  %-18s %s\n' '    --push' "$(gettext 'push the chezmoi commit too')"
+    printf '  %-18s %s\n' '    --no-chezmoi' "$(gettext 'skip the shell integration')"
+    printf '      %s\n%21s%s\n' '--tap-from-project' '' "$(gettext 'add the tap from the project folder instead of GitHub')"
+    printf '  %-18s %s\n' '    --uninstall' "$(gettext 'remove everything it created')"
+    printf '  %-18s %s\n' '-y, --yes' "$(gettext 'do not ask for confirmation')"
+    printf '  %-18s %s\n' '-q, --quiet' "$(gettext 'print errors only')"
+    printf '  %-18s %s\n' '-v, --verbose' "$(gettext 'print more')"
+    printf '  %-18s %s\n' '    --color=WHEN' "$(gettext 'auto, always or never')"
+    printf '  %-18s %s\n' '-h, --help' "$(gettext 'show this help')"
+    printf '  %-18s %s\n\n' '-V, --version' "$(gettext 'show the version')"
+    printf '%s\n  %s --dry-run\n  %s --push\n  %s --uninstall --dry-run\n\n' "$(gettext 'Examples:')" "$PROG" "$PROG" "$PROG"
+    printf '%s\n\n' "$(gettext 'Exit status: 0 success, 1 error, 2 invalid usage.')"
+    printf '%s\n' "$(tf "$(gettext 'Full help: %s --help all')" "$PROG")"
 }
 
 usage_all() {
     usage
-    cat <<'EOF'
-
-Einzelheiten:
-Die neun Schritte: Voraussetzungen, Verzeichnis, Homebrew, Tap, Shell-Einbindung, Toolchain,
-Brewfile, Prüfwerkzeuge, Abschlussprüfung. sudo braucht er einmal für /home/linuxbrew.
---uninstall entfernt Homebrew samt aller Formeln und /home/linuxbrew, auch Daten unter var;
-der Projektordner bleibt. Seite: docs/homebrew-einrichten.md.
-EOF
+    printf '\n%s\n' "$(gettext 'Details:')"
+    printf '%s\n' "$(gettext 'The nine steps: prerequisites, folder, Homebrew, tap, shell integration, toolchain,
+Brewfile, check tools, final check. It needs sudo once, for /home/linuxbrew.')"
+    printf '%s\n' "$(gettext 'With --uninstall it removes Homebrew with all formulas and /home/linuxbrew, including
+data under var; the project folder stays. Page: docs/homebrew-einrichten.md.')"
 }
 
 DRY_RUN=0 QUIET=0 VERBOSE=0 YES=0 PUSH=0 NO_CHEZMOI=0 UNINSTALL=0 TAP_FROM_PROJECT=0
@@ -112,23 +116,23 @@ while (($#)); do
         --color=*)
             COLOR=${1#*=}
             [[ $COLOR =~ ^(auto|always|never)$ ]] ||
-                usage_error "--color erwartet auto, always oder never, nicht '$COLOR'"
+                usage_error "$(tf "$(gettext "--color expects auto, always or never, not '%s'")" "$COLOR")"
             ;;
         --color)
-            [[ $# -ge 2 ]] || usage_error "--color erwartet auto, always oder never"
+            [[ $# -ge 2 ]] || usage_error "$(gettext '--color expects auto, always or never')"
             set -- "--color=$2" "${@:3}"
             continue
             ;;
         --) shift; args+=("$@"); break ;;
         -[!-]?*) set -- "${1:0:2}" "-${1:2}" "${@:2}"; continue ;; # -qn becomes -q -n
-        -*) usage_error "unbekannte Option: $1" ;;
+        -*) usage_error "$(tf "$(gettext 'unknown option: %s')" "$1")" ;;
         *) args+=("$1") ;;
     esac
     shift
 done
-((${#args[@]} == 0)) || usage_error "unerwartetes Argument: ${args[0]}"
+((${#args[@]} == 0)) || usage_error "$(tf "$(gettext 'unexpected argument: %s')" "${args[0]}")"
 [[ $COLOR =~ ^(auto|always|never)$ ]] ||
-    usage_error "HOMEBREW_P94_COLOR erwartet auto, always oder never, nicht '$COLOR'"
+    usage_error "$(tf "$(gettext "HOMEBREW_P94_COLOR expects auto, always or never, not '%s'")" "$COLOR")"
 
 if use_color 2; then RED=$'\e[31m' YEL=$'\e[33m' GRN=$'\e[32m' BLD=$'\e[1m' OFF=$'\e[0m'; fi
 case ${LC_ALL:-${LC_CTYPE:-${LANG:-}}} in
@@ -144,7 +148,7 @@ cleanup() {
 }
 on_signal() { # $1: INT or TERM
     trap - "$1"
-    printf '\n%s: abgebrochen\n' "$PROG" >&2
+    printf '\n%s: %s\n' "$PROG" "$(gettext 'aborted')" >&2
     cleanup
     kill -s "$1" "$$"
 }
@@ -156,10 +160,10 @@ trap 'on_signal TERM' TERM
 
 confirm() { # $1: question; default no (EIN-1, EIN-3, GEF-2)
     ((YES)) && return 0
-    [[ -t 0 && -t 2 ]] || usage_error "Rückfrage ohne Terminal nicht möglich; --yes bestätigt"
+    [[ -t 0 && -t 2 ]] || usage_error "$(gettext 'no confirmation possible without a terminal; --yes confirms')"
     local a
     while :; do
-        read -r -p "$1 [j/N] " a || return 1
+        read -r -p "$1 $(gettext '[y/N]') " a || return 1
         case ${a,,} in
             j | ja | y | yes) return 0 ;;
             '' | n | nein | no) return 1 ;;
@@ -180,8 +184,8 @@ run() {
     fi
 }
 
-# as_root WHY COMMAND...: sudo without a prompt where possible, with a prompt on a terminal, else an error
-# that carries the command to copy.
+# as_root FORMAT COMMAND...: sudo without a prompt where possible, with a prompt on a terminal, else an error
+# whose translated FORMAT carries the command to copy as %s.
 as_root() {
     local why=$1
     shift
@@ -190,7 +194,7 @@ as_root() {
     elif [[ -t 0 && -t 2 ]]; then
         run sudo "$@"
     else
-        fail "sudo nötig, um $why. Im Terminal ausführen: sudo $*"
+        fail "$(tf "$why" "$*")"
     fi
 }
 
@@ -202,55 +206,53 @@ need_tmp() {
 download_checked() {
     local url=$1 file=$2 sha=$3 name
     name=$(basename "$file")
-    curl -fsSL --retry 3 -o "$file" "$url" || fail "$name ließ sich nicht laden ($url); Netzwerk prüfen."
+    curl -fsSL --retry 3 -o "$file" "$url" || fail "$(tf "$(gettext '%s could not be downloaded (%s); check the network')" "$name" "$url")"
     printf '%s  %s\n' "$sha" "$file" | sha256sum -c --quiet >/dev/null 2>&1 ||
-        fail "$name hat eine andere Prüfsumme als erwartet; nichts ausgeführt. Commit und sha256 im Skript prüfen."
+        fail "$(tf "$(gettext 'the checksum of %s differs from the expected one; nothing was run; check the commit and sha256 in the script')" "$name")"
 }
 
 CHANGED=0 DONE=0 RESULT='' STATE=''
-result_changed() { STATE=geändert RESULT=$1; }
-result_done() { STATE=erledigt RESULT=$1; }
-result_checked() { STATE=geprüft RESULT=$1; }
-result_would() { STATE=würde RESULT=$1; }
-result_warning() { STATE=warnung RESULT=$1; }
+result_changed() { STATE=changed RESULT=$1; }
+result_done() { STATE='done' RESULT=$1; }
+result_checked() { STATE=checked RESULT=$1; }
+result_would() { STATE=would RESULT=$1; }
+result_warning() { STATE=warning RESULT=$1; }
 
 # run_steps STEPS_ARRAY TITLES_ARRAY: header, run, result line and counters for every step.
 run_steps() {
     local -n steps=$1 titles=$2
     local i m=${#steps[@]}
     for ((i = 0; i < m; i++)); do
-        info "${BLD}Schritt $((i + 1))/$m: ${titles[i]}${OFF}"
+        info "${BLD}$(tf "$(gettext 'Step %d/%d: %s')" $((i + 1)) "$m" "${titles[i]}")${OFF}"
         RESULT='' STATE=''
         "${steps[i]}"
         case $STATE in
-            würde)
+            would)
                 info "${titles[i]}: $RESULT"
                 CHANGED=$((CHANGED + 1))
                 ;;
-            geändert)
+            changed)
                 note "${titles[i]}: $RESULT"
                 CHANGED=$((CHANGED + 1))
                 ;;
-            erledigt)
+            done)
                 note "${titles[i]}: $RESULT"
                 DONE=$((DONE + 1))
                 ;;
-            geprüft) note "${titles[i]}: $RESULT" ;;
-            warnung) info "${YEL}${WARN}${OFF} ${titles[i]}: $RESULT" ;;
-            *) fail "interner Fehler: Schritt ${steps[i]} meldet kein Ergebnis" ;;
+            checked) note "${titles[i]}: $RESULT" ;;
+            warning) info "${YEL}${WARN}${OFF} ${titles[i]}: $RESULT" ;;
+            *) fail "$(tf "$(gettext 'internal error: step %s reported no result')" "${steps[i]}")" ;;
         esac
     done
 }
 
 summary() {
     if ((DRY_RUN)); then
-        local verb='Schritte würden'
-        ((CHANGED == 1)) && verb='Schritt würde'
-        info "Trockenlauf beendet: $CHANGED $verb etwas ändern, $DONE schon erledigt."
+        info "$(tf "$(ngettext 'Dry run finished: %d step would change something, %d already done.' \
+            'Dry run finished: %d steps would change something, %d already done.' "$CHANGED")" "$CHANGED" "$DONE")"
     else
-        local verb='Schritte'
-        ((CHANGED == 1)) && verb='Schritt'
-        note "Fertig: $CHANGED $verb geändert, $DONE schon erledigt."
+        note "$(tf "$(ngettext 'Finished: %d step changed, %d already done.' \
+            'Finished: %d steps changed, %d already done.' "$CHANGED")" "$CHANGED" "$DONE")"
     fi
 }
 
@@ -261,13 +263,13 @@ tap_dir() { printf '%s/Library/Taps/weegee/homebrew-p94' "$("$BREW" --repository
 step_prereq() {
     local id='' cmd
     [[ -r /etc/os-release ]] && id=$(. /etc/os-release && printf '%s' "${ID:-}")
-    [[ $id == steamos ]] || fail "gebaut für SteamOS, gefunden: ID=${id:-?} in /etc/os-release."
-    ((EUID != 0)) || fail "als root nicht möglich; als normaler Benutzer ausführen (sudo wird bei Bedarf gerufen)."
+    [[ $id == steamos ]] || fail "$(tf "$(gettext 'built for SteamOS, found ID=%s in /etc/os-release')" "${id:-?}")"
+    ((EUID != 0)) || fail "$(gettext 'cannot run as root; run as a normal user (sudo is called when needed)')"
     for cmd in git curl bsdtar sha256sum; do
-        command -v "$cmd" >/dev/null 2>&1 || fail "Befehl $cmd fehlt; ohne ihn lässt sich Homebrew nicht einrichten."
+        command -v "$cmd" >/dev/null 2>&1 || fail "$(tf "$(gettext 'command %s is missing; Homebrew cannot be set up without it')" "$cmd")"
     done
-    [[ -x /usr/bin/python3 ]] || fail "/usr/bin/python3 fehlt; die brew-Befehle des Taps brauchen es."
-    result_checked "erfüllt"
+    [[ -x /usr/bin/python3 ]] || fail "$(gettext '/usr/bin/python3 is missing; the brew commands of the tap need it')"
+    result_checked "$(gettext 'met')"
 }
 
 step_prefix() {
@@ -275,32 +277,32 @@ step_prefix() {
     user=$(id -un)
     group=$(id -gn)
     if [[ -d $PREFIX && -O $PREFIX && -O /home/linuxbrew ]]; then
-        result_done "schon vorhanden ($PREFIX, Besitzer $user)"
+        result_done "$(tf "$(gettext 'already present (%s, owner %s)')" "$PREFIX" "$user")"
     elif ((DRY_RUN)); then
-        result_would "würde anlegen: $PREFIX (mit sudo)"
+        result_would "$(tf "$(gettext 'would create %s (with sudo)')" "$PREFIX")"
     else
-        as_root "/home/linuxbrew anzulegen" \
+        as_root "$(gettext 'sudo is required to create /home/linuxbrew; run in a terminal: sudo %s')" \
             install -d -o "$user" -g "$group" -m 0755 /home/linuxbrew "$PREFIX"
-        result_changed "angelegt ($PREFIX)"
+        result_changed "$(tf "$(gettext 'created (%s)')" "$PREFIX")"
     fi
 }
 
 step_homebrew() {
     if [[ -x $BREW ]]; then
-        result_done "schon installiert ($("$BREW" --version | sed -n 1p))"
+        result_done "$(tf "$(gettext 'already installed (%s)')" "$("$BREW" --version | sed -n 1p)")"
     elif ((DRY_RUN)); then
-        result_would "würde installieren (install.sh von Commit ${INSTALL_COMMIT:0:7}, Prüfsumme wird geprüft)"
+        result_would "$(tf "$(gettext 'would install (install.sh from commit %s, the checksum is verified)')" "${INSTALL_COMMIT:0:7}")"
     else
         need_tmp
-        info "Homebrew wird geladen und installiert; das dauert einige Minuten."
+        info "$(gettext 'Downloading and installing Homebrew; this takes a few minutes.')"
         download_checked "$RAW_URL/install.sh" "$TMP/install.sh" "$INSTALL_SHA256"
         run env NONINTERACTIVE=1 /bin/bash "$TMP/install.sh" ||
-            fail "install.sh endete mit einem Fehler (Ausgabe oben)."
-        [[ -x $BREW ]] || fail "$BREW fehlt nach der Installation."
+            fail_cmd install.sh
+        [[ -x $BREW ]] || fail "$(tf "$(gettext '%s is missing after the installation')" "$BREW")"
         if [[ ! -e $PREFIX/etc/bash_completion.d/brew ]]; then
-            run "$BREW" completions link || warn "brew completions link schlug fehl."
+            run "$BREW" completions link || warn "$(tf "$(gettext '%s failed')" 'brew completions link')"
         fi
-        result_changed "installiert ($("$BREW" --version | sed -n 1p))"
+        result_changed "$(tf "$(gettext 'installed (%s)')" "$("$BREW" --version | sed -n 1p)")"
     fi
 }
 
@@ -323,45 +325,45 @@ step_tap() {
     want=$TAP_URL
     ((TAP_FROM_PROJECT)) && want=$(readlink -f "$PROJECT_DIR")
     if [[ ! -x $BREW ]]; then
-        result_would "würde einbinden aus $want (Homebrew fehlt noch)"
+        result_would "$(tf "$(gettext 'would add from %s (Homebrew is still missing)')" "$want")"
         return 0
     fi
     dir=$(tap_dir)
     if [[ ! -d $dir ]]; then
         if ((DRY_RUN)); then
-            result_would "würde einbinden aus $want"
+            result_would "$(tf "$(gettext 'would add from %s')" "$want")"
             return 0
         fi
-        run "$BREW" tap "$TAP" "$want" || fail "brew tap $TAP $want schlug fehl (Ausgabe oben)."
-        run "$BREW" trust --tap "$TAP" || fail "brew trust --tap $TAP schlug fehl (Ausgabe oben)."
-        result_changed "eingebunden aus $want"
+        run "$BREW" tap "$TAP" "$want" || fail_cmd "brew tap $TAP $want"
+        run "$BREW" trust --tap "$TAP" || fail_cmd "brew trust --tap $TAP"
+        result_changed "$(tf "$(gettext 'added from %s')" "$want")"
         return 0
     fi
     origin=$(git -C "$dir" remote get-url origin)
     if [[ -n $(git -C "$dir" status --porcelain) ]]; then
-        fail "der Tap-Klon $dir hat uncommittete Änderungen; prüfen mit: git -C $dir status"
+        fail "$(tf "$(gettext 'the tap clone %s has uncommitted changes; check with: git -C %s status')" "$dir" "$dir")"
     fi
     branch=$(git -C "$dir" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || true)
     branch=${branch#origin/}
     if [[ $(tap_norm "$origin") == "$(tap_norm "$want")" ]]; then
         if ((DRY_RUN)); then
-            result_done "schon eingebunden ($dir)"
+            result_done "$(tf "$(gettext 'already added (%s)')" "$dir")"
             return 0
         fi
         before=$(git -C "$dir" rev-parse HEAD)
         git -C "$dir" fetch --quiet origin
         [[ -z $branch ]] || git -C "$dir" merge --ff-only --quiet "origin/$branch" ||
-            fail "der Tap-Klon $dir lässt sich nicht vorspulen; prüfen mit: git -C $dir status"
-        run "$BREW" trust --tap "$TAP" || fail "brew trust --tap $TAP schlug fehl (Ausgabe oben)."
+            fail "$(tf "$(gettext 'the tap clone %s cannot be fast-forwarded; check with: git -C %s status')" "$dir" "$dir")"
+        run "$BREW" trust --tap "$TAP" || fail_cmd "brew trust --tap $TAP"
         after=$(git -C "$dir" rev-parse HEAD)
         if [[ $before == "$after" ]]; then
-            result_done "schon eingebunden ($dir)"
+            result_done "$(tf "$(gettext 'already added (%s)')" "$dir")"
         else
-            result_changed "vorgespult auf ${after:0:7}"
+            result_changed "$(tf "$(gettext 'fast-forwarded to %s')" "${after:0:7}")"
         fi
     else
         if ((DRY_RUN)); then
-            result_would "würde origin umstellen auf $want (bisher $origin)"
+            result_would "$(tf "$(gettext 'would switch origin to %s (currently %s)')" "$want" "$origin")"
             return 0
         fi
         git -C "$dir" remote set-url origin "$want"
@@ -370,8 +372,8 @@ step_tap() {
         branch=$(git -C "$dir" symbolic-ref --short refs/remotes/origin/HEAD)
         branch=${branch#origin/}
         git -C "$dir" checkout --quiet -B "$branch" "origin/$branch"
-        run "$BREW" trust --tap "$TAP" || fail "brew trust --tap $TAP schlug fehl (Ausgabe oben)."
-        result_changed "origin umgestellt auf $want"
+        run "$BREW" trust --tap "$TAP" || fail_cmd "brew trust --tap $TAP"
+        result_changed "$(tf "$(gettext 'origin switched to %s')" "$want")"
     fi
 }
 
@@ -393,85 +395,85 @@ install_sysroot() {
     local stub=$PREFIX/bin/clang gcc_bin made=0 rc=0
     if [[ ! -e $stub && ! -e $PREFIX/bin/gcc ]]; then
         gcc_bin=$(printf '%s\n' "$PREFIX"/opt/gcc/bin/gcc-[0-9]* | sort -V | tail -n 1)
-        [[ -e $gcc_bin ]] || fail "gcc fehlt unter $PREFIX/opt/gcc; erst brew install --skip-post-install gcc."
+        [[ -e $gcc_bin ]] || fail "$(tf "$(gettext 'gcc is missing under %s/opt/gcc; run brew install --skip-post-install gcc first')" "$PREFIX")"
         ln -s "../opt/gcc/bin/${gcc_bin##*/}" "$stub"
         made=1
     fi
     run "$BREW" install "$TAP/steamos-sysroot" || rc=$?
     ((!made)) || rm -f "$stub"
-    ((rc == 0)) || fail "brew install $TAP/steamos-sysroot schlug fehl (Ausgabe oben)."
+    ((rc == 0)) || fail_cmd "brew install $TAP/steamos-sysroot"
 }
 
 step_toolchain() {
     local dir before after pending done_list=()
     if [[ ! -x $BREW ]]; then
-        result_would "würde gcc, steamos-sysroot und die Toolchain einrichten (Homebrew fehlt noch)"
+        result_would "$(gettext 'would set up gcc, steamos-sysroot and the toolchain (Homebrew is still missing)')"
         return 0
     fi
     dir=$(tap_dir)
     if ((DRY_RUN)); then
         pending=()
-        [[ ! -d $dir ]] && pending+=("Tap")
-        brew_has gcc || pending+=("gcc installieren")
-        brew_pinned gcc || pending+=("gcc anheften")
-        brew_has steamos-sysroot || pending+=("steamos-sysroot installieren")
+        [[ ! -d $dir ]] && pending+=("$(gettext 'tap')")
+        brew_has gcc || pending+=("$(gettext 'install gcc')")
+        brew_pinned gcc || pending+=("$(gettext 'pin gcc')")
+        brew_has steamos-sysroot || pending+=("$(gettext 'install steamos-sysroot')")
         if ((${#pending[@]} == 0)) && ! toolchain_ok; then
             pending+=("p94-toolchain setup")
         fi
         if ((${#pending[@]} == 0)); then
-            result_done "schon eingerichtet"
+            result_done "$(gettext 'already set up')"
         else
-            result_would "würde einrichten (${pending[*]})"
+            result_would "$(tf "$(gettext 'would set up (%s)')" "$(IFS=,; printf '%s' "${pending[*]}" | sed 's/,/, /g')")"
         fi
         return 0
     fi
     before=$(git -C "$dir" rev-parse HEAD)
-    run "$BREW" p94-sync --steamos-only || fail "brew p94-sync --steamos-only schlug fehl (Ausgabe oben)."
+    run "$BREW" p94-sync --steamos-only || fail_cmd brew p94-sync --steamos-only
     after=$(git -C "$dir" rev-parse HEAD)
-    [[ $before == "$after" ]] || done_list+=("Spiegel-Formeln erneuert")
+    [[ $before == "$after" ]] || done_list+=("$(gettext 'mirror formulas refreshed')")
     if ! brew_has gcc; then
-        info "gcc wird geladen; das dauert einige Minuten."
-        run "$BREW" install --skip-post-install gcc || fail "brew install --skip-post-install gcc schlug fehl (Ausgabe oben)."
-        done_list+=("gcc installiert")
+        info "$(gettext 'Downloading gcc; this takes a few minutes.')"
+        run "$BREW" install --skip-post-install gcc || fail_cmd brew install --skip-post-install gcc
+        done_list+=("$(gettext 'gcc installed')")
     fi
     if ! brew_pinned gcc; then
-        run "$BREW" pin gcc || fail "brew pin gcc schlug fehl (Ausgabe oben)."
-        done_list+=("gcc angeheftet")
+        run "$BREW" pin gcc || fail_cmd brew pin gcc
+        done_list+=("$(gettext 'gcc pinned')")
     fi
     if ! brew_has steamos-sysroot; then
         install_sysroot
-        done_list+=("steamos-sysroot installiert")
+        done_list+=("$(gettext 'steamos-sysroot installed')")
     fi
     if ! toolchain_ok; then
-        run "$BREW" p94-toolchain setup || fail "brew p94-toolchain setup schlug fehl (Ausgabe oben)."
-        done_list+=("setup")
+        run "$BREW" p94-toolchain setup || fail_cmd brew p94-toolchain setup
+        done_list+=("$(gettext 'setup')")
     fi
     if ((${#done_list[@]} == 0)); then
-        result_done "schon eingerichtet"
+        result_done "$(gettext 'already set up')"
     else
         local joined
         joined=$(IFS=,; printf '%s' "${done_list[*]}")
-        result_changed "eingerichtet (${joined//,/, })"
+        result_changed "$(tf "$(gettext 'set up (%s)')" "${joined//,/, }")"
     fi
 }
 
 step_basedevel() {
     local brewfile=$PROJECT_DIR/Brewfile
     if [[ ! -x $BREW ]]; then
-        result_would "würde das Brewfile installieren (Homebrew fehlt noch)"
+        result_would "$(gettext 'would install the Brewfile (Homebrew is still missing)')"
         return 0
     fi
     if "$BREW" bundle check --file "$brewfile" --no-upgrade >/dev/null 2>&1; then
-        result_done "schon installiert"
+        result_done "$(gettext 'already installed')"
     elif ((DRY_RUN)); then
-        result_would "würde installieren (brew bundle install --file $brewfile)"
+        result_would "$(tf "$(gettext 'would install (brew bundle install --file %s)')" "$brewfile")"
     else
-        info "Das Brewfile wird installiert; das dauert je nach Netz mehrere Minuten."
+        info "$(gettext 'Installing the Brewfile; this takes several minutes, depending on the network.')"
         run "$BREW" bundle install --file "$brewfile" --no-upgrade ||
-            fail "brew bundle install schlug fehl (Ausgabe oben); nach der Behebung den Bootstrap erneut starten."
+            fail "$(tf "$(gettext '%s failed (output above); run the bootstrap again after fixing the cause')" 'brew bundle install')"
         # clang (llvm) may have arrived with the Brewfile: it needs its configuration
-        toolchain_ok || run "$BREW" p94-toolchain setup || warn "brew p94-toolchain setup schlug fehl."
-        result_changed "installiert"
+        toolchain_ok || run "$BREW" p94-toolchain setup || warn "$(tf "$(gettext '%s failed')" 'brew p94-toolchain setup')"
+        result_changed "$(gettext 'installed')"
     fi
 }
 
@@ -502,51 +504,53 @@ devtools_ready() {
 
 step_devtools() {
     if [[ ! -x $BREW ]]; then
-        result_would "würde die Prüfwerkzeuge laden (Homebrew fehlt noch)"
+        result_would "$(gettext 'would load the check tools (Homebrew is still missing)')"
     elif devtools_ready; then
-        result_done "schon geladen"
+        result_done "$(gettext 'already loaded')"
     elif ((DRY_RUN)); then
-        result_would "würde Ruby-Gems für brew style, audit und test laden"
+        result_would "$(gettext 'would load Ruby gems for brew style, audit and test')"
     else
-        info "Die Ruby-Gems für brew style, audit und test werden geladen und übersetzt; das dauert einige Minuten."
+        info "$(gettext 'Downloading and compiling the Ruby gems for brew style, audit and test; this takes a few minutes.')"
         # records the gem groups; its own bundle install may fail without a compiler in Homebrew's path
         "$BREW" install-bundler-gems --add-groups=audit,formula_test,style >/dev/null 2>&1 || true
         run devtools_bundle install ||
-            fail "bundle install für die Prüfwerkzeuge schlug fehl (Ausgabe oben); gcc und make unter $PREFIX/bin prüfen."
+            fail "$(tf "$(gettext 'bundle install for the check tools failed (output above); check gcc and make under %s/bin')" "$PREFIX")"
         run "$BREW" install-bundler-gems --add-groups=audit,formula_test,style ||
-            fail "brew install-bundler-gems schlug fehl (Ausgabe oben)."
+            fail_cmd brew install-bundler-gems
         run "$BREW" style --formula "$TAP/steamos-sysroot" ||
-            fail "brew style --formula $TAP/steamos-sysroot meldet Befunde (Ausgabe oben)."
+            fail "$(tf "$(gettext '%s reports findings (output above)')" "brew style --formula $TAP/steamos-sysroot")"
         run "$BREW" audit --formula "$TAP/steamos-sysroot" ||
-            fail "brew audit --formula $TAP/steamos-sysroot meldet Befunde (Ausgabe oben)."
-        result_changed "geladen"
+            fail "$(tf "$(gettext '%s reports findings (output above)')" "brew audit --formula $TAP/steamos-sysroot")"
+        result_changed "$(gettext 'loaded')"
     fi
 }
 
 step_finish() {
     if [[ ! -x $BREW ]]; then
-        result_checked "übersprungen (Homebrew fehlt noch)"
+        result_checked "$(gettext 'skipped (Homebrew is still missing)')"
         return 0
     fi
     if ((DRY_RUN)); then
-        result_checked "brew doctor und brew p94-toolchain check im Trockenlauf übersprungen"
+        result_checked "$(gettext 'brew doctor and brew p94-toolchain check skipped in the dry run')"
         return 0
     fi
     # sbin is in the PATH of the shell integration, but not yet in the shell that started the bootstrap
     if PATH="$PREFIX/bin:$PREFIX/sbin:$PATH" "$BREW" doctor >&2; then
-        result_checked "brew doctor ohne Befunde"
+        result_checked "$(gettext 'brew doctor reports no findings')"
     else
-        result_warning "brew doctor meldet Befunde (oben)"
+        result_warning "$(gettext 'brew doctor reports findings (above)')"
     fi
-    "$BREW" p94-toolchain check -q >/dev/null || warn "brew p94-toolchain check meldet Befunde; Einzelheiten: brew p94-toolchain check"
-    info "Neue Shell öffnen: exec bash -l"
+    "$BREW" p94-toolchain check -q >/dev/null || warn "$(gettext 'brew p94-toolchain check reports findings; details: brew p94-toolchain check')"
+    info "$(gettext 'Open a new shell: exec bash -l')"
 }
 
 # --- shell integration through chezmoi ----------------------------------------------------------
 
 SHELL_MARK_BEGIN='# >>> homebrew-p94 >>>'
 SHELL_MARK_END='# <<< homebrew-p94 <<<'
-SHELL_COMMIT_MSG='bash, fish: Homebrew-Einbindung für SteamOS (homebrew-p94)'
+SHELL_COMMIT_MSG='bash, fish: Add Homebrew integration for SteamOS (homebrew-p94)'
+SHELL_COMMIT_MSG_OLD='bash, fish: Homebrew-Einbindung für SteamOS (homebrew-p94)' # commits of earlier versions
+SHELL_REMOVE_MSG='bash, fish: Remove Homebrew integration (homebrew-p94)'
 # project file | path below the chezmoi source dir | target relative to $HOME
 SHELL_FILES=(
     'shell/homebrew.bash|dot_config/bash/homebrew.bash|.config/bash/homebrew.bash'
@@ -567,7 +571,7 @@ EOF
 shell_ignore_block() {
     cat <<'EOF'
 # >>> homebrew-p94 >>>
-# Homebrew-Einbindung nur auf SteamOS, siehe den Tap homebrew-p94 (github.com/Weegee/homebrew-p94)
+# Homebrew integration only on SteamOS, see the tap homebrew-p94 (github.com/Weegee/homebrew-p94)
 {{- if ne .chezmoi.osRelease.id "steamos" }}
 .config/bash/homebrew.bash
 .config/fish/conf.d/homebrew.fish
@@ -580,10 +584,10 @@ EOF
 # shell_context: set SRC (chezmoi source dir) and REPO (its git root), or fail.
 shell_context() {
     command -v chezmoi >/dev/null 2>&1 ||
-        fail "chezmoi fehlt; ohne chezmoi lässt sich die Shell-Einbindung nicht einrichten (--no-chezmoi überspringt sie)."
-    SRC=$(chezmoi source-path) || fail "chezmoi source-path schlug fehl."
+        fail "$(gettext 'chezmoi is missing; the shell integration cannot be set up without it (--no-chezmoi skips it)')"
+    SRC=$(chezmoi source-path) || fail_cmd chezmoi source-path
     REPO=$(git -C "$SRC" rev-parse --show-toplevel) ||
-        fail "die chezmoi-Quelle $SRC liegt in keinem Git-Repository."
+        fail "$(tf "$(gettext 'the chezmoi source %s is not in a Git repository')" "$SRC")"
 }
 
 # shell_targets: the files chezmoi writes for the integration (absolute paths, one per line).
@@ -609,9 +613,9 @@ shell_paths() {
 # shell_require_clean: the commit must contain only our paths.
 shell_require_clean() {
     [[ -z $(git -C "$REPO" status --porcelain) ]] ||
-        fail "chezmoi-Quelle hat uncommittete Änderungen; erst committen oder verwerfen (git -C $REPO status)."
+        fail "$(tf "$(gettext 'the chezmoi source has uncommitted changes; commit or discard them first (git -C %s status)')" "$REPO")"
     [[ -z $(chezmoi diff "$HOME/.config/bash/bashrc") ]] ||
-        fail "$HOME/.config/bash/bashrc weicht von der chezmoi-Quelle ab; prüfen mit: chezmoi diff $HOME/.config/bash/bashrc"
+        fail "$(tf "$(gettext '%s differs from the chezmoi source; check with: chezmoi diff %s')" "$HOME/.config/bash/bashrc" "$HOME/.config/bash/bashrc")"
 }
 
 # shell_commit: commit exactly the integration paths and push with --push; sets SHELL_SHA.
@@ -627,11 +631,24 @@ shell_commit() {
 shell_push() {
     ((PUSH)) || return 0
     git -C "$REPO" push --quiet >&2 ||
-        fail "git push schlug fehl; der Commit bleibt lokal. Später: git -C $REPO push"
+        fail "$(tf "$(gettext 'git push failed; the commit stays local; push later with: git -C %s push')" "$REPO")"
 }
 
 shell_ahead_with_our_commit() {
-    git -C "$REPO" log '@{u}..HEAD' --format=%s 2>/dev/null | grep -qxF "$SHELL_COMMIT_MSG"
+    git -C "$REPO" log '@{u}..HEAD' --format=%s 2>/dev/null | grep -qxF -e "$SHELL_COMMIT_MSG" -e "$SHELL_COMMIT_MSG_OLD"
+}
+
+# todo_would ITEM: print "would ..." for a todo item of the form kind:text.
+todo_would() {
+    local text=${1#*:}
+    case $1 in
+        copy:*) info "$(tf "$(gettext 'would copy: %s')" "$text")" ;;
+        insert:*) info "$(tf "$(gettext 'would insert block: %s')" "$text")" ;;
+        apply:*) info "$(tf "$(gettext 'would apply: %s')" "$text")" ;;
+        push:*) info "$(tf "$(gettext 'would push: %s')" "$text")" ;;
+        delete:*) info "$(tf "$(gettext 'would delete: %s')" "$text")" ;;
+        remove:*) info "$(tf "$(gettext 'would remove block: %s')" "$text")" ;;
+    esac
 }
 
 # shell_apply: let chezmoi write the targets.
@@ -639,12 +656,12 @@ shell_apply() {
     local targets
     mapfile -t targets < <(shell_targets)
     if ((VERBOSE)); then chezmoi diff "${targets[@]}" >&2 || true; fi
-    run chezmoi apply "${targets[@]}" || fail "chezmoi apply schlug fehl (Ausgabe oben)."
+    run chezmoi apply "${targets[@]}" || fail_cmd chezmoi apply
 }
 
 step_shell() {
     if ((NO_CHEZMOI)); then
-        result_checked "übersprungen (--no-chezmoi)"
+        result_checked "$(gettext 'skipped (--no-chezmoi)')"
         return 0
     fi
     local SRC REPO SHELL_SHA='' entry from to target todo=() item targets
@@ -653,42 +670,42 @@ step_shell() {
     need_tmp
     for entry in "${SHELL_FILES[@]}"; do
         IFS='|' read -r from to target <<<"$entry"
-        cmp -s "$PROJECT_DIR/$from" "$SRC/$to" 2>/dev/null || todo+=("kopieren: $to")
+        cmp -s "$PROJECT_DIR/$from" "$SRC/$to" 2>/dev/null || todo+=("copy:$to")
     done
-    grep -qxF "$SHELL_MARK_BEGIN" "$bashrc" || todo+=("Block einfügen: dot_config/bash/bashrc")
-    grep -qxF "$SHELL_MARK_BEGIN" "$ignore" || todo+=("Block einfügen: .chezmoiignore")
+    grep -qxF "$SHELL_MARK_BEGIN" "$bashrc" || todo+=("insert:dot_config/bash/bashrc")
+    grep -qxF "$SHELL_MARK_BEGIN" "$ignore" || todo+=("insert:.chezmoiignore")
     local source_change=0
     ((${#todo[@]} == 0)) || source_change=1
     if ((!source_change)); then
         mapfile -t targets < <(shell_targets)
         if [[ -n $(chezmoi diff "${targets[@]}" 2>/dev/null) ]]; then
-            todo+=("anwenden: chezmoi apply")
+            todo+=("apply:chezmoi apply")
         elif ((PUSH)) && shell_ahead_with_our_commit; then
-            todo+=("pushen: git -C $REPO push")
+            todo+=("push:git -C $REPO push")
         fi
     fi
     if ((${#todo[@]} == 0)); then
-        result_done "schon eingerichtet"
+        result_done "$(gettext 'already set up')"
         return 0
     fi
     if ((DRY_RUN)); then
-        for item in "${todo[@]}"; do info "würde $item"; done
+        for item in "${todo[@]}"; do todo_would "$item"; done
         if ((source_change)); then
-            info "würde committen: $SHELL_COMMIT_MSG"
-            ((PUSH)) && info "würde pushen: git -C $REPO push"
+            info "$(tf "$(gettext 'would commit: %s')" "$SHELL_COMMIT_MSG")"
+            ((PUSH)) && todo_would "push:git -C $REPO push"
         fi
-        result_would "würde die Einbindung einrichten (${#todo[@]} Schritte, siehe oben)"
+        result_would "$(tf "$(ngettext 'would set up the integration (%d step, see above)' 'would set up the integration (%d steps, see above)' "${#todo[@]}")" "${#todo[@]}")"
         return 0
     fi
     if ((!source_change)); then
         case ${todo[0]} in
-            anwenden*)
+            apply:*)
                 shell_apply
-                result_changed "angewendet (chezmoi apply)"
+                result_changed "$(gettext 'applied (chezmoi apply)')"
                 ;;
             *)
                 shell_push
-                result_changed "gepusht"
+                result_changed "$(gettext 'pushed')"
                 ;;
         esac
         return 0
@@ -710,7 +727,7 @@ step_shell() {
             /environment-d-generator/ { seen = 1 }
         ' "$bashrc" >"$TMP/bashrc.new"
         if cmp -s "$bashrc" "$TMP/bashrc.new"; then
-            fail "Anker für den Block in $bashrc nicht gefunden (Zeile 'fi' nach environment-d-generator); nichts geschrieben."
+            fail "$(tf "$(gettext 'anchor for the block not found in %s (line "fi" after environment-d-generator); nothing written')" "$bashrc")"
         fi
         cat "$TMP/bashrc.new" >"$bashrc"
     fi
@@ -722,13 +739,13 @@ step_shell() {
     fi
     shell_apply
     shell_commit
-    result_changed "eingerichtet (chezmoi-Commit $SHELL_SHA)"
+    result_changed "$(tf "$(gettext 'set up (chezmoi commit %s)')" "$SHELL_SHA")"
 }
 
 # uninstall_shell: drop the marked blocks and the three files from the chezmoi source and the targets.
 uninstall_shell() {
     if ((NO_CHEZMOI)) || ! command -v chezmoi >/dev/null 2>&1; then
-        result_done "schon erledigt (keine Shell-Einbindung angelegt)"
+        result_done "$(gettext 'already done (no shell integration was set up)')"
         return 0
     fi
     local SRC REPO SHELL_SHA='' entry from to target todo=() item targets
@@ -737,20 +754,20 @@ uninstall_shell() {
     need_tmp
     for entry in "${SHELL_FILES[@]}"; do
         IFS='|' read -r from to target <<<"$entry"
-        [[ ! -e $SRC/$to ]] || todo+=("löschen: $to")
-        [[ ! -e $HOME/$target ]] || todo+=("löschen: ~/$target")
+        [[ ! -e $SRC/$to ]] || todo+=("delete:$to")
+        [[ ! -e $HOME/$target ]] || todo+=("delete:~/$target")
     done
-    grep -qxF "$SHELL_MARK_BEGIN" "$bashrc" && todo+=("Block entfernen: dot_config/bash/bashrc")
-    grep -qxF "$SHELL_MARK_BEGIN" "$ignore" && todo+=("Block entfernen: .chezmoiignore")
+    grep -qxF "$SHELL_MARK_BEGIN" "$bashrc" && todo+=("remove:dot_config/bash/bashrc")
+    grep -qxF "$SHELL_MARK_BEGIN" "$ignore" && todo+=("remove:.chezmoiignore")
     if ((${#todo[@]} == 0)); then
-        result_done "schon erledigt (keine Shell-Einbindung angelegt)"
+        result_done "$(gettext 'already done (no shell integration was set up)')"
         return 0
     fi
     if ((DRY_RUN)); then
-        for item in "${todo[@]}"; do info "würde $item"; done
-        info "würde committen: $SHELL_COMMIT_MSG (entfernen)"
-        ((PUSH)) && info "würde pushen: git -C $REPO push"
-        result_would "würde die Einbindung entfernen (${#todo[@]} Schritte, siehe oben)"
+        for item in "${todo[@]}"; do todo_would "$item"; done
+        info "$(tf "$(gettext 'would commit: %s')" "$SHELL_REMOVE_MSG")"
+        ((PUSH)) && todo_would "push:git -C $REPO push"
+        result_would "$(tf "$(ngettext 'would remove the integration (%d step, see above)' 'would remove the integration (%d steps, see above)' "${#todo[@]}")" "${#todo[@]}")"
         return 0
     fi
     shell_require_clean
@@ -769,7 +786,7 @@ uninstall_shell() {
         IFS='|' read -r from to target <<<"$entry"
         rm -f -- "$SRC/$to"
     done
-    run chezmoi apply "$HOME/.config/bash/bashrc" || fail "chezmoi apply schlug fehl (Ausgabe oben)."
+    run chezmoi apply "$HOME/.config/bash/bashrc" || fail_cmd chezmoi apply
     for entry in "${SHELL_FILES[@]}"; do
         IFS='|' read -r from to target <<<"$entry"
         rm -f -- "$HOME/$target"
@@ -777,24 +794,30 @@ uninstall_shell() {
     local paths
     mapfile -t paths < <(shell_paths)
     git -C "$REPO" add -A -- "${paths[@]}"
-    git -C "$REPO" commit -q -m "bash, fish: Homebrew-Einbindung entfernt (homebrew-p94)" -- "${paths[@]}"
+    git -C "$REPO" commit -q -m "$SHELL_REMOVE_MSG" -- "${paths[@]}"
     shell_push
-    result_changed "entfernt (chezmoi-Commit $(git -C "$REPO" rev-parse --short HEAD))"
+    result_changed "$(tf "$(gettext 'removed (chezmoi commit %s)')" "$(git -C "$REPO" rev-parse --short HEAD)")"
 }
 
 # The arrays are read through namerefs in run_steps.
 STEPS=(step_prereq step_prefix step_homebrew step_tap step_shell step_toolchain step_basedevel step_devtools step_finish)
-TITLES=(Voraussetzungen Prefix Homebrew Tap Shell-Einbindung Toolchain base-devel Prüfwerkzeuge Abschluss)
+TITLES=()
+UN_TITLES=()
+build_titles() {
+    TITLES=("$(gettext 'Prerequisites')" "$(gettext 'Prefix')" Homebrew "$(gettext 'Tap')" "$(gettext 'Shell integration')" "$(gettext 'Toolchain')"
+        base-devel "$(gettext 'Check tools')" "$(gettext 'Finish')")
+    UN_TITLES=("$(gettext 'Confirmation')" "$(gettext 'Links')" "$(gettext 'Shell')" "$(gettext 'Trust')" Homebrew "$(gettext 'Folders')" "$(gettext 'State')")
+}
 
 # --- uninstall steps ----------------------------------------------------------------------------
 
 un_confirm() {
     if ((DRY_RUN)); then
-        result_would "würde fragen: Homebrew samt aller Formeln aus $PREFIX entfernen?"
-    elif confirm "Homebrew samt aller Formeln aus $PREFIX entfernen?"; then
-        result_checked "bestätigt"
+        result_would "$(tf "$(gettext 'would ask: remove Homebrew with all formulas from %s?')" "$PREFIX")"
+    elif confirm "$(tf "$(gettext 'Remove Homebrew with all formulas from %s?')" "$PREFIX")"; then
+        result_checked "$(gettext 'confirmed')"
     else
-        info "Abgebrochen; nichts geändert."
+        info "$(gettext 'Aborted; nothing changed.')"
         exit 1
     fi
 }
@@ -802,60 +825,60 @@ un_confirm() {
 un_links() {
     if [[ -x $BREW ]] && "$BREW" commands --quiet 2>/dev/null | grep -qx 'p94-link'; then
         if ((DRY_RUN)); then
-            result_would "würde ausführen: brew p94-link --remove"
+            result_would "$(tf "$(gettext 'would run: %s')" 'brew p94-link --remove')"
         else
-            run "$BREW" p94-link --remove || warn "brew p94-link --remove schlug fehl (Ausgabe oben)."
-            result_changed "Links entfernt"
+            run "$BREW" p94-link --remove || warn "$(tf "$(gettext '%s failed (output above)')" 'brew p94-link --remove')"
+            result_changed "$(gettext 'links removed')"
         fi
     else
-        result_done "schon erledigt (brew p94-link nicht vorhanden)"
+        result_done "$(gettext 'already done (brew p94-link not present)')"
     fi
 }
 
 un_untrust() {
     if [[ -x $BREW ]] && "$BREW" tap 2>/dev/null | grep -qx "$TAP"; then
         if ((DRY_RUN)); then
-            result_would "würde ausführen: brew untrust --tap $TAP"
+            result_would "$(tf "$(gettext 'would run: %s')" "brew untrust --tap $TAP")"
         else
-            run "$BREW" untrust --tap "$TAP" || warn "brew untrust --tap $TAP schlug fehl (Ausgabe oben)."
-            result_changed "Vertrauen für $TAP entzogen"
+            run "$BREW" untrust --tap "$TAP" || warn "$(tf "$(gettext '%s failed (output above)')" "brew untrust --tap $TAP")"
+            result_changed "$(tf "$(gettext 'trust for %s removed')" "$TAP")"
         fi
     else
-        result_done "schon erledigt (Tap nicht eingebunden)"
+        result_done "$(gettext 'already done (tap not added)')"
     fi
 }
 
 un_homebrew() {
     if [[ ! -x $BREW ]]; then
-        result_done "schon entfernt"
+        result_done "$(gettext 'already removed')"
     elif ((DRY_RUN)); then
-        result_would "würde uninstall.sh von Commit ${INSTALL_COMMIT:0:7} laden, prüfen und ausführen"
+        result_would "$(tf "$(gettext 'would download uninstall.sh from commit %s, verify and run it')" "${INSTALL_COMMIT:0:7}")"
     else
         need_tmp
         download_checked "$RAW_URL/uninstall.sh" "$TMP/uninstall.sh" "$UNINSTALL_SHA256"
         run env NONINTERACTIVE=1 /bin/bash "$TMP/uninstall.sh" --force ||
-            fail "uninstall.sh endete mit einem Fehler (Ausgabe oben)."
-        result_changed "Homebrew entfernt"
+            fail_cmd uninstall.sh
+        result_changed "$(gettext 'Homebrew removed')"
     fi
 }
 
 un_dirs() {
     if [[ ! -d /home/linuxbrew ]]; then
-        result_done "schon entfernt"
+        result_done "$(gettext 'already removed')"
     elif ((DRY_RUN)) && [[ -x $BREW ]]; then
         # uninstall.sh has not run yet, so the prefix is still full.
-        result_would "würde entfernen, sobald Homebrew weg ist: $PREFIX und /home/linuxbrew (mit sudo)"
+        result_would "$(tf "$(gettext 'would remove once Homebrew is gone: %s and /home/linuxbrew (with sudo)')" "$PREFIX")"
     elif [[ -d $PREFIX ]] && [[ -n $(find "$PREFIX" -mindepth 1 -maxdepth 1 2>/dev/null | head -n 1 || true) ]]; then
-        warn "$PREFIX ist nicht leer und bleibt; Inhalt prüfen mit: ls -A $PREFIX"
-        result_warning "nicht entfernt (nicht leer)"
+        warn "$(tf "$(gettext '%s is not empty and stays; check the contents with: ls -A %s')" "$PREFIX" "$PREFIX")"
+        result_warning "$(gettext 'not removed (not empty)')"
     elif ((DRY_RUN)); then
-        result_would "würde entfernen: $PREFIX und /home/linuxbrew (mit sudo)"
+        result_would "$(tf "$(gettext 'would remove: %s and /home/linuxbrew (with sudo)')" "$PREFIX")"
     else
         local dirs=()
         [[ ! -d $PREFIX ]] || dirs+=("$PREFIX")
         dirs+=(/home/linuxbrew)
-        as_root "/home/linuxbrew zu entfernen" rmdir "${dirs[@]}"
-        result_changed "entfernt (/home/linuxbrew)"
+        as_root "$(gettext 'sudo is required to remove /home/linuxbrew; run in a terminal: sudo %s')" rmdir "${dirs[@]}"
+        result_changed "$(gettext 'removed (/home/linuxbrew)')"
     fi
 }
 
@@ -865,22 +888,22 @@ un_state() {
         [[ -e $d ]] && found+=("$d")
     done
     if ((${#found[@]} == 0)); then
-        result_done "schon entfernt"
+        result_done "$(gettext 'already removed')"
     elif ((DRY_RUN)); then
-        result_would "würde löschen: ${found[*]}"
+        result_would "$(tf "$(gettext 'would delete: %s')" "${found[*]}")"
     else
         rm -rf -- "${found[@]}"
-        result_changed "gelöscht: ${found[*]}"
+        result_changed "$(tf "$(gettext 'deleted: %s')" "${found[*]}")"
     fi
 }
 
 UN_STEPS=(un_confirm un_links uninstall_shell un_untrust un_homebrew un_dirs un_state)
-UN_TITLES=(Rückfrage Links Shell Vertrauen Homebrew Ordner Zustand)
 
 # --- main ---------------------------------------------------------------------------------------
 
 # Sourced (by the tests), only the functions are defined.
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    build_titles
     if ((UNINSTALL)); then
         run_steps UN_STEPS UN_TITLES
     else

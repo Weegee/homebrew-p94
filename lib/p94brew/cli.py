@@ -208,7 +208,9 @@ class _HelpAction(argparse.Action):
         details = getattr(parser, "details", None)
         if values == "all" and details:
             width = max(min(terminal_width(), 100), 40)
-            text += "\n" + _("Details:") + "\n" + textwrap.fill(" ".join(details.split()), width) + "\n"
+            text += (
+                "\n" + _("Details:") + "\n" + textwrap.fill(" ".join(details.split()), width) + "\n"
+            )
         sys.stdout.write(text)
         parser.exit()
 
