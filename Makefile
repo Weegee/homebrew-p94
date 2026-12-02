@@ -50,7 +50,7 @@ po:
 	  --package-name=homebrew-p94 -o $(POT) $$(find lib -name '*.py' | sort)
 	@xgettext --from-code=UTF-8 --language=Shell -k_ -kngettext:1,2 --add-comments=TRANSLATORS \
 	  --join-existing -o $(POT) $(SHELL_I18N)
-	@msgmerge -q --update --backup=none po/de.po $(POT)
+	@msgmerge -q --update --no-fuzzy-matching --backup=none po/de.po $(POT)
 
 locale: $(MO)
 
