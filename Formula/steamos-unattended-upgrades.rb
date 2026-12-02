@@ -1,10 +1,11 @@
 class SteamosUnattendedUpgrades < Formula
   desc "Automatische Updates für SteamOS, Homebrew und Flatpak mit Status-Anzeige"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261202.01.tar.gz"
-  sha256 "65b2f57a68a074f76a849d27cdc27da117fdfae2a07d2b3bf69fcc9534f9c301"
+  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261202.02.tar.gz"
+  sha256 "8d74111c308d301bee08705b0bdc5f485559f648059480404e788509d0f27767"
   license "GPL-3.0-or-later"
 
+  depends_on "gettext" => :build
   depends_on "make" => :build
   depends_on :linux
   depends_on "weegee/p94/steamos-pyside"
