@@ -1,7 +1,7 @@
 extern "C" {
-    fn p94_hallo() -> i32;
+    fn p94_hello() -> i32;
 }
 
 fn main() {
-    println!("hallo {}", unsafe { p94_hallo() });
+    println!("hello {}", unsafe { p94_hello() });
 }

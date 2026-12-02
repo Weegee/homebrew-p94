@@ -1,5 +1,5 @@
 class P94Hello < Formula
-  desc "Testformel von homebrew-p94: Python-Skript mit Unit und Vervollständigungen"
+  desc "Test formula of homebrew-p94: Python script with unit and completions"
   homepage "https://github.com/example/p94-hello"
   url "https://github.com/example/p94-hello.git",
       tag:      "v00000000.00",
@@ -17,7 +17,7 @@ class P94Hello < Formula
 
   def caveats
     <<~EOS
-      Unit und Konfiguration ins Home verlinken:
+      Link the unit and configuration into your home directory:
         brew p94-link p94-hello
     EOS
   end

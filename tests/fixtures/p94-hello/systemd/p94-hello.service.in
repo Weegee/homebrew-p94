@@ -1,5 +1,5 @@
 [Unit]
-Description=p94-hello (Testformel von homebrew-p94)
+Description=p94-hello (test formula from homebrew-p94)
 
 [Service]
 Type=oneshot

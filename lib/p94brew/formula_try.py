@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env, formula_edit
-from .cli import CliError, Output, plural
+from .cli import CliError, Output
+from .i18n import _, ngettext
 from .runner import Runner
 
 PROG = "p94-formula-try"
@@ -31,7 +32,10 @@ def resolve_commit(repo: Path, rev: str, runner: Runner) -> str:
     result = runner.run(["git", "-C", str(repo), "rev-parse", "--verify", f"{rev}^{{commit}}"])
     sha = result.stdout.strip()
     if result.returncode != 0 or not sha:
-        raise CliError(f"Commit {rev} in {repo} nicht gefunden; Name oder Hash prüfen")
+        raise CliError(
+            _("commit %(rev)s not found in %(repo)s; check the name or hash")
+            % {"rev": rev, "repo": repo}
+        )
     return sha
 
 
@@ -40,7 +44,8 @@ def read_version(repo: Path, rev: str, runner: Runner) -> str:
     version = result.stdout.strip()
     if result.returncode != 0 or not version:
         raise CliError(
-            f"VERSION fehlt in {repo} (Commit {rev[:7]}); die Datei VERSION anlegen und committen"
+            _("VERSION is missing in %(repo)s (commit %(rev)s); create and commit the file VERSION")
+            % {"repo": repo, "rev": rev[:7]}
         )
     return version
 
@@ -67,9 +72,9 @@ def _installed_tap(brew: str, formula: str, runner: Runner) -> str | None:
         return None
     info = runner.run([brew, "info", "--json=v2", "--formula", formula])
     try:
-        return json.loads(info.stdout)["formulae"][0].get("tap") or "unbekannt"
+        return json.loads(info.stdout)["formulae"][0].get("tap") or _("unknown")
     except (ValueError, KeyError, IndexError):
-        return "unbekannt"
+        return _("unknown")
 
 
 def _tail(text: str, lines: int = 8) -> str:
@@ -86,25 +91,34 @@ def run_try(
     brew: str,
 ) -> int:
     if not (repo / ".git").exists():
-        raise CliError(f"{repo} ist kein Git-Repository")
+        raise CliError(_("%s is not a Git repository") % repo)
     commit = resolve_commit(repo, rev or "HEAD", runner)
     version = read_version(repo, commit, runner)
     available = list_templates(repo, commit, runner)
     if not available:
-        raise CliError(f"keine Vorlage unter {TEMPLATE_DIR}/ in {repo} (Commit {commit[:7]})")
+        raise CliError(
+            _("no template under %(dir)s/ in %(repo)s (commit %(rev)s)")
+            % {"dir": TEMPLATE_DIR, "repo": repo, "rev": commit[:7]}
+        )
     wanted = list(formulae) or available
     for name in wanted:
         if name not in available:
             raise CliError(
-                f"Vorlage {name}.rb fehlt unter {TEMPLATE_DIR}/ (vorhanden: {', '.join(available)})"
+                _("template %(name)s.rb is missing under %(dir)s/ (available: %(available)s)")
+                % {"name": name, "dir": TEMPLATE_DIR, "available": ", ".join(available)}
             )
     for name in wanted:
         tap = _installed_tap(brew, name, runner)
         if tap is not None:
-            raise CliError(f"{name} ist schon aus {tap} installiert; erst brew uninstall {name}")
+            raise CliError(
+                _("%(name)s is already installed from %(tap)s; run brew uninstall %(name)s first")
+                % {"name": name, "tap": tap}
+            )
     tapped = runner.run([brew, "tap"]).stdout.split()
     if TRY_TAP in tapped:
-        raise CliError(f"Tap {TRY_TAP} existiert schon; entfernen mit: brew untap {TRY_TAP}")
+        raise CliError(
+            _("tap %(tap)s already exists; remove it with: brew untap %(tap)s") % {"tap": TRY_TAP}
+        )
 
     failed = 0
     created = False
@@ -121,7 +135,12 @@ def run_try(
             )
             (tap_path / "Formula" / f"{name}.rb").write_text(text, encoding="utf-8")
         output.info(
-            f"Prüfe {plural(len(wanted), 'Formel', 'Formeln')} aus {repo} (Commit {commit[:7]})"
+            ngettext(
+                "Checking %(count)d formula from %(repo)s (commit %(rev)s)",
+                "Checking %(count)d formulas from %(repo)s (commit %(rev)s)",
+                len(wanted),
+            )
+            % {"count": len(wanted), "repo": repo, "rev": commit[:7]}
         )
         for name in wanted:
             full = f"{TRY_TAP}/{name}"
@@ -149,7 +168,10 @@ def run_try(
                     break
     finally:
         if keep:
-            output.info(f"Wegwerf-Tap {TRY_TAP} bleibt; entfernen mit: brew untap {TRY_TAP}")
+            output.info(
+                _("Throwaway tap %(tap)s stays; remove it with: brew untap %(tap)s")
+                % {"tap": TRY_TAP}
+            )
         elif created:
             for name in installed:
                 runner.run([brew, "uninstall", "--force", f"{TRY_TAP}/{name}"])
@@ -157,43 +179,46 @@ def run_try(
             runner.run([brew, "untrust", "--tap", TRY_TAP])
     output.out.flush()  # keep the summary after the result lines on one terminal
     if failed:
-        print(
-            f"{output.fail_sym} {plural(failed, 'Prüfung', 'Prüfungen')} fehlgeschlagen",
-            file=output.err,
-        )
+        count = ngettext("%d check failed", "%d checks failed", failed) % failed
+        print(f"{output.fail_sym} {count}", file=output.err)
         return cli.EXIT_ERROR
-    output.note("Alle Prüfungen bestanden")
+    output.note(_("All checks passed"))
     return cli.EXIT_OK
 
 
 def _build_parser():
     parser = cli.make_parser(
         PROG,
-        "Prüft Formelvorlagen eines Projekts (packaging/homebrew/*.rb) in einem Wegwerf-Tap.",
+        _("Check formula templates of a project (packaging/homebrew/*.rb) in a throwaway tap."),
         epilog=(
-            "Beispiele:\n"
-            "  p94-formula-try ~/Projects/Linux/claude-tools\n"
+            _("Examples:")
+            + "\n  p94-formula-try ~/Projects/Linux/claude-tools\n"
             "  p94-formula-try --rev v20261104.01 ~/Projects/Linux/claude-tools claude-tools\n\n"
-            "REPO ist der Ordner des Quellprojekts; die Vorlagen kommen aus einem Commit,\n"
-            "nicht aus dem Arbeitsordner.\n"
-            "Exit-Status: 0 alles bestanden, 1 Prüfung fehlgeschlagen oder Fehler,\n"
-            "2 falscher Aufruf."
+            + _(
+                "REPO is the folder of the source project; the templates come from a commit,\n"
+                "not from the working folder."
+            )
+            + "\n"
+            + _("Exit status: 0 all checks passed, 1 check failed or error,\n2 wrong usage.")
         ),
-        details=(
-            "Geprüft werden brew style, brew audit, brew install --build-from-source, brew test "
-            "und brew p94-link --dry-run im Wegwerf-Tap p94try/try; --keep lässt ihn stehen (brew "
-            "untap p94try/try räumt ab). Seite: docs/entwicklung/formel-konvention.md."
+        details=_(
+            "Runs brew style, brew audit, brew install --build-from-source, brew test and "
+            "brew p94-link --dry-run in the throwaway tap p94try/try; --keep leaves it in place "
+            "(brew untap p94try/try cleans up). Page: docs/development/formula-convention.md."
         ),
     )
-    parser.usage = f"{PROG} [OPTIONEN] REPO [FORMEL ...]"
-    args = parser.add_argument_group("Argumente")
-    args.add_argument("repo", metavar="REPO", help="Ordner des Quellprojekts")
+    parser.usage = f"{PROG} " + _("[OPTIONS] REPO [FORMULA ...]")
+    args = parser.add_argument_group(_("Arguments"))
+    args.add_argument("repo", metavar=_("REPO"), help=_("folder of the source project"))
     args.add_argument(
-        "formulae", nargs="*", metavar="FORMEL", help="nur diese Vorlagen (Vorgabe: alle)"
+        "formulae",
+        nargs="*",
+        metavar=_("FORMULA"),
+        help=_("only these templates (default: all)"),
     )
-    opts = parser.add_argument_group("Aktionen")
-    opts.add_argument("--rev", metavar="REV", help="Commit statt HEAD")
-    opts.add_argument("--keep", action="store_true", help="Wegwerf-Tap und Formeln behalten")
+    opts = parser.add_argument_group(_("Actions"))
+    opts.add_argument("--rev", metavar=_("REV"), help=_("commit instead of HEAD"))
+    opts.add_argument("--keep", action="store_true", help=_("keep the throwaway tap and formulas"))
     cli.add_common_options(parser, __version__)
     return parser
 

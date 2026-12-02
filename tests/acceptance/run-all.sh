@@ -25,18 +25,18 @@ part() {
     fi
 }
 
-part "Toolchain: C, C++ und clang bauen und laufen" "$SCRIPT_DIR/toolchain.sh"
-part "Build aus dem Quelltext (hello)" "$SCRIPT_DIR/build-from-source.sh"
-part "pip baut eine C-Erweiterung im venv" "$SCRIPT_DIR/pip-cext.sh"
-part "Rust-Crate mit cc-Build-Skript" "$SCRIPT_DIR/rust-cc.sh"
+part "Toolchain: C, C++ and clang build and run" "$SCRIPT_DIR/toolchain.sh"
+part "Build from source (hello)" "$SCRIPT_DIR/build-from-source.sh"
+part "pip builds a C extension in a venv" "$SCRIPT_DIR/pip-cext.sh"
+part "Rust crate with a cc build script" "$SCRIPT_DIR/rust-cc.sh"
 part "brew p94-toolchain check" "$BREW" p94-toolchain check
-part "Brewfile vollständig installiert" "$BREW" bundle check --file "$REPO/Brewfile" --no-upgrade
+part "Brewfile fully installed" "$BREW" bundle check --file "$REPO/Brewfile" --no-upgrade
 # sbin belongs to the PATH of the shell integration; the calling shell may not have it
-part "brew doctor ohne Befunde" env PATH="$PREFIX/bin:$PREFIX/sbin:$PATH" "$BREW" doctor
+part "brew doctor without findings" env PATH="$PREFIX/bin:$PREFIX/sbin:$PATH" "$BREW" doctor
 
 if ((PASSED == TOTAL)); then
-    printf '✓ Abnahme: %d von %d\n' "$PASSED" "$TOTAL"
+    printf '✓ Acceptance: %d of %d\n' "$PASSED" "$TOTAL"
 else
-    printf '✗ Abnahme: %d von %d\n' "$PASSED" "$TOTAL"
+    printf '✗ Acceptance: %d of %d\n' "$PASSED" "$TOTAL"
     exit 1
 fi

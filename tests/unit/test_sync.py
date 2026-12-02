@@ -103,15 +103,15 @@ class SyncTest(SyncFixture):
         self.assertIn(["brew", "style", "--formula", "weegee/p94/p94-demo"], runner.calls)
         self.assertIn(["brew", "audit", "--formula", "weegee/p94/p94-demo"], runner.calls)
         row = [line.split() for line in out.splitlines() if line.startswith("p94-demo")][0]
-        self.assertEqual(row, ["p94-demo", "p94-demo", "-", "20261104.01", "neu"])
-        self.assertIn("nicht installiert; installieren: brew install", err)
+        self.assertEqual(row, ["p94-demo", "p94-demo", "-", "20261104.01", "new"])
+        self.assertIn("not installed; install with: brew install", err)
 
     def test_second_run_is_current(self):
         self.run_sync()
         git(self.tap, "pull", "-q", "--ff-only")
         code, out, _, _ = self.run_sync()
         self.assertEqual(code, 0)
-        self.assertIn("aktuell", out)
+        self.assertIn("current", out)
         self.assertEqual(len([m for m in self.project_log() if m.startswith("p94-demo")]), 1)
 
     def test_new_tag_updates_formula(self):
@@ -123,7 +123,7 @@ class SyncTest(SyncFixture):
         self.assertEqual(self.project_log()[0], "p94-demo 20261105.01")
         self.assertIn("20261104.01", out)
         self.assertIn("20261105.01", out)
-        self.assertIn("aktualisiert", out)
+        self.assertIn("updated", out)
 
     def test_audit_failure_leaves_no_commit_and_no_file(self):
         code, out, err, _ = self.run_sync(audit_fails=True)
@@ -131,38 +131,38 @@ class SyncTest(SyncFixture):
         self.assertEqual(self.project_log(), ["init"])
         self.assertFalse((self.tap / "Formula/p94-demo.rb").exists())
         self.assertFalse((self.proj / "Formula/p94-demo.rb").exists())
-        self.assertIn("Fehler: style oder audit meldet Befunde", out)
+        self.assertIn("error: style or audit reports findings", out)
         self.assertIn("bad desc", err)
 
     def test_missing_source_and_untagged_source_are_skipped(self):
         code, out, _, _ = self.run_sync()
         self.assertEqual(code, 0)
-        self.assertIn("übersprungen: Repository nicht gefunden", out)
-        self.assertIn("übersprungen: kein Tag vJJJJMMTT.NN", out)
+        self.assertIn("skipped: repository not found", out)
+        self.assertIn("skipped: no tag vYYYYMMDD.NN", out)
 
     def test_tag_without_template(self):
         commit_file(self.untagged, "README", "y\n")
         git(self.untagged, "tag", "v20261104.01")
         code, out, _, _ = self.run_sync()
         self.assertEqual(code, 0)
-        self.assertIn("übersprungen: keine Vorlage in v20261104.01", out)
+        self.assertIn("skipped: no template in v20261104.01", out)
 
     def test_uncommitted_formula_changes_in_project(self):
         (self.proj / "Formula/other.rb").write_text("# draft\n")
         with self.assertRaises(CliError) as ctx:
             self.run_sync()
-        self.assertIn("uncommittete Änderungen", str(ctx.exception))
+        self.assertIn("has uncommitted changes", str(ctx.exception))
 
     def test_wrong_branch_in_project(self):
         git(self.proj, "switch", "-q", "-c", "other")
         with self.assertRaises(CliError) as ctx:
             self.run_sync()
-        self.assertIn("steht auf Zweig other", str(ctx.exception))
+        self.assertIn("is on branch other", str(ctx.exception))
 
     def test_dry_run_writes_nothing(self):
         code, out, _, runner = self.run_sync("--dry-run", dry_run=True)
         self.assertEqual(code, 0)
-        self.assertIn("würde hinzufügen", out)
+        self.assertIn("would add", out)
         self.assertEqual(self.project_log(), ["init"])
         self.assertFalse((self.tap / "Formula/p94-demo.rb").exists())
         self.assertFalse(any(c[:2] == ["brew", "upgrade"] for c in runner.calls))
@@ -175,7 +175,7 @@ class SyncTest(SyncFixture):
     def test_installed_formula_is_upgraded(self):
         _, _, err, runner = self.run_sync(installed=True)
         self.assertIn(["brew", "upgrade", "weegee/p94/p94-demo"], runner.calls)
-        self.assertIn("Nächster Schritt: brew p94-link", err)
+        self.assertIn("Next step: brew p94-link", err)
 
     def test_no_upgrade(self):
         _, _, _, runner = self.run_sync("--no-upgrade", installed=True)
@@ -193,12 +193,12 @@ class SyncTest(SyncFixture):
             fcntl.flock(handle, fcntl.LOCK_EX)
             with self.assertRaises(CliError) as ctx:
                 self.run_sync()
-        self.assertIn("läuft schon", str(ctx.exception))
+        self.assertIn("already running", str(ctx.exception))
 
 
 SYSROOT_LIST = """\
 formula = "steamos-sysroot"
-desc = "C- und Kernel-Header aus SteamOS"
+desc = "C library and kernel headers from SteamOS"
 gcc_links = true
 
 [[package]]
@@ -212,7 +212,7 @@ headers = true
 
 TOOLS_LIST = """\
 formula = "steamos-tools"
-desc = "Werkzeuge aus dem SteamOS-Spiegel"
+desc = "Tools from the SteamOS mirror"
 
 [[package]]
 name = "ethtool"
@@ -265,7 +265,7 @@ class SteamosSyncTest(SyncFixture):
         self.assertEqual(text.count("using: :nounzip"), 2)
         self.assertFalse(any(c[:2] == ["git", "ls-remote"] for c in runner.calls))
         self.assertIn("steamos/steamos-sysroot.toml", out)
-        self.assertIn("neu", out)
+        self.assertIn("new", out)
         self.assertIn(["brew", "style", "--formula", "weegee/p94/steamos-tools"], runner.calls)
 
     def test_second_run_is_current(self):
@@ -273,14 +273,14 @@ class SteamosSyncTest(SyncFixture):
         git(self.tap, "pull", "-q", "--ff-only")
         code, out, _, _ = self.run_sync("--steamos-only", system=self.system)
         self.assertEqual(code, 0)
-        self.assertEqual(out.count("aktuell"), 2)
+        self.assertEqual(out.count("current"), 2)
 
     def test_dry_run(self):
         code, out, _, _ = self.run_sync(
             "--steamos-only", "--dry-run", system=self.system, dry_run=True
         )
         self.assertEqual(code, 0)
-        self.assertEqual(out.count("würde hinzufügen"), 2)
+        self.assertEqual(out.count("would add"), 2)
         self.assertEqual(git(self.proj, "log", "--format=%s").splitlines()[0], "lists")
 
     def test_no_steamos_skips_the_lists(self):
@@ -302,7 +302,7 @@ class SteamosSyncTest(SyncFixture):
         system = self.make_system(glibc_local="2.42-1")
         code, out, _, _ = self.run_sync("--steamos-only", system=system)
         self.assertEqual(code, 1)
-        self.assertIn("Fehler: glibc: Paketdatenbank hat 2.43-1, das System 2.42-1", out)
+        self.assertIn("error: glibc: the package database has 2.43-1, the system has 2.42-1", out)
         self.assertFalse((self.tap / "Formula/steamos-sysroot.rb").exists())
 
 
@@ -331,14 +331,14 @@ class ProjectDirTest(SyncFixture):
         with self.assertRaises(CliError) as ctx:
             sync.tap_info("weegee/p94", self.runner())
         text = str(ctx.exception)
-        self.assertIn("origin ist https://github.com/weegee/homebrew-p94", text)
-        self.assertIn(f"export {sync.PROJECT_ENV}=PFAD", text)
+        self.assertIn("origin is https://github.com/weegee/homebrew-p94", text)
+        self.assertIn(f"export {sync.PROJECT_ENV}=PATH", text)
 
     def test_env_without_repo_is_an_error(self):
-        with mock.patch.dict(os.environ, {sync.PROJECT_ENV: str(self.root / "nirgends")}):
+        with mock.patch.dict(os.environ, {sync.PROJECT_ENV: str(self.root / "nowhere")}):
             with self.assertRaises(CliError) as ctx:
                 sync.tap_info("weegee/p94", self.runner())
-        self.assertIn("kein Git-Repository", str(ctx.exception))
+        self.assertIn("is not a Git repository", str(ctx.exception))
 
     def test_steamos_only_config_runs_without_sources(self):
         (self.tap / "p94-sync.toml").write_text("[steamos]\nlists = []\n")
@@ -370,12 +370,12 @@ class ConfigTest(unittest.TestCase):
     def test_source_without_url(self):
         with self.assertRaises(CliError) as ctx:
             self.load('[[source]]\nname = "a"\n')
-        self.assertIn("[[source]] a ohne url", str(ctx.exception))
+        self.assertIn("[[source]] a without url", str(ctx.exception))
 
     def test_unknown_key(self):
         with self.assertRaises(CliError) as ctx:
             self.load('[[source]]\nname = "a"\nbogus = 1\n')
-        self.assertIn("unbekannter Schlüssel 'bogus' in [[source]] a", str(ctx.exception))
+        self.assertIn("unknown key 'bogus' in [[source]] a", str(ctx.exception))
 
     def test_repo_file_parses(self):
         root = Path(__file__).resolve().parents[2]

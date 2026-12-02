@@ -2,7 +2,8 @@
 
 The tap is a clone of the project repository. Commits made in the clone would run away from the
 project (``brew update`` resets it), so the formulae are committed in the project repository and
-the tap fast-forwards afterwards. The project is ``$P94_TAP_PROJEKT``, else the local path in the
+the tap fast-forwards afterwards. The project is ``$P94_TAP_PROJECT`` (the old name
+``P94_TAP_PROJEKT`` still works), else the local path in the
 tap's ``origin``, else ``~/Projects/Linux/homebrew-p94``. Pushing stays manual. The source formulae
 of the tools (claude-tools and others) are written by the CI of Weegee/p94 after each release, so
 ``p94-sync.toml`` has no ``[[source]]`` entries by default; the code still reads them.
@@ -18,12 +19,14 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env, formula_edit, gitsrc, steamos
-from .cli import CliError, Output, plural
+from .cli import CliError, Output
+from .i18n import _, ngettext
 from .runner import Runner
 
 PROG = "brew p94-sync"
 DEFAULT_TAP = "weegee/p94"
-PROJECT_ENV = "P94_TAP_PROJEKT"
+PROJECT_ENV = "P94_TAP_PROJECT"
+LEGACY_PROJECT_ENV = "P94_TAP_PROJEKT"
 PROJECT_DEFAULT = "Projects/Linux/homebrew-p94"
 SOURCE_KEYS = {"name", "url", "formulae"}
 
@@ -40,27 +43,38 @@ def load_config(path: Path) -> tuple[list[Source], list[str]]:
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise CliError(f"{path.name} unlesbar: {exc}") from exc
+        raise CliError(
+            _("%(file)s is unreadable: %(error)s") % {"file": path.name, "error": exc}
+        ) from exc
     unknown = set(data) - {"source", "steamos"}
     if unknown:
-        raise CliError(f"{path.name}: unbekannter Schlüssel '{sorted(unknown)[0]}'")
+        raise CliError(
+            _("%(file)s: unknown key '%(key)s'") % {"file": path.name, "key": sorted(unknown)[0]}
+        )
     sources: list[Source] = []
     for item in data.get("source", []):
         name = item.get("name")
         if not isinstance(name, str) or not name:
-            raise CliError(f"{path.name}: [[source]] ohne name")
+            raise CliError(_("%s: [[source]] without name") % path.name)
         for key in item:
             if key not in SOURCE_KEYS:
-                raise CliError(f"{path.name}: unbekannter Schlüssel '{key}' in [[source]] {name}")
+                raise CliError(
+                    _("%(file)s: unknown key '%(key)s' in [[source]] %(name)s")
+                    % {"file": path.name, "key": key, "name": name}
+                )
         formulae = item.get("formulae")
         url = item.get("url")
         if not isinstance(url, str) or not url:
-            raise CliError(f"{path.name}: [[source]] {name} ohne url")
+            raise CliError(
+                _("%(file)s: [[source]] %(name)s without url") % {"file": path.name, "name": name}
+            )
         sources.append(Source(name, url, formulae))
     steamos = data.get("steamos", {})
     for key in steamos:
         if key != "lists":
-            raise CliError(f"{path.name}: unbekannter Schlüssel '{key}' in [steamos]")
+            raise CliError(
+                _("%(file)s: unknown key '%(key)s' in [steamos]") % {"file": path.name, "key": key}
+            )
     return sources, list(steamos.get("lists", []))
 
 
@@ -82,13 +96,16 @@ def _is_git_repo(path: Path) -> bool:
 
 def _project_dir(tap: str, clone: Path, runner: Runner) -> Path:
     """The repository that gets the commits: env, local origin or default dir."""
-    configured = os.environ.get(PROJECT_ENV)
+    configured = os.environ.get(PROJECT_ENV) or os.environ.get(LEGACY_PROJECT_ENV)
     if configured:
         project = Path(configured).expanduser()
         if not _is_git_repo(project):
             raise CliError(
-                f"{PROJECT_ENV}={configured} ist kein Git-Repository; "
-                f"Pfad des Projektordners setzen: export {PROJECT_ENV}=PFAD"
+                _(
+                    "%(var)s=%(value)s is not a Git repository; "
+                    "set the path of the project: export %(var)s=PATH"
+                )
+                % {"var": PROJECT_ENV, "value": configured}
             )
         return project
     origin = runner.run(["git", "-C", str(clone), "remote", "get-url", "origin"])
@@ -101,9 +118,12 @@ def _project_dir(tap: str, clone: Path, runner: Runner) -> Path:
     if _is_git_repo(default):
         return default
     raise CliError(
-        f"kein Projektordner für den Tap {tap} gefunden: origin ist {url}, und Commits im "
-        f"Klon gingen bei brew update verloren; Projekt klonen nach {default} oder "
-        f"Pfad setzen: export {PROJECT_ENV}=PFAD"
+        _(
+            "no project directory found for tap %(tap)s: origin is %(url)s, and commits in the "
+            "clone would be lost on brew update; clone the project to %(default)s or "
+            "set the path: export %(var)s=PATH"
+        )
+        % {"tap": tap, "url": url, "default": default, "var": PROJECT_ENV}
     )
 
 
@@ -112,7 +132,7 @@ def tap_info(tap: str, runner: Runner) -> TapInfo:
     result = runner.run(["brew", "--repository", tap], check=True)
     path = Path(result.stdout.strip())
     if not path.is_dir():
-        raise CliError(f"Tap {tap} nicht eingebunden; einbinden mit: bin/p94-brew-bootstrap")
+        raise CliError(_("tap %s is not tapped; tap it with: bin/p94-brew-bootstrap") % tap)
     source_repo = _project_dir(tap, path, runner)
     head = runner.run(
         ["git", "-C", str(path), "symbolic-ref", "--short", "refs/remotes/origin/HEAD"]
@@ -129,14 +149,20 @@ def check_source_repo(info: TapInfo, runner: Runner) -> None:
     branch = _git(runner, info.source_repo, "rev-parse", "--abbrev-ref", "HEAD")
     if branch != info.branch:
         raise CliError(
-            f"Projekt {info.source_repo} steht auf Zweig {branch}, der Tap folgt {info.branch}; "
-            f"wechseln mit: git -C {info.source_repo} switch {info.branch}"
+            _(
+                "project %(repo)s is on branch %(branch)s, the tap follows %(tap_branch)s; "
+                "switch with: git -C %(repo)s switch %(tap_branch)s"
+            )
+            % {"repo": info.source_repo, "branch": branch, "tap_branch": info.branch}
         )
     dirty = _git(runner, info.source_repo, "status", "--porcelain", "--", "Formula")
     if dirty:
         raise CliError(
-            f"Formula/ im Projekt {info.source_repo} hat uncommittete Änderungen; "
-            f"erst committen oder verwerfen (git -C {info.source_repo} status)"
+            _(
+                "Formula/ in project %(repo)s has uncommitted changes; "
+                "commit or discard them first (git -C %(repo)s status)"
+            )
+            % {"repo": info.source_repo}
         )
 
 
@@ -153,7 +179,10 @@ def verify(info: TapInfo, formula: str, text: str, runner: Runner, output: Outpu
             result = runner.run(["brew", *command])
             if result.returncode != 0:
                 ok = False
-                output.error(f"brew {' '.join(command)} meldet Befunde für {formula}:")
+                output.error(
+                    _("brew %(command)s reports findings for %(formula)s:")
+                    % {"command": " ".join(command), "formula": formula}
+                )
                 for line in (result.stdout + result.stderr).strip().splitlines():
                     output.info(f"  {line}")
                 break
@@ -207,6 +236,14 @@ class Row:
     installed_hint: bool = field(default=False, repr=False)
 
 
+def _error_text(exc: Exception) -> str:
+    return _("error: %s") % exc
+
+
+def _would_text(old_text: str | None) -> str:
+    return _("would update") if old_text is not None else _("would add")
+
+
 def _version_of(tag: str | None) -> str:
     return tag[1:] if tag and tag.startswith("v") else "-"
 
@@ -223,25 +260,25 @@ def process_source(
     try:
         tag = gitsrc.newest(gitsrc.list_tags(source.url, runner))
     except gitsrc.RepoNotFound:
-        return [Row(source.name, result="übersprungen: Repository nicht gefunden", skipped=True)]
+        return [Row(source.name, result=_("skipped: repository not found"), skipped=True)]
     except CliError as exc:
-        return [Row(source.name, result=f"Fehler: {exc}", error=True)]
+        return [Row(source.name, result=_error_text(exc), error=True)]
     if tag is None:
-        return [Row(source.name, result="übersprungen: kein Tag vJJJJMMTT.NN", skipped=True)]
+        return [Row(source.name, result=_("skipped: no tag vYYYYMMDD.NN"), skipped=True)]
     new_version = _version_of(tag.name)
     try:
         cache = cache_root / f"{source.name}.git"
         gitsrc.fetch_tag(source.url, tag.name, cache, runner)
         available = gitsrc.list_templates(cache, tag.name, runner)
     except CliError as exc:
-        return [Row(source.name, result=f"Fehler: {exc}", error=True)]
+        return [Row(source.name, result=_error_text(exc), error=True)]
     wanted = source.formulae if source.formulae is not None else available
     if not wanted:
         return [
             Row(
                 source.name,
                 new=new_version,
-                result=f"übersprungen: keine Vorlage in {tag.name}",
+                result=_("skipped: no template in %s") % tag.name,
                 skipped=True,
             )
         ]
@@ -250,7 +287,7 @@ def process_source(
         row = Row(source.name, formula=formula, new=new_version)
         rows.append(row)
         if formula not in available:
-            row.result = f"übersprungen: keine Vorlage in {tag.name}"
+            row.result = _("skipped: no template in %s") % tag.name
             row.skipped = True
             continue
         existing = info.path / "Formula" / f"{formula}.rb"
@@ -261,30 +298,30 @@ def process_source(
             template = gitsrc.read_template(cache, tag.name, formula, runner)
             text = formula_edit.set_source(template, source.url, tag.name, tag.commit)
         except CliError as exc:
-            row.result = f"Fehler: {exc}"
+            row.result = _error_text(exc)
             row.error = True
             continue
         if text == old_text:
-            row.result = "aktuell"
+            row.result = _("current")
             continue
         row.text = text
         row.changed = True
         if dry_run:
-            row.result = "würde aktualisieren" if old_text is not None else "würde hinzufügen"
+            row.result = _would_text(old_text)
             continue
         if not verify(info, formula, text, runner, output):
-            row.result = "Fehler: style oder audit meldet Befunde"
+            row.result = _("error: style or audit reports findings")
             row.error = True
             row.changed = False
             continue
         try:
             commit(info, formula, text, new_version, runner)
         except CliError as exc:
-            row.result = f"Fehler: {exc}"
+            row.result = _error_text(exc)
             row.error = True
             row.changed = False
             continue
-        row.result = "aktualisiert" if old_text is not None else "neu"
+        row.result = _("updated") if old_text is not None else _("new")
     return rows
 
 
@@ -310,22 +347,22 @@ def process_list(
         text = steamos.generate(lst, resolved, build_id, old_text)
         if text is None:
             row.new = row.old
-            row.result = "aktuell"
+            row.result = _("current")
             return row
         row.new = steamos.version_label(text)
         row.text = text
         row.changed = True
         if dry_run:
-            row.result = "würde aktualisieren" if old_text is not None else "würde hinzufügen"
+            row.result = _would_text(old_text)
         elif not verify(info, lst.formula, text, runner, output):
-            row.result = "Fehler: style oder audit meldet Befunde"
+            row.result = _("error: style or audit reports findings")
             row.error = True
             row.changed = False
         else:
             commit(info, lst.formula, text, row.new, runner)
-            row.result = "aktualisiert" if old_text is not None else "neu"
+            row.result = _("updated") if old_text is not None else _("new")
     except (CliError, OSError, ValueError) as exc:
-        row.result = f"Fehler: {exc}"
+        row.result = _error_text(exc)
         row.error = True
         row.changed = False
     return row
@@ -338,55 +375,62 @@ def _acquire_lock():
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         handle.close()
-        raise CliError(f"läuft schon (Sperre {path})") from None
+        raise CliError(_("already running (lock %s)") % path) from None
     return handle
 
 
 def _build_parser():
     parser = cli.make_parser(
         PROG,
-        "Erzeugt die SteamOS-Spiegelformeln aus den Listen in steamos/, prüft und\n"
-        "committet sie im Projektordner des Taps und aktualisiert installierte Formeln.\n"
-        "Quellprojekte aus p94-sync.toml holt der Befehl ebenfalls.",
+        _(
+            "Generate the SteamOS mirror formulae from the lists in steamos/, check and\n"
+            "commit them in the project directory of the tap, and upgrade installed formulae.\n"
+            "It also fetches the source projects from p94-sync.toml."
+        ),
         epilog=(
-            "Beispiele:\n"
-            "  brew p94-sync --dry-run\n"
+            _("Examples:") + "\n  brew p94-sync --dry-run\n"
             "  brew p94-sync\n"
             "  brew p94-sync --no-upgrade claude-tools\n\n"
-            f"Umgebung: {PROJECT_ENV} nennt den Projektordner des Taps (Vorgabe:\n"
-            f"  ~/{PROJECT_DEFAULT}). Veröffentlichen mit git push bleibt Handarbeit.\n\n"
-            "Exit-Status: 0 Erfolg, 1 Fehler, 2 falscher Aufruf."
+            + _("Environment:")
+            + "\n  "
+            + _("%(var)s  project directory of the tap (default: ~/%(default)s)")
+            % {"var": PROJECT_ENV, "default": PROJECT_DEFAULT}
+            + "\n\n"
+            + _("Exit status: 0 success, 1 error, 2 usage error.")
         ),
-        details=(
-            "Die Listen stehen in steamos/*.toml, die Formeln erzeugt der Befehl; ändere nie eine "
-            "Formel. Er committet nur im Projektordner, git push bleibt Handarbeit. Quellen ohne "
-            "Tag, ohne Vorlage oder ohne Zugriff meldet er als übersprungen. Seite: "
-            "docs/p94-sync.md."
+        details=_(
+            "The lists live in steamos/*.toml and the command generates the formulae; never edit "
+            "a formula. It only commits in the project directory; git push stays manual. It "
+            "reports sources without a tag, without a template or without access as skipped. "
+            "Page: docs/p94-sync.md."
         ),
     )
-    parser.usage = f"{PROG} [OPTIONEN] [QUELLE ...]"
-    args = parser.add_argument_group("Argumente")
+    parser.usage = f"{PROG} " + _("[OPTIONS] [SOURCE ...]")
+    args = parser.add_argument_group(_("Arguments"))
     args.add_argument(
-        "sources", nargs="*", metavar="QUELLE", help="nur diese Quellen (Vorgabe: alle)"
+        "sources", nargs="*", metavar=_("SOURCE"), help=_("only these sources (default: all)")
     )
-    opts = parser.add_argument_group("Aktionen")
+    opts = parser.add_argument_group(_("Actions"))
     opts.add_argument(
         "-n",
         "--dry-run",
         action="store_true",
-        help="zeigt neue Tags und Änderungen, schreibt nichts",
+        help=_("show new tags and changes, write nothing"),
     )
     opts.add_argument(
-        "--no-upgrade", action="store_true", help="committet, ruft aber kein brew upgrade"
+        "--no-upgrade", action="store_true", help=_("commit, but do not run brew upgrade")
     )
     opts.add_argument(
         "--steamos-only",
         action="store_true",
-        help="nur die Spiegel-Formeln aus den Listen erzeugen",
+        help=_("generate only the mirror formulae from the lists"),
     )
-    opts.add_argument("--no-steamos", action="store_true", help="die Spiegel-Formeln auslassen")
+    opts.add_argument("--no-steamos", action="store_true", help=_("skip the mirror formulae"))
     opts.add_argument(
-        "--tap", default=DEFAULT_TAP, metavar="NAME", help=f"anderer Tap (Vorgabe: {DEFAULT_TAP})"
+        "--tap",
+        default=DEFAULT_TAP,
+        metavar=_("NAME"),
+        help=_("another tap (default: %s)") % DEFAULT_TAP,
     )
     cli.add_common_options(parser, __version__)
     return parser
@@ -401,7 +445,7 @@ def main(
     parser = _build_parser()
     args = parser.parse_args(argv)
     if args.steamos_only and args.no_steamos:
-        parser.error("--steamos-only und --no-steamos schließen sich aus")
+        parser.error(_("--steamos-only and --no-steamos cannot be combined"))
     output = Output(PROG, color=args.color, quiet=args.quiet, verbose=args.verbose)
     runner = runner or Runner(output=output)
     lock = _acquire_lock()
@@ -419,21 +463,21 @@ def _run(args, output: Output, runner: Runner, system: steamos.SystemInfo) -> in
     elif args.sources:
         names = {s.name for s in sources}
         for unknown in sorted(set(args.sources) - names):
-            output.warn(f"Quelle {unknown} steht nicht in p94-sync.toml")
+            output.warn(_("source %s is not in p94-sync.toml") % unknown)
         sources = [s for s in sources if s.name in args.sources]
     if not args.dry_run:
         check_source_repo(info, runner)
     cache_root = env.xdg_cache_home() / "p94-sync"
     rows: list[Row] = []
     for source in sources:
-        output.detail(f"Quelle {source.name}: {source.url}")
+        output.detail(_("source %(name)s: %(url)s") % {"name": source.name, "url": source.url})
         rows.extend(process_source(source, info, runner, output, args.dry_run, cache_root))
     if steamos_lists and not args.sources and not args.no_steamos:
         for rel in steamos_lists:
             rows.append(process_list(rel, info, runner, output, args.dry_run, system))
 
     output.table(
-        ["QUELLE", "FORMEL", "ALT", "NEU", "ERGEBNIS"],
+        [_("SOURCE"), _("FORMULA"), _("OLD"), _("NEW"), _("RESULT")],
         [[r.source, r.formula, r.old, r.new, r.result] for r in rows],
     )
 
@@ -447,14 +491,27 @@ def _run(args, output: Output, runner: Runner, system: steamos.SystemInfo) -> in
     updated = {r.source for r in rows if r.changed and not r.error}
     skipped = {n for n in names if all(r.skipped for r in rows if r.source == n)}
     errors = sum(1 for r in rows if r.error)
-    text = (
-        f"{plural(len(names), 'Quelle', 'Quellen')} geprüft: "
-        f"{len(updated)} aktualisiert, {len(skipped)} übersprungen"
-    )
+    counts = {"count": len(names), "updated": len(updated), "skipped": len(skipped)}
     if errors:
-        output.warn(f"{text}, {plural(errors, 'Fehler', 'Fehler')}.")
+        output.warn(
+            ngettext(
+                "%(count)d source checked: %(updated)d updated, %(skipped)d skipped, "
+                "%(errors)d with errors",
+                "%(count)d sources checked: %(updated)d updated, %(skipped)d skipped, "
+                "%(errors)d with errors",
+                len(names),
+            )
+            % {**counts, "errors": errors}
+        )
         return cli.EXIT_ERROR
-    output.note(f"{text}.")
+    output.note(
+        ngettext(
+            "%(count)d source checked: %(updated)d updated, %(skipped)d skipped",
+            "%(count)d sources checked: %(updated)d updated, %(skipped)d skipped",
+            len(names),
+        )
+        % counts
+    )
     return cli.EXIT_OK
 
 
@@ -464,13 +521,16 @@ def _upgrade(info: TapInfo, changed: list[Row], runner: Runner, output: Output) 
         name = f"{info.name}/{row.formula}"
         listed = runner.run(["brew", "list", "--formula", "--versions", name])
         if listed.returncode == 0 and listed.stdout.strip():
-            output.info(f"Aktualisiere {name} ...")
+            output.info(_("Upgrading %s ...") % name)
             runner.run(["brew", "upgrade", name], check=True, capture=False)
             upgraded = True
         else:
-            output.info(f"{row.formula}: nicht installiert; installieren: brew install {name}")
+            output.info(
+                _("%(formula)s: not installed; install with: brew install %(name)s")
+                % {"formula": row.formula, "name": name}
+            )
     if upgraded:
-        output.info("Nächster Schritt: brew p94-link")
+        output.info(_("Next step: brew p94-link"))
 
 
 def main_entry() -> NoReturn:

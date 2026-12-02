@@ -135,7 +135,7 @@ class RunTryTest(TryFixture):
             self.run_try()
         self.assertEqual(
             str(ctx.exception),
-            "p94-demo ist schon aus weegee/p94 installiert; erst brew uninstall p94-demo",
+            "p94-demo is already installed from weegee/p94; run brew uninstall p94-demo first",
         )
         self.assertNotIn("tap-new", self.verbs())
 
@@ -145,24 +145,24 @@ class RunTryTest(TryFixture):
         output, _, _ = make_output()
         with self.assertRaises(CliError) as ctx:
             formula_try.run_try(repo, (), None, False, self.runner, output, BREW)
-        self.assertIn("VERSION fehlt in", str(ctx.exception))
+        self.assertIn("VERSION is missing in", str(ctx.exception))
 
     def test_unknown_formula_and_missing_templates(self):
         with self.assertRaises(CliError) as ctx:
             self.run_try(formulae=["nope"])
-        self.assertIn("Vorlage nope.rb fehlt", str(ctx.exception))
+        self.assertIn("template nope.rb is missing", str(ctx.exception))
         empty = make_repo(self.root / "empty")
         commit_file(empty, "VERSION", "1\n")
         output, _, _ = make_output()
         with self.assertRaises(CliError) as ctx:
             formula_try.run_try(empty, (), None, False, self.runner, output, BREW)
-        self.assertIn("keine Vorlage unter packaging/homebrew/", str(ctx.exception))
+        self.assertIn("no template under packaging/homebrew/", str(ctx.exception))
 
     def test_not_a_repository(self):
         output, _, _ = make_output()
         with self.assertRaises(CliError) as ctx:
             formula_try.run_try(self.root / "x", (), None, False, self.runner, output, BREW)
-        self.assertIn("kein Git-Repository", str(ctx.exception))
+        self.assertIn("is not a Git repository", str(ctx.exception))
 
 
 if __name__ == "__main__":

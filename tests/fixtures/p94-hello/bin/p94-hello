@@ -1,28 +1,28 @@
 #!/usr/bin/python3
-"""p94-hello: Testprogramm der Testformel von homebrew-p94."""
+"""p94-hello: Test program of the test formula from homebrew-p94."""
 
 import sys
 
 VERSION = "20261104.01"
 
 HELP = """\
-Aufruf: p94-hello [--version | --unit | --help]
+Usage: p94-hello [--version | --unit | --help]
 
-Testprogramm der Formel p94-hello aus homebrew-p94.
+Test program of the p94-hello formula from homebrew-p94.
 
-Optionen:
-  --unit       die Probe der Unit ausgeben
-  --version    Version zeigen
-  -h, --help   diese Hilfe
+Options:
+  --unit       print the unit probe
+  --version    show the version
+  -h, --help   show this help
 
-Beispiel:
+Example:
   p94-hello --version
 """
 
 
 def main(argv: list[str]) -> int:
     if not argv:
-        print("Hallo von p94-hello")
+        print("Hello from p94-hello")
     elif argv == ["--version"]:
         print(f"p94-hello {VERSION}")
     elif argv == ["--unit"]:
@@ -30,7 +30,7 @@ def main(argv: list[str]) -> int:
     elif argv in (["--help"], ["-h"]):
         print(HELP, end="")
     else:
-        print(f"p94-hello: Fehler: unbekannte Option: {' '.join(argv)}", file=sys.stderr)
+        print(f"p94-hello: error: unknown option: {' '.join(argv)}", file=sys.stderr)
         return 2
     return 0
 

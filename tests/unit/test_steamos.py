@@ -9,7 +9,7 @@ from .steamos_fixture import desc_text, make_system
 
 SYSROOT = """\
 formula = "steamos-sysroot"
-desc = "C- und Kernel-Header aus SteamOS"
+desc = "C and kernel headers from SteamOS"
 gcc_links = true
 
 [[package]]
@@ -23,7 +23,7 @@ headers = true
 
 TOOLS = """\
 formula = "steamos-tools"
-desc = "Werkzeuge aus dem SteamOS-Spiegel"
+desc = "Tools from the SteamOS mirror"
 
 [[package]]
 name = "ethtool"
@@ -37,7 +37,7 @@ bin = ["helper-tool"]
 
 PYSIDE = """\
 formula = "steamos-pyside"
-desc = "PySide6 aus dem SteamOS-Spiegel für /usr/bin/python3"
+desc = "PySide6 from the SteamOS mirror for /usr/bin/python3"
 
 [[package]]
 name = "pyside6"
@@ -146,12 +146,10 @@ class LoadListTest(Fixture):
         self.assertBad('desc = "x"\n[[package]]\nname = "a"\nheaders = true\n', "'formula'")
 
     def test_package_without_headers_and_bin(self):
-        self.assertBad(
-            SYSROOT.replace("headers = true", "", 1), "braucht 'headers', 'bin' oder 'root'"
-        )
+        self.assertBad(SYSROOT.replace("headers = true", "", 1), "needs 'headers', 'bin' or 'root'")
 
     def test_root_must_be_bool(self):
-        self.assertBad(PYSIDE.replace("root = true", 'root = "ja"', 1), "'root' in [[package]]")
+        self.assertBad(PYSIDE.replace("root = true", 'root = "yes"', 1), "'root' in [[package]]")
 
     def test_root_valid(self):
         lst = steamos.load_list(self.write_list(PYSIDE))
@@ -159,13 +157,13 @@ class LoadListTest(Fixture):
         self.assertTrue(all(p.root and not p.bin for p in lst.packages))
 
     def test_unknown_key(self):
-        self.assertBad(SYSROOT + "bogus = 1\n", "unbekannter Schlüssel 'bogus'")
+        self.assertBad(SYSROOT + "bogus = 1\n", "unknown key 'bogus'")
         self.assertBad(
             SYSROOT.replace("gcc_links = true", "gcc_links = true\nbogus = 1"), "'bogus'"
         )
 
     def test_desc_rules(self):
-        self.assertBad(SYSROOT.replace("Kernel-Header aus SteamOS", "Header."), "'desc'")
+        self.assertBad(SYSROOT.replace("kernel headers from SteamOS", "headers."), "'desc'")
 
     def test_test_must_start_with_bin(self):
         self.assertBad(
@@ -187,15 +185,15 @@ class ResolveTest(Fixture):
         with self.assertRaises(CliError) as ctx:
             self.resolve(SYSROOT.replace('"linux-api-headers"', '"nope"'))
         self.assertIn(
-            "Paket nope steht in keiner Paketdatenbank (core-3.9, extra-3.9)", str(ctx.exception)
+            "package nope is in no package database (core-3.9, extra-3.9)", str(ctx.exception)
         )
 
     def test_version_conflict_with_image(self):
         with self.assertRaises(CliError) as ctx:
             self.resolve(SYSROOT, glibc_local="2.42-1")
         self.assertIn(
-            "glibc: Paketdatenbank hat 2.43+r37-1, das System 2.42-1; "
-            "erst SteamOS-Update abschließen oder neu starten",
+            "glibc: the package database has 2.43+r37-1, the system has 2.42-1; "
+            "finish the SteamOS update or restart first",
             str(ctx.exception),
         )
 
@@ -205,8 +203,8 @@ class ResolveTest(Fixture):
         with self.assertRaises(CliError) as ctx:
             self.resolve(text, sync_extra=extra)
         self.assertIn(
-            "needs-more braucht missing-lib, das weder im Abbild noch in der Liste steht; "
-            "missing-lib zur Liste hinzufügen",
+            "needs-more needs missing-lib, which is neither in the image nor in the list; "
+            "add missing-lib to the list",
             str(ctx.exception),
         )
 
@@ -306,19 +304,19 @@ class GenerateTest(Fixture):
     def test_changed_content_with_same_version_bumps_revision(self):
         lst, resolved = self.parts()
         old = steamos.generate(lst, resolved, "20261023.100", None)
-        lst2, resolved2 = self.resolve(SYSROOT.replace("Kernel-Header", "Linux-Header"))
+        lst2, resolved2 = self.resolve(SYSROOT.replace("kernel headers", "Linux headers"))
         new = steamos.generate(lst2, resolved2, "20261023.100", old)
         self.assertEqual(steamos.read_version(new), ("20261023.100", 1))
         self.assertEqual(steamos.version_label(new), "20261023.100_1")
         newer = steamos.generate(
-            lst2, resolved2, "20261023.100", new.replace("Linux-Header", "X-Header")
+            lst2, resolved2, "20261023.100", new.replace("Linux headers", "X headers")
         )
         self.assertEqual(steamos.read_version(newer), ("20261023.100", 2))
 
     def test_changed_content_with_new_build_id_resets_revision(self):
         lst, resolved = self.parts()
         old = steamos.generate(lst, resolved, "20261023.100", None)
-        lst2, resolved2 = self.resolve(SYSROOT.replace("Kernel-Header", "Linux-Header"))
+        lst2, resolved2 = self.resolve(SYSROOT.replace("kernel headers", "Linux headers"))
         new = steamos.generate(lst2, resolved2, "20261030.101", old)
         self.assertEqual(steamos.read_version(new), ("20261030.101", 0))
         self.assertNotIn("revision", new)

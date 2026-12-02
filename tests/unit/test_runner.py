@@ -20,7 +20,7 @@ class RunnerTest(unittest.TestCase):
         out = Output("t", err=err, env={})
         res = Runner(dry_run=True, output=out).change(["/bin/false"], check=True)
         self.assertEqual(res.returncode, 0)
-        self.assertIn("würde ausführen: /bin/false", err.getvalue())
+        self.assertIn("would run: /bin/false", err.getvalue())
 
     def test_captured_command_does_not_wait_for_stdin(self):
         res = Runner().run(["/bin/cat"])  # would hang on an inherited terminal or pipe

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .cli import CliError
+from .i18n import _
 from .runner import Runner
 
 TAG_RE = re.compile(r"^v(\d{8})\.(\d{2})$")
@@ -26,7 +27,7 @@ class RepoNotFound(CliError):
 
 def _last_line(text: str) -> str:
     lines = [line for line in text.strip().splitlines() if line.strip()]
-    return _CREDENTIALS.sub(r"\1", lines[-1]) if lines else "keine Fehlerausgabe"
+    return _CREDENTIALS.sub(r"\1", lines[-1]) if lines else _("no error output")
 
 
 def list_tags(url: str, runner: Runner) -> list[Tag]:
@@ -36,12 +37,15 @@ def list_tags(url: str, runner: Runner) -> list[Tag]:
         err = result.stderr
         if "Repository not found" in err or "does not appear to be a git repository" in err:
             clean_url = _CREDENTIALS.sub(r"\1", url)
-            raise RepoNotFound(f"Repository nicht gefunden: {clean_url}")
-        raise CliError(f"git ls-remote endete mit {result.returncode}: {_last_line(err)}")
+            raise RepoNotFound(_("repository not found: %s") % clean_url)
+        raise CliError(
+            _("git ls-remote exited with %(code)d: %(error)s")
+            % {"code": result.returncode, "error": _last_line(err)}
+        )
     commits: dict[str, str] = {}
     peeled: dict[str, str] = {}
     for line in result.stdout.splitlines():
-        sha, _, ref = line.partition("\t")
+        sha, _sep, ref = line.partition("\t")
         if not ref.startswith("refs/tags/"):
             continue
         name = ref[len("refs/tags/") :]

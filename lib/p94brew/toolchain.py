@@ -19,7 +19,8 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env, pacmandb
-from .cli import CliError, Output, plural
+from .cli import CliError, Output
+from .i18n import _, ngettext
 from .runner import Runner
 
 PROG = "brew p94-toolchain"
@@ -31,11 +32,11 @@ COMPILER_LINKS = {"cc": "gcc", "gcc": "gcc", "c++": "g++", "g++": "g++", "cpp": 
 
 C_PROBE = (
     "#include <stdio.h>\n#include <linux/version.h>\n"
-    'int main(void) { puts("hallo 1"); return 0; }\n'
+    'int main(void) { puts("hello 1"); return 0; }\n'
 )
 CXX_PROBE = (
     "#include <iostream>\n#include <string>\n#include <vector>\n"
-    'int main() { std::vector<std::string> v{"hallo", "c++"}; std::cout << v[0] << " " << v[1]'
+    'int main() { std::vector<std::string> v{"hello", "c++"}; std::cout << v[0] << " " << v[1]'
     " << std::endl; return 0; }\n"
 )
 
@@ -150,10 +151,10 @@ def _probe(runner: Runner, compiler: Path, source: str, suffix: str, label: str)
         src.write_text(source, encoding="utf-8")
         built = runner.run([str(compiler), "-o", str(exe), str(src)])
         if built.returncode != 0:
-            return Check(False, f"{label}: Übersetzen scheitert", _tail(built.stderr))
+            return Check(False, _("%s: compiling fails") % label, _tail(built.stderr))
         ran = runner.run([str(exe)])
         if ran.returncode != 0:
-            return Check(False, f"{label}: Programm scheitert", _tail(ran.stderr))
+            return Check(False, _("%s: program fails") % label, _tail(ran.stderr))
     return Check(True, label)
 
 
@@ -167,17 +168,18 @@ def run_checks(
     checks: list[Check] = []
     gcc = find_gcc(prefix, runner)
     if gcc is not None:
-        checks.append(Check(True, f"gcc {gcc.major} installiert ({gcc.driver})"))
+        text = _("gcc %(major)d installed (%(path)s)") % {"major": gcc.major, "path": gcc.driver}
+        checks.append(Check(True, text))
     else:
         checks.append(
-            Check(False, "gcc ist nicht installiert", hint="brew install --skip-post-install gcc")
+            Check(False, _("gcc is not installed"), hint="brew install --skip-post-install gcc")
         )
 
     pinned = runner.run([brew, "list", "--pinned"]).stdout.split()
     if "gcc" in pinned:
-        checks.append(Check(True, "gcc angeheftet"))
+        checks.append(Check(True, _("gcc is pinned")))
     else:
-        checks.append(Check(False, "gcc ist nicht angeheftet", hint="brew pin gcc"))
+        checks.append(Check(False, _("gcc is not pinned"), hint="brew pin gcc"))
 
     packages = _read_packages(prefix)
     listed = runner.run([brew, "list", "--versions", "steamos-sysroot"]).stdout.split()
@@ -185,12 +187,12 @@ def run_checks(
         checks.append(
             Check(
                 False,
-                "steamos-sysroot ist nicht installiert",
+                _("steamos-sysroot is not installed"),
                 hint="brew install weegee/p94/steamos-sysroot",
             )
         )
     else:
-        checks.append(Check(True, f"steamos-sysroot {listed[-1]} installiert"))
+        checks.append(Check(True, _("steamos-sysroot %s installed") % listed[-1]))
         mismatches = []
         for pkg in packages:
             installed = local_db.get(pkg.get("name", ""))
@@ -198,8 +200,15 @@ def run_checks(
                 mismatches.append(
                     Check(
                         False,
-                        f"{pkg['name']}-Header {pkg.get('version')} passen nicht zu "
-                        f"{pkg['name']} {installed.version} im System. Erneuern: brew p94-sync",
+                        _(
+                            "%(name)s headers %(headers)s do not match %(name)s %(installed)s "
+                            "on the system. Renew: brew p94-sync"
+                        )
+                        % {
+                            "name": pkg["name"],
+                            "headers": pkg.get("version"),
+                            "installed": installed.version,
+                        },
                     )
                 )
         if mismatches:
@@ -208,17 +217,17 @@ def run_checks(
             shown = ", ".join(
                 f"{p['name']} {p['version']}" for p in packages if p.get("name") in local_db
             )
-            checks.append(Check(True, f"Header passen zum System ({shown})"))
+            checks.append(Check(True, _("Headers match the system (%s)") % shown))
 
     ld_so = prefix / "lib/ld.so"
     if ld_so.exists():
-        checks.append(Check(True, f"{ld_so} gültig"))
+        checks.append(Check(True, _("%s is valid") % ld_so))
     else:
         checks.append(
             Check(
                 False,
-                f"{ld_so} fehlt",
-                hint="Homebrew legt ihn beim nächsten brew install an",
+                _("%s is missing") % ld_so,
+                hint=_("Homebrew creates it on the next brew install"),
             )
         )
     if gcc is None:
@@ -227,10 +236,10 @@ def run_checks(
     specs = gcc.libgcc_dir / "specs"
     include = str(sysroot_include(prefix))
     if specs.is_file() and include in specs.read_text(encoding="utf-8", errors="replace"):
-        checks.append(Check(True, "specs-Datei mit SteamOS-Headern"))
+        checks.append(Check(True, _("specs file with SteamOS headers")))
     else:
         checks.append(
-            Check(False, "specs-Datei ohne SteamOS-Header", hint="brew p94-toolchain setup")
+            Check(False, _("specs file without SteamOS headers"), hint="brew p94-toolchain setup")
         )
 
     crts = _crt_files(crt_dir)
@@ -240,14 +249,16 @@ def run_checks(
         if not (gcc.libgcc_dir / c.name).is_symlink() or not (gcc.libgcc_dir / c.name).exists()
     ]
     if crts and not broken:
-        checks.append(Check(True, f"crt-Dateien verlinkt ({len(crts)})"))
+        checks.append(Check(True, _("crt files linked (%d)") % len(crts)))
     elif not crts:
-        checks.append(Check(False, f"keine crt-Dateien in {crt_dir}", hint="SteamOS-Abbild prüfen"))
+        checks.append(
+            Check(False, _("no crt files in %s") % crt_dir, hint=_("Check the SteamOS image"))
+        )
     else:
         checks.append(
             Check(
                 False,
-                f"crt-Dateien nicht verlinkt ({', '.join(broken)})",
+                _("crt files not linked (%s)") % ", ".join(broken),
                 hint="brew p94-toolchain setup",
             )
         )
@@ -259,12 +270,17 @@ def run_checks(
         if not link.exists() or os.path.realpath(link) != os.path.realpath(want):
             wrong.append(name)
     if not wrong:
-        checks.append(Check(True, f"cc, gcc, c++, g++, cpp zeigen auf gcc {gcc.major}"))
+        checks.append(Check(True, _("cc, gcc, c++, g++, cpp point to gcc %d") % gcc.major))
     else:
         checks.append(
             Check(
                 False,
-                f"{', '.join(wrong)} zeigen nicht auf gcc {gcc.major}",
+                ngettext(
+                    "%(names)s does not point to gcc %(major)d",
+                    "%(names)s do not point to gcc %(major)d",
+                    len(wrong),
+                )
+                % {"names": ", ".join(wrong), "major": gcc.major},
                 hint="brew reinstall weegee/p94/steamos-sysroot",
             )
         )
@@ -286,19 +302,21 @@ def run_checks(
             checks.append(
                 Check(
                     False,
-                    f"clang-Konfiguration fehlt oder ist veraltet ({', '.join(bad)})",
+                    _("clang configuration is missing or outdated (%s)") % ", ".join(bad),
                     hint="brew p94-toolchain setup",
                 )
             )
         else:
-            checks.append(Check(True, "clang-Konfiguration"))
+            checks.append(Check(True, _("clang configuration")))
     else:
-        checks.append(Check(None, "clang-Konfiguration: clang nicht installiert"))
+        checks.append(Check(None, _("clang configuration: clang is not installed")))
 
-    checks.append(_probe(runner, prefix / "bin/cc", C_PROBE, ".c", "Probe: C mit cc"))
-    checks.append(_probe(runner, prefix / "bin/c++", CXX_PROBE, ".cpp", "Probe: C++ mit c++"))
+    checks.append(_probe(runner, prefix / "bin/cc", C_PROBE, ".c", _("Test build: C with cc")))
+    checks.append(
+        _probe(runner, prefix / "bin/c++", CXX_PROBE, ".cpp", _("Test build: C++ with c++"))
+    )
     if clang.exists():
-        checks.append(_probe(runner, clang, C_PROBE, ".c", "Probe: C mit clang"))
+        checks.append(_probe(runner, clang, C_PROBE, ".c", _("Test build: C with clang")))
     return checks
 
 
@@ -307,17 +325,15 @@ def report(checks: Sequence[Check], output: Output) -> int:
     for check in checks:
         detail = check.detail
         if check.ok is False and check.hint:
-            detail = (detail + "\n" if detail else "") + f"Abhilfe: {check.hint}"
+            detail = (detail + "\n" if detail else "") + _("Fix: %s") % check.hint
         output.check(check.ok, check.label, detail)
     output.out.flush()  # keep the summary after the lines when both go to one terminal
     failed = sum(1 for c in checks if c.ok is False)
     if failed:
-        print(
-            f"{output.fail_sym} {plural(failed, 'Prüfung', 'Prüfungen')} fehlgeschlagen",
-            file=output.err,
-        )
+        text = ngettext("%d check failed", "%d checks failed", failed) % failed
+        print(f"{output.fail_sym} {text}", file=output.err)
         return cli.EXIT_ERROR
-    output.note("Toolchain bereit")
+    output.note(_("Toolchain ready"))
     return cli.EXIT_OK
 
 
@@ -338,9 +354,9 @@ def setup(
 ) -> int:
     gcc = find_gcc(prefix, runner)
     if gcc is None:
-        raise CliError("gcc fehlt: brew install --skip-post-install gcc")
+        raise CliError(_("gcc is missing: brew install --skip-post-install gcc"))
     if not (prefix / "opt/steamos-sysroot").exists():
-        raise CliError("steamos-sysroot fehlt: brew install weegee/p94/steamos-sysroot")
+        raise CliError(_("steamos-sysroot is missing: brew install weegee/p94/steamos-sysroot"))
 
     clang = prefix / "opt/llvm/bin/clang"
     cfg_dir = prefix / "etc/clang"
@@ -351,19 +367,26 @@ def setup(
                 first = path.read_text(encoding="utf-8", errors="replace").split("\n", 1)[0]
                 if first != MARKER:
                     raise CliError(
-                        f"{path} stammt nicht von brew p94-toolchain; "
-                        "Datei prüfen und verschieben, dann erneut ausführen"
+                        _(
+                            "%s was not written by brew p94-toolchain; "
+                            "check the file and move it away, then run the command again"
+                        )
+                        % path
                     )
 
     crts = _crt_files(crt_dir)
     specs = gcc.libgcc_dir / "specs"
     if dry_run:
-        count = plural(len(crts), "crt-Datei", "crt-Dateien")
-        output.info(f"würde {count} verlinken nach {gcc.libgcc_dir}")
-        output.info(f"würde schreiben: {specs}")
+        text = ngettext(
+            "would link %(count)d crt file to %(dir)s",
+            "would link %(count)d crt files to %(dir)s",
+            len(crts),
+        )
+        output.info(text % {"count": len(crts), "dir": gcc.libgcc_dir})
+        output.info(_("would write: %s") % specs)
         if clang.exists():
             for path in configs:
-                output.info(f"würde schreiben: {path}")
+                output.info(_("would write: %s") % path)
         return cli.EXIT_OK
 
     for crt in crts:
@@ -371,7 +394,10 @@ def setup(
         if target.is_symlink() or target.exists():
             target.unlink()
         os.symlink(crt, target)
-    output.note(f"{plural(len(crts), 'crt-Datei', 'crt-Dateien')} verlinkt nach {gcc.libgcc_dir}")
+    text = ngettext(
+        "%(count)d crt file linked to %(dir)s", "%(count)d crt files linked to %(dir)s", len(crts)
+    )
+    output.note(text % {"count": len(crts), "dir": gcc.libgcc_dir})
 
     for stale in (specs, gcc.libgcc_dir / "specs.orig"):
         if stale.exists() or stale.is_symlink():
@@ -379,15 +405,15 @@ def setup(
     dumped = runner.run([str(gcc.driver), "-dumpspecs"], check=True).stdout
     (gcc.libgcc_dir / "specs.orig").write_text(dumped, encoding="utf-8")
     specs.write_text(render_specs(dumped, prefix), encoding="utf-8")
-    output.note(f"specs geschrieben: {specs}")
+    output.note(_("specs written: %s") % specs)
 
     if clang.exists():
         cfg_dir.mkdir(parents=True, exist_ok=True)
         for path, text in configs.items():
             path.write_text(text, encoding="utf-8")
-            output.note(f"clang-Konfiguration geschrieben: {path}")
+            output.note(_("clang configuration written: %s") % path)
     else:
-        output.info("clang nicht installiert; clang-Konfiguration übersprungen")
+        output.info(_("clang is not installed; clang configuration skipped"))
 
     db = local_db if local_db is not None else _local_db()
     return report(run_checks(prefix, runner, db, crt_dir), output)
@@ -409,29 +435,32 @@ def gcc_upgrade(
     brew = str(env.brew_bin())
     old = find_gcc(prefix, runner)
     if old is None:
-        raise CliError("gcc fehlt: brew install --skip-post-install gcc")
+        raise CliError(_("gcc is missing: brew install --skip-post-install gcc"))
     outdated = runner.run([brew, "outdated", "--formula", "--json=v2"], check=True)
     try:
         names = {f.get("name") for f in json.loads(outdated.stdout).get("formulae", [])}
     except ValueError as exc:
-        raise CliError(f"brew outdated lieferte kein JSON: {exc}") from exc
+        raise CliError(_("brew outdated returned no valid JSON: %s") % exc) from exc
     if "gcc" not in names:
-        output.note(f"gcc ist aktuell ({_installed_version(prefix, runner)})")
+        output.note(_("gcc is up to date (%s)") % _installed_version(prefix, runner))
         return cli.EXIT_OK
 
     if dry_run:
-        output.info("Schritte für das gcc-Upgrade:")
+        output.info(_("Steps for the gcc upgrade:"))
     runner.change([brew, "unpin", "gcc"])
     try:
         runner.change([brew, "install", "--skip-post-install", "gcc"], check=True, capture=False)
         if dry_run:
-            output.info("würde ausführen: brew p94-toolchain setup")
-            output.info("würde bei neuer Hauptversion: brew reinstall weegee/p94/steamos-sysroot")
+            output.info(_("would run: brew p94-toolchain setup"))
+            output.info(
+                _("would run on a new major version: brew reinstall weegee/p94/steamos-sysroot")
+            )
         else:
             setup(prefix, runner, output, False, crt_dir, local_db)
             new = find_gcc(prefix, runner)
             if new is not None and new.major != old.major:
-                output.info(f"gcc {old.major} wird gcc {new.major}; steamos-sysroot wird erneuert")
+                text = _("gcc %(old)d becomes gcc %(new)d; renewing steamos-sysroot")
+                output.info(text % {"old": old.major, "new": new.major})
                 runner.run(
                     [brew, "reinstall", "weegee/p94/steamos-sysroot"], check=True, capture=False
                 )
@@ -444,39 +473,40 @@ def gcc_upgrade(
 
 
 def _build_parser():
+    epilog = (
+        _("Examples:") + "\n  brew p94-toolchain\n"
+        "  brew p94-toolchain setup\n"
+        "  brew p94-toolchain gcc-upgrade --dry-run\n\n"
+        + _("Exit status: 0 success, 1 error or failed check, 2 usage error.")
+    )
+    details = _(
+        "check tests gcc, pinning, sysroot, headers and a test build; exit 1 if anything is "
+        "missing. setup writes the specs file, crt links and clang configuration; gcc-upgrade "
+        "unpins gcc, installs it with --skip-post-install, sets everything up again and pins "
+        "it again. clang++ is not part of the check. Page: docs/p94-toolchain.md."
+    )
     parser = cli.make_parser(
         PROG,
-        "Macht Homebrews gcc und clang mit den SteamOS-Headern nutzbar und prüft sie.",
-        epilog=(
-            "Beispiele:\n"
-            "  brew p94-toolchain\n"
-            "  brew p94-toolchain setup\n"
-            "  brew p94-toolchain gcc-upgrade --dry-run\n\n"
-            "Exit-Status: 0 Erfolg, 1 Fehler oder fehlgeschlagene Prüfung, 2 falscher Aufruf."
-        ),
-        details=(
-            "check prüft gcc, Anheftung, Sysroot, Header und eine Probe; Exit 1, wenn etwas "
-            "fehlt. setup schreibt specs-Datei, crt-Links und clang-Konfiguration; gcc-upgrade "
-            "löst die Anheftung, installiert mit --skip-post-install, richtet neu ein und heftet "
-            "wieder an. clang++ ist nicht Teil der Prüfung. Seite: docs/p94-toolchain.md."
-        ),
+        _("Make Homebrew's gcc and clang usable with the SteamOS headers and check them."),
+        epilog=epilog,
+        details=details,
     )
-    parser.usage = f"{PROG} [AKTION] [OPTIONEN]"
-    args = parser.add_argument_group("Unterbefehle")
+    parser.usage = PROG + " " + _("[ACTION] [OPTIONS]")
+    args = parser.add_argument_group(_("Commands"))
     args.add_argument(
         "command",
         nargs="?",
         default="check",
         choices=("check", "setup", "gcc-upgrade"),
         metavar="check|setup|gcc-upgrade",
-        help=(
-            "check prüft Toolchain und Header (Vorgabe); setup schreibt specs, crt-Links und "
-            "clang-Konfiguration und prüft dann; gcc-upgrade aktualisiert gcc kontrolliert"
+        help=_(
+            "check tests toolchain and headers (default); setup writes specs, crt links and "
+            "clang configuration, then tests; gcc-upgrade updates gcc in a controlled way"
         ),
     )
-    opts = parser.add_argument_group("Aktionen")
+    opts = parser.add_argument_group(_("Actions"))
     opts.add_argument(
-        "-n", "--dry-run", action="store_true", help="zeigt die Schritte, ändert nichts"
+        "-n", "--dry-run", action="store_true", help=_("show the steps, change nothing")
     )
     cli.add_common_options(parser, __version__)
     return parser

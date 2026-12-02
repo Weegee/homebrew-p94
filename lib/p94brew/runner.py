@@ -10,6 +10,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .cli import CliError, Output
+from .i18n import _
+
+
+def _command_failed(args: list[str], returncode: int, stderr_lines: list[str]) -> CliError:
+    last = stderr_lines[-1] if stderr_lines else _("no error output")
+    return CliError(
+        _("%(command)s exited with %(code)d: %(error)s")
+        % {"command": shlex.join(args), "code": returncode, "error": last}
+    )
 
 
 @dataclass
@@ -62,15 +71,14 @@ class Runner:
         result = Result(list(args), proc.returncode, proc.stdout or "", proc.stderr or "")
         if check and result.returncode != 0:
             lines = result.stderr.strip().splitlines()
-            last = lines[-1] if lines else "keine Fehlerausgabe"
-            raise CliError(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
+            raise _command_failed(args, result.returncode, lines)
         return result
 
     def change(self, args: list[str], **kw) -> Result:
         """Like :meth:`run`, but only announce the command in dry-run mode."""
         if self.dry_run:
             if self.output is not None:
-                self.output.info(f"würde ausführen: {shlex.join(args)}")
+                self.output.info(_("would run: %s") % shlex.join(args))
             return Result(list(args), 0, "", "")
         return self.run(args, **kw)
 
@@ -109,6 +117,5 @@ class FakeRunner(Runner):
         )
         if check and result.returncode != 0:
             lines = result.stderr.strip().splitlines()
-            last = lines[-1] if lines else "keine Fehlerausgabe"
-            raise CliError(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
+            raise _command_failed(args, result.returncode, lines)
         return result

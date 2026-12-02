@@ -42,8 +42,8 @@ def touch_exe(path: Path, text: str = "#!/bin/sh\n") -> Path:
 
 
 def template_files() -> dict[str, str]:
-    settings = ["{{- /* Kopf */ -}}"] * 8 + [migrate.GRAFT_OLD] + ["x"] * 2 + [migrate.BRAIN_OLD]
-    ignore = ["# Datei"] * 66 + [migrate.IGNORE_OLD, "{{- end }}"]
+    settings = ["{{- /* head */ -}}"] * 8 + [migrate.GRAFT_OLD] + ["x"] * 2 + [migrate.BRAIN_OLD]
+    ignore = ["# file"] * 66 + [migrate.IGNORE_OLD, "{{- end }}"]
     gitconfig = [
         migrate.GH_COMMENT_OLD,
         '{{- $gh := "/usr/bin/gh" -}}',
@@ -192,8 +192,8 @@ class DryRunTest(Fixture):
             ["gh", "node", "neovim", "diff-so-fancy", "chezmoi", "steamos-tools"],
         )
         self.assertNotIn("claude ", out.replace("claude-", ""))
-        self.assertIn("Bleibt:", out)
-        self.assertEqual(out.count("würde ändern:"), 4)
+        self.assertIn("Not migrated:", out)
+        self.assertEqual(out.count("would change:"), 4)
         self.assertIn("dot_claude/settings.json.tmpl:9", out)
         self.assertIn("~/.local/bin/gh gh version 2.103.3", out)
 
@@ -252,7 +252,7 @@ class MigrateTest(Fixture):
         self.runner = self.new_runner(installed=True)
         rc, _, err = self.run_main("-y", runner=self.runner)
         self.assertEqual(rc, 0, err)
-        self.assertEqual(err.count("schon umgestellt"), 6)
+        self.assertEqual(err.count("already migrated"), 6)
         self.assertEqual(len(self.backups()), 1)
 
     def test_gh_check_fails_and_the_old_gh_stays(self):
@@ -268,14 +268,14 @@ class MigrateTest(Fixture):
         self.assertEqual(
             len(self.calls("chezmoi", "apply", str(self.home / ".config/git/config"))), 2
         )
-        self.assertIn("Anmeldung", err)
+        self.assertIn("valid login", err)
         self.assertEqual(self.backups(), [])
 
     def test_gh_check_fails_when_the_helper_is_missing(self):
         (self.home / ".config/git/config").write_text("[credential]\n\thelper = /usr/bin/gh\n")
         rc, _, err = self.run_main("-y", "gh")
         self.assertEqual(rc, 1)
-        self.assertIn("zeigt nicht auf", err)
+        self.assertIn("does not point to", err)
         self.assertTrue((self.bin / "gh").is_symlink())
 
     def test_npm_retry_with_ignore_scripts(self):
@@ -329,7 +329,7 @@ class MigrateTest(Fixture):
         rc, _, err = self.run_main("-y", "node")
         self.assertEqual(rc, 0, err)
         self.assertEqual((self.home / ".npmrc").read_text(), text)
-        self.assertIn("~/.npmrc setzt prefix=~/.local", err)
+        self.assertIn("~/.npmrc sets prefix=~/.local", err)
 
     def test_graft_version_mismatch_keeps_the_old_node(self):
         self.runner.add(
@@ -337,31 +337,29 @@ class MigrateTest(Fixture):
         )
         rc, _, err = self.run_main("-y", "node")
         self.assertEqual(rc, 1)
-        self.assertIn("erwartet 0.25.0", err)
+        self.assertIn("expected 0.25.0", err)
         self.assertTrue((self.bin / "node").is_symlink())
 
     def test_wrong_command_after_the_move_is_reported(self):
         self.runner.add(("bash", "-lic", "command -v nvim"), Result([], 0, "/usr/bin/nvim\n", ""))
         rc, _, err = self.run_main("-y", "neovim")
         self.assertEqual(rc, 1)
-        self.assertIn(
-            "nvim (/usr/bin/nvim) nicht auf Homebrew".replace(" nicht auf Homebrew", ""), err
-        )
+        self.assertIn("nvim (/usr/bin/nvim)", err)
 
     def test_unknown_tool_and_missing_homebrew(self):
         with self.assertRaises(CliError) as ctx:
             self.run_main("-y", "emacs")
-        self.assertIn("unbekanntes Werkzeug emacs", str(ctx.exception))
+        self.assertIn("unknown tool emacs", str(ctx.exception))
         (self.prefix / "bin/brew").unlink()
         with self.assertRaises(CliError) as ctx:
             self.run_main("-y")
-        self.assertIn("Homebrew fehlt", str(ctx.exception))
+        self.assertIn("Homebrew not found", str(ctx.exception))
 
     def test_without_terminal_needs_yes(self):
         before = self.snapshot(self.home)
         with self.assertRaises(CliError) as ctx:
             self.run_main()
-        self.assertIn("nur mit -y", str(ctx.exception))
+        self.assertIn("run again with -y", str(ctx.exception))
         self.assertEqual(self.snapshot(self.home), before)
 
 
@@ -373,7 +371,7 @@ class TemplateTest(Fixture):
         before = (self.snapshot(self.home), self.snapshot(self.repo))
         with self.assertRaises(CliError) as ctx:
             self.run_main("-y")
-        self.assertIn("die Vorlage hat sich geändert", str(ctx.exception))
+        self.assertIn("the template has changed", str(ctx.exception))
         self.assertEqual((self.snapshot(self.home), self.snapshot(self.repo)), before)
 
     def test_already_replaced_is_skipped(self):
@@ -403,7 +401,7 @@ class RollbackTest(Fixture):
         touch_exe(self.bin / "gh")
         rc, _, err = self.run_main("--rollback")
         self.assertEqual(rc, 1)
-        self.assertIn("ist belegt", err)
+        self.assertIn("is in use", err)
         self.assertFalse((self.bin / "gh").is_symlink())
         self.assertTrue((self.bin / "nvim").is_symlink())
         (backup,) = self.backups()
@@ -415,12 +413,12 @@ class RollbackTest(Fixture):
         rc, out, _ = self.run_main("--rollback", "--dry-run")
         self.assertEqual(rc, 0)
         self.assertEqual(self.snapshot(self.home), moved)
-        self.assertIn("würde zurückspielen:", out)
+        self.assertIn("would restore:", out)
 
     def test_rollback_without_backup(self):
         with self.assertRaises(CliError) as ctx:
             self.run_main("--rollback")
-        self.assertIn("keine Sicherung", str(ctx.exception))
+        self.assertIn("no backup under", str(ctx.exception))
 
 
 if __name__ == "__main__":

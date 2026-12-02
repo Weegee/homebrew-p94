@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import pacmandb
 from .cli import CliError
+from .i18n import _
 from .pacmandb import PkgDesc
 
 LIST_KEYS = {"formula", "desc", "gcc_links", "package"}
@@ -43,7 +44,7 @@ class PackageList:
 
 
 def _list_error(path: Path, message: str) -> CliError:
-    return Fehler(f"{path.name}: {message}")
+    return CliError(f"{path.name}: {message}")
 
 
 def load_list(path: Path) -> PackageList:
@@ -55,51 +56,66 @@ def load_list(path: Path) -> PackageList:
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise _list_error(path, f"unlesbar: {exc}") from exc
+        raise _list_error(path, _("unreadable: %s") % exc) from exc
     for key in data:
         if key not in LIST_KEYS:
-            raise _list_error(path, f"unbekannter Schlüssel '{key}'")
+            raise _list_error(path, _("unknown key '%s'") % key)
     formula = data.get("formula")
     if not isinstance(formula, str) or not re.fullmatch(r"[a-z0-9-]+", formula):
-        raise _list_error(path, "Schlüssel 'formula' fehlt oder passt nicht zu [a-z0-9-]+")
+        raise _list_error(path, _("key 'formula' is missing or does not match [a-z0-9-]+"))
     desc = data.get("desc")
     if not isinstance(desc, str) or not desc or len(desc) >= 80 or desc.endswith("."):
         raise _list_error(
-            path, "Schlüssel 'desc' fehlt, ist 80 Zeichen oder länger oder endet mit einem Punkt"
+            path,
+            _("key 'desc' is missing, 80 characters or longer, or ends with a period"),
         )
     gcc_links = data.get("gcc_links", False)
     if not isinstance(gcc_links, bool):
-        raise _list_error(path, "Schlüssel 'gcc_links' muss true oder false sein")
+        raise _list_error(path, _("key 'gcc_links' must be true or false"))
     packages: list[Package] = []
     for item in data.get("package", []):
         name = item.get("name")
         if not isinstance(name, str) or not name:
-            raise _list_error(path, "[[package]] ohne 'name'")
+            raise _list_error(path, _("[[package]] without 'name'"))
         for key in item:
             if key not in PACKAGE_KEYS:
-                raise _list_error(path, f"unbekannter Schlüssel '{key}' in [[package]] {name}")
+                raise _list_error(
+                    path,
+                    _("unknown key '%(key)s' in [[package]] %(name)s") % {"key": key, "name": name},
+                )
         headers = item.get("headers", False)
         root = item.get("root", False)
         bins = item.get("bin", [])
         test = item.get("test", [])
         if not isinstance(headers, bool):
-            raise _list_error(path, f"'headers' in [[package]] {name} muss true oder false sein")
+            raise _list_error(
+                path,
+                _("'%(key)s' in [[package]] %(name)s must be true or false")
+                % {"key": "headers", "name": name},
+            )
         if not isinstance(root, bool):
-            raise _list_error(path, f"'root' in [[package]] {name} muss true oder false sein")
+            raise _list_error(
+                path,
+                _("'%(key)s' in [[package]] %(name)s must be true or false")
+                % {"key": "root", "name": name},
+            )
         for key, value in (("bin", bins), ("test", test)):
             if not isinstance(value, list) or not all(isinstance(v, str) and v for v in value):
                 raise _list_error(
-                    path, f"'{key}' in [[package]] {name} muss eine Liste von Texten sein"
+                    path,
+                    _("'%(key)s' in [[package]] %(name)s must be a list of strings")
+                    % {"key": key, "name": name},
                 )
         if not headers and not bins and not root:
-            raise _list_error(path, f"[[package]] {name} braucht 'headers', 'bin' oder 'root'")
+            raise _list_error(path, _("[[package]] %s needs 'headers', 'bin' or 'root'") % name)
         if test and test[0] not in bins:
             raise _list_error(
-                path, f"'test' in [[package]] {name} muss mit einem Befehl aus 'bin' beginnen"
+                path,
+                _("'test' in [[package]] %s must start with a command from 'bin'") % name,
             )
         packages.append(Package(name, headers, list(bins), list(test), item.get("repo"), root=root))
     if not packages:
-        raise _list_error(path, "keine [[package]]-Einträge")
+        raise _list_error(path, _("no [[package]] entries"))
     return PackageList(formula, desc, gcc_links, packages, path.as_posix())
 
 
@@ -131,13 +147,17 @@ def resolve_list(
         )
         if found is None:
             raise CliError(
-                f"Paket {package.name} steht in keiner Paketdatenbank ({', '.join(repos)})"
+                _("package %(name)s is in no package database (%(repos)s)")
+                % {"name": package.name, "repos": ", ".join(repos)}
             )
         installed = local.get(package.name)
         if installed is not None and installed.version != found.version:
             raise CliError(
-                f"{package.name}: Paketdatenbank hat {found.version}, das System {installed.version}; "
-                "erst SteamOS-Update abschließen oder neu starten"
+                _(
+                    "%(name)s: the package database has %(db)s, the system has %(system)s; "
+                    "finish the SteamOS update or restart first"
+                )
+                % {"name": package.name, "db": found.version, "system": installed.version}
             )
         lib_wrapper = False
         for dep in found.depends:
@@ -148,8 +168,11 @@ def resolve_list(
                 lib_wrapper = True
                 continue
             raise CliError(
-                f"{package.name} braucht {name}, das weder im Abbild noch in der Liste steht; "
-                f"{name} zur Liste hinzufügen"
+                _(
+                    "%(package)s needs %(dep)s, which is neither in the image nor in the list; "
+                    "add %(dep)s to the list"
+                )
+                % {"package": package.name, "dep": name}
             )
         url = pacmandb.package_url(mirror, found.repo, found.filename)
         resolved.append(Resolved(package, found, url, lib_wrapper))
@@ -250,7 +273,7 @@ def render(lst: PackageList, resolved: list[Resolved], version: str, revision: i
                 "",
                 f"    %w[{' '.join(cmds)}].each do |cmd|",
                 '      src = [root/"usr/bin"/cmd, root/"usr/sbin"/cmd].find(&:exist?)',
-                '      raise "#{cmd} fehlt im Paket" if src.nil?',
+                '      raise "#{cmd} is missing in the package" if src.nil?',
                 "",
             ]
             if wrapped:
@@ -271,7 +294,7 @@ def render(lst: PackageList, resolved: list[Resolved], version: str, revision: i
             '    gcc_bin = HOMEBREW_PREFIX/"opt/gcc/bin"',
             '    majors = gcc_bin.glob("gcc-[0-9]*").filter_map { |p| p.basename.to_s[/\\Agcc-(\\d+)\\z/, 1]&.to_i }',
             "    major = majors.max",
-            '    raise "gcc fehlt: brew install --skip-post-install gcc" if major.nil?',
+            '    raise "gcc is missing: brew install --skip-post-install gcc" if major.nil?',
             "",
             '    links = { "cc" => "gcc", "gcc" => "gcc", "c++" => "g++", "g++" => "g++", "cpp" => "cpp" }',
             "    links.each do |name, tool|",

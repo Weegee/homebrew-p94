@@ -179,9 +179,9 @@ class ChecksTest(Tree):
 
     def test_missing_setup_is_reported(self):
         by_label = {c.label: c for c in self.checks()}
-        self.assertFalse(by_label["specs-Datei ohne SteamOS-Header"].ok)
+        self.assertFalse(by_label["specs file without SteamOS headers"].ok)
         self.assertEqual(
-            by_label["specs-Datei ohne SteamOS-Header"].hint, "brew p94-toolchain setup"
+            by_label["specs file without SteamOS headers"].hint, "brew p94-toolchain setup"
         )
 
     def test_all_green_after_setup(self):
@@ -192,47 +192,47 @@ class ChecksTest(Tree):
     def test_header_mismatch_text(self):
         labels = [c.label for c in self.checks(db=local_db(glibc="2.44-1"))]
         self.assertIn(
-            "glibc-Header 2.43+r37-1 passen nicht zu glibc 2.44-1 im System. "
-            "Erneuern: brew p94-sync",
+            "glibc headers 2.43+r37-1 do not match glibc 2.44-1 on the system. "
+            "Renew: brew p94-sync",
             labels,
         )
 
     def test_header_match_text(self):
         labels = [c.label for c in self.checks()]
         self.assertIn(
-            "Header passen zum System (glibc 2.43+r37-1, linux-api-headers 7.1-1)", labels
+            "Headers match the system (glibc 2.43+r37-1, linux-api-headers 7.1-1)", labels
         )
 
     def test_gcc_not_pinned(self):
         checks = self.checks(runner=self.runner(pinned="\n"))
-        unpinned = [c for c in checks if c.label == "gcc ist nicht angeheftet"]
+        unpinned = [c for c in checks if c.label == "gcc is not pinned"]
         self.assertEqual(unpinned[0].hint, "brew pin gcc")
 
     def test_sysroot_missing(self):
         checks = self.checks(runner=self.runner(sysroot=""))
-        missing = [c for c in checks if c.label == "steamos-sysroot ist nicht installiert"]
+        missing = [c for c in checks if c.label == "steamos-sysroot is not installed"]
         self.assertEqual(missing[0].hint, "brew install weegee/p94/steamos-sysroot")
 
     def test_gcc_missing_stops_early(self):
         with self.brew_env():
             checks = toolchain.run_checks(self.root / "none", self.runner(), local_db(), self.crt)
         self.assertEqual(checks[0].hint, "brew install --skip-post-install gcc")
-        self.assertFalse(any(c.label.startswith("Probe") for c in checks))
+        self.assertFalse(any(c.label.startswith("Test build") for c in checks))
 
     def test_wrong_compiler_link(self):
         (self.prefix / "bin/cc").unlink()
         (self.prefix / "bin/cc").symlink_to(self.prefix / "opt/gcc/bin/g++-16")
-        wrong = [c for c in self.checks() if "zeigen nicht auf gcc 16" in c.label]
-        self.assertEqual(wrong[0].label, "cc zeigen nicht auf gcc 16")
+        wrong = [c for c in self.checks() if "point to gcc 16" in c.label]
+        self.assertEqual(wrong[0].label, "cc does not point to gcc 16")
         self.assertEqual(wrong[0].hint, "brew reinstall weegee/p94/steamos-sysroot")
 
     def test_clang_config_checked_only_with_clang(self):
         labels = [(c.ok, c.label) for c in self.checks()]
-        self.assertIn((None, "clang-Konfiguration: clang nicht installiert"), labels)
+        self.assertIn((None, "clang configuration: clang is not installed"), labels)
         clang = self.prefix / "opt/llvm/bin/clang"
         clang.parent.mkdir(parents=True)
         clang.write_text("")
-        bad = [c for c in self.checks() if c.label.startswith("clang-Konfiguration fehlt")]
+        bad = [c for c in self.checks() if c.label.startswith("clang configuration is missing")]
         self.assertEqual(bad[0].hint, "brew p94-toolchain setup")
 
     def test_outdated_clang_config_is_reported(self):
@@ -246,16 +246,18 @@ class ChecksTest(Tree):
         self.assertEqual([c for c in self.checks() if c.ok is False], [])
         cfg = self.prefix / "etc/clang/clang++.cfg"
         cfg.write_text(cfg.read_text().replace("-L", "-X"))
-        bad = [c for c in self.checks() if c.label.startswith("clang-Konfiguration fehlt")]
+        bad = [c for c in self.checks() if c.label.startswith("clang configuration is missing")]
         self.assertIn("clang++.cfg", bad[0].label)
 
     def test_probe_failure_shows_compiler_tail(self):
         runner = self.runner()
-        err = "\n".join(f"zeile {i}" for i in range(9))
+        err = "\n".join(f"line {i}" for i in range(9))
         runner.add((f"{self.prefix}/bin/cc",), Result([], 1, "", err))
-        probe = [c for c in self.checks(runner=runner) if c.label.startswith("Probe: C mit cc")]
+        probe = [
+            c for c in self.checks(runner=runner) if c.label.startswith("Test build: C with cc")
+        ]
         self.assertFalse(probe[0].ok)
-        self.assertEqual(probe[0].detail.splitlines(), [f"zeile {i}" for i in range(4, 9)])
+        self.assertEqual(probe[0].detail.splitlines(), [f"line {i}" for i in range(4, 9)])
 
 
 class SetupTest(Tree):
@@ -288,7 +290,7 @@ class SetupTest(Tree):
     def test_dry_run_changes_nothing(self):
         rc, _, stderr = self.run_setup(dry_run=True)
         self.assertEqual(rc, 0)
-        self.assertIn(f"würde schreiben: {self.libgcc / 'specs'}", stderr)
+        self.assertIn(f"would write: {self.libgcc / 'specs'}", stderr)
         self.assertFalse((self.libgcc / "specs").exists())
         self.assertFalse((self.libgcc / "crt1.o").exists())
 
@@ -320,14 +322,15 @@ class SetupTest(Tree):
         with self.assertRaises(CliError) as ctx:
             out, _, _ = make_output()
             toolchain.setup(self.root / "none", self.runner(), out, False, self.crt, {})
-        self.assertEqual(str(ctx.exception), "gcc fehlt: brew install --skip-post-install gcc")
+        self.assertEqual(str(ctx.exception), "gcc is missing: brew install --skip-post-install gcc")
         import shutil
 
         shutil.rmtree(self.prefix / "opt/steamos-sysroot")
         with self.assertRaises(CliError) as ctx:
             self.run_setup()
         self.assertEqual(
-            str(ctx.exception), "steamos-sysroot fehlt: brew install weegee/p94/steamos-sysroot"
+            str(ctx.exception),
+            "steamos-sysroot is missing: brew install weegee/p94/steamos-sysroot",
         )
 
 
@@ -351,7 +354,7 @@ class UpgradeTest(Tree):
         runner = self.outdated(["wget"])
         rc, _, stderr = self.run_upgrade(runner)
         self.assertEqual(rc, 0)
-        self.assertIn("gcc ist aktuell (16.2.0)", stderr.getvalue())
+        self.assertIn("gcc is up to date (16.2.0)", stderr.getvalue())
         self.assertNotIn([BREW, "unpin", "gcc"], runner.calls)
 
     def test_upgrade_steps_and_final_pin(self):
@@ -371,7 +374,7 @@ class UpgradeTest(Tree):
 
     def test_pin_is_restored_after_failure(self):
         runner = self.outdated(["gcc"])
-        runner.add((BREW, "install"), Result([], 1, "", "kaputt"))
+        runner.add((BREW, "install"), Result([], 1, "", "broken"))
         with self.assertRaises(CliError):
             self.run_upgrade(runner)
         self.assertEqual(runner.calls[-1], [BREW, "pin", "gcc"])
@@ -383,6 +386,30 @@ class UpgradeTest(Tree):
         rc, _, _ = self.run_upgrade(runner, dry_run=True)
         self.assertEqual(rc, 0)
         self.assertFalse((self.libgcc / "specs").exists())
+
+
+class ReportTest(unittest.TestCase):
+    def test_failed_checks_are_counted_with_plural(self):
+        out, stdout, stderr = make_output()
+        one = [toolchain.Check(False, "x", hint="brew pin gcc"), toolchain.Check(True, "y")]
+        self.assertEqual(toolchain.report(one, out), 1)
+        self.assertIn("1 check failed", stderr.getvalue())
+        self.assertIn("  Fix: brew pin gcc", stdout.getvalue())
+        out, _, stderr = make_output()
+        toolchain.report([toolchain.Check(False, "x"), toolchain.Check(False, "y")], out)
+        self.assertIn("2 checks failed", stderr.getvalue())
+
+    def test_all_green_says_ready(self):
+        out, _, stderr = make_output()
+        self.assertEqual(toolchain.report([toolchain.Check(True, "x")], out), 0)
+        self.assertIn("Toolchain ready", stderr.getvalue())
+
+    def test_help_is_english(self):
+        text = toolchain._build_parser().format_help()
+        self.assertIn("Usage: brew p94-toolchain [ACTION] [OPTIONS]", text)
+        self.assertIn("Examples:", text)
+        self.assertIn("Exit status:", text)
+        self.assertIn("Full help: brew p94-toolchain --help all", text)
 
 
 if __name__ == "__main__":

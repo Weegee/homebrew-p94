@@ -9,8 +9,8 @@ PREFIX=${P94_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}
 BREW=$PREFIX/bin/brew
 FORMULA=hello
 FAILED=0
-LQ='„' # German quotes, kept in variables because shellcheck flags them in strings
-RQ='“'
+LQ='"' # kept in variables because shellcheck flags quotes in strings
+RQ='"'
 
 pass() { printf '✓ %s\n' "$*"; }
 fail() {
@@ -19,7 +19,7 @@ fail() {
 }
 
 [[ -x $BREW ]] || {
-    printf '%s: Fehler: Homebrew fehlt unter %s.\n' "$PROG" "$PREFIX" >&2
+    printf '%s: error: Homebrew is missing at %s\n' "$PROG" "$PREFIX" >&2
     exit 1
 }
 
@@ -36,9 +36,9 @@ restore() {
     if ((was_installed)); then
         # the bottle that was there before; the test must not leave a source build behind
         if "$BREW" install "$FORMULA" >/dev/null 2>&1; then
-            printf '– %s wie vorher installiert\n' "$FORMULA"
+            printf '– %s installed as before\n' "$FORMULA"
         else
-            printf '⚠ %s war vorher installiert und ließ sich nicht wiederherstellen: brew install %s\n' "$FORMULA" "$FORMULA"
+            printf '⚠ %s was installed before and could not be restored: brew install %s\n' "$FORMULA" "$FORMULA"
         fi
     fi
 }
@@ -49,24 +49,24 @@ if ((was_installed)); then
 fi
 
 if "$BREW" install --build-from-source "$FORMULA" >"$LOG" 2>&1; then
-    pass "brew install --build-from-source $FORMULA endet mit 0"
+    pass "brew install --build-from-source $FORMULA exits with 0"
 else
-    fail "brew install --build-from-source $FORMULA scheitert"
+    fail "brew install --build-from-source $FORMULA fails"
     tail -n 8 "$LOG" | sed 's/^/  /'
     exit 1
 fi
 
 if grep -q 'Pouring' "$LOG"; then
-    fail "$FORMULA wurde aus einer Flasche installiert, nicht aus dem Quelltext"
+    fail "$FORMULA was installed from a bottle, not from source"
 else
-    pass "$FORMULA aus dem Quelltext"
+    pass "$FORMULA built from source"
 fi
 
 got=$("$PREFIX/bin/$FORMULA" 2>&1 || true)
 if [[ $got == "Hello, world!" ]]; then
-    pass "$PREFIX/bin/$FORMULA gibt ${LQ}${got}${RQ} aus"
+    pass "$PREFIX/bin/$FORMULA prints ${LQ}${got}${RQ}"
 else
-    fail "$PREFIX/bin/$FORMULA gibt ${LQ}${got}${RQ} aus statt ${LQ}Hello, world!${RQ}"
+    fail "$PREFIX/bin/$FORMULA prints ${LQ}${got}${RQ} instead of ${LQ}Hello, world!${RQ}"
 fi
 
 exit "$FAILED"

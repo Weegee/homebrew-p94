@@ -9,7 +9,7 @@ PREFIX=${P94_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}
 CARGO=$PREFIX/bin/cargo
 
 [[ -x $CARGO ]] || {
-    printf '%s: Fehler: %s fehlt; erst bin/p94-brew-bootstrap ausführen.\n' "$PROG" "$CARGO" >&2
+    printf '%s: error: %s is missing; run bin/p94-brew-bootstrap first\n' "$PROG" "$CARGO" >&2
     exit 1
 }
 
@@ -20,10 +20,10 @@ cp -r "$SCRIPT_DIR/../fixtures/rust-cc" "$WORK/rust-cc"
 export PATH=$PREFIX/bin:$PATH
 got=$(CARGO_HOME="$WORK/cargo" CARGO_TARGET_DIR="$WORK/target" "$CARGO" run --quiet \
     --manifest-path "$WORK/rust-cc/Cargo.toml" 2>"$WORK/cargo.log" || true)
-if [[ $got == "hallo 42" ]]; then
-    printf '✓ Rust-Crate mit cc-Build-Skript\n'
+if [[ $got == "hello 42" ]]; then
+    printf '✓ Rust crate with a cc build script\n'
 else
-    printf '✗ cargo run gibt „%s“ statt „hallo 42“\n' "$got"
+    printf '✗ cargo run prints "%s" instead of "hello 42"\n' "$got"
     tail -n 8 "$WORK/cargo.log" | sed 's/^/  /'
     exit 1
 fi

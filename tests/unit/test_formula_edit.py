@@ -65,7 +65,7 @@ class SetSourceTest(unittest.TestCase):
         text = f'class X < Formula\n  url "https://x/y.git", revision: "{SHA_A}"\nend\n'
         with self.assertRaises(CliError) as ctx:
             fe.set_source(text, "https://x/y.git", "v20261104.02", SHA_B)
-        self.assertIn("tag: und revision:", str(ctx.exception))
+        self.assertIn("tag: and revision:", str(ctx.exception))
 
     def test_local_path_one_line_gets_using_git(self):
         out = fe.set_source(ONE, "/tmp/src", "v20261104.02", SHA_B)
