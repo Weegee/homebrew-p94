@@ -1,86 +1,91 @@
-# Änderungsprotokoll
+# Changelog
+
+English | [Deutsch](CHANGELOG.de.md)
 
 ## 20261124.01 (2026-11-24)
 
-- Alle Befehle zeigen mit `--help all` zusätzlich Einzelheiten; `-h` und `--help` bleiben kurz.
-- Die Dokumentation liegt nach Lesern getrennt: README als Überblick, je Befehl eine Seite unter `docs/`, die
-  Formel-Konvention unter `docs/entwicklung/`.
+- All commands show extra details with `--help all`; `-h` and `--help` stay short.
+- The documentation is split by reader: the README is the overview, each command has a page under `docs/`, and the
+  formula convention lives under `docs/development/`.
 
 ## 20261121.01 (2026-11-21)
 
-- **Inkompatibel:** `p94-brew-bootstrap` bindet den Tap `weegee/p94` von GitHub ein
-  (`https://github.com/Weegee/homebrew-p94.git`) und stellt einen Tap aus dem Projektordner auf GitHub um. Wenn du den
-  Tap aus dem Projektordner willst, rufe ihn mit `--tap-from-project` auf.
-  Vorher nahm er den Projektordner, auf dem das Skript liegt, und stellte einen Tap von GitHub auf diesen Ordner um.
-  Zeigt `origin` des Tap-Klons auf eine andere Quelle, nennt `--dry-run` das und stellt der Lauf auf GitHub um.
+- **Incompatible:** `p94-brew-bootstrap` adds the tap `weegee/p94` from GitHub (`https://github.com/Weegee/homebrew-p94.git`)
+  and switches a tap from the project folder to GitHub. To use the tap from the project folder, pass
+  `--tap-from-project`. Before, it used the project folder that holds the script and switched a GitHub tap to that
+  folder. If `origin` of the tap clone points to another source, `--dry-run` says so and the run switches it to GitHub.
 
 ## 20261115.01 (2026-11-15)
 
-Erster öffentlicher Stand: Der Tap `weegee/p94` liegt jetzt auf GitHub (`brew tap weegee/p94`).
+First public version: the tap `weegee/p94` is now on GitHub (`brew tap weegee/p94`).
 
-- **Inkompatibel:** Die Formeln `claude-tools`, `gamemode-apps` und `steamos-unattended-upgrades` laden bereinigte
-  Quell-Tarballs aus den Releases von Weegee/p94 statt Git-Tags privater Repositories. Wer sie schon installiert hat,
-  aktualisiert mit `brew update && brew upgrade`; vorher brauchte der Abruf einen Zugang zu den privaten Repositories.
-- **Inkompatibel:** `brew p94-sync` holt keine Quellprojekte mehr. `p94-sync.toml` enthält keine `[[source]]` mehr, weil
-  die CI von Weegee/p94 die Formeln der Werkzeuge nach jedem Release in den Tap schreibt. Der Befehl erzeugt weiter die
-  SteamOS-Spiegelformeln. Ein `[[source]]` ohne `url` ist jetzt ein Fehler; vorher galt die Git-Adresse eines privaten
-  Repositories mit dem Namen der Quelle als Vorgabe.
-- `brew p94-sync` committet im Projektordner, auch wenn `origin` des Taps eine Adresse und kein lokaler Pfad ist (vorher
-  ein Fehler). Der Ordner kommt aus der Umgebungsvariable `P94_TAP_PROJEKT`, sonst aus
-  `~/Projects/Linux/homebrew-p94`, sofern das ein Git-Repository ist. Fehlt beides, nennt die Fehlermeldung die
-  Abhilfe. Das Veröffentlichen mit `git push` bleibt Handarbeit.
-- `p94-brew-migrate`: Die Prüfung der gh-Anmeldung ruft `gh auth status` statt `git ls-remote` auf ein privates
-  Repository auf. Sie prüft damit weiter, dass das gh von Homebrew angemeldet ist, braucht aber kein privates Repository.
-- README neu für den öffentlichen Tap geschrieben; die Formel-Konvention steht jetzt in `docs/formel-konvention.md`.
-  Der interne Abnahmebericht `docs/abnahme.md` entfällt.
-- Neu: `.github/workflows/test.yml` baut `claude-tools` aus dem Quelltext und führt `brew test` aus (bei Push auf
-  `main`, Pull Requests und von Hand).
-- Kommentare und Texte nennen keinen bestimmten Rechner mehr, sondern SteamOS; die Beispiel-Repositories der Tests liegen
-  unter `example/`.
+- **Incompatible:** The formulae `claude-tools`, `gamemode-apps` and `steamos-unattended-upgrades` download sanitized
+  source tarballs from the releases of Weegee/p94 instead of Git tags of private repositories. If you installed them
+  already, update with `brew update && brew upgrade`; the old download needed access to the private repositories.
+- **Incompatible:** `brew p94-sync` no longer fetches source projects. `p94-sync.toml` has no `[[source]]` any more,
+  because the CI of Weegee/p94 writes the tool formulae into the tap after each release. The command still generates the
+  SteamOS mirror formulae. A `[[source]]` without `url` is now an error; before, the Git address of a private
+  repository named after the source was the default.
+- `brew p94-sync` commits in the project folder even when `origin` of the tap is an address and not a local path
+  (before, that was an error). The folder comes from the environment variable `P94_TAP_PROJECT` (the old name
+  `P94_TAP_PROJEKT` is still read), else from `~/Projects/Linux/homebrew-p94` if that is a Git repository. If both are
+  missing, the error message names the fix. Publishing with `git push` stays manual.
+- `p94-brew-migrate`: The gh login check runs `gh auth status` instead of `git ls-remote` on a private repository. It
+  still checks that the gh of Homebrew is logged in, but needs no private repository.
+- The README is rewritten for the public tap; the formula convention moved to `docs/formula-convention.md`. The internal
+  acceptance report `docs/abnahme.md` is gone.
+- New: `.github/workflows/test.yml` builds `claude-tools` from source and runs `brew test` (on push to `main`, pull
+  requests and by hand).
+- Comments and texts name SteamOS instead of a specific machine; the example repositories of the tests live under
+  `example/`.
 
 ## 20261104.04 (2026-11-04)
 
-- `brew p94-link`: Aktivierungslinks in `~/.config/systemd/user/*.wants` zeigen jetzt auf den Unit-Link statt auf den
-  versionierten Keg. Vorher waren sie nach einem Upgrade mit `brew cleanup` tot, und `systemctl --user is-enabled`
-  meldete trotzdem `enabled`. Jeder Aufruf repariert solche Links, für jede verlinkte Unit, auch ohne `enable` in der
-  Linkliste.
-- Brewfile: gh, neovim, chezmoi, diff-so-fancy, steamos-tools, steamos-pyside und der Cask claude-code@latest gehören
-  dazu, claude-tools und steamos-unattended-upgrades, sobald ihre Formeln im Tap stehen. `brew bundle cleanup` würde
-  sie so nicht mehr entfernen.
-- Tests: Die Wegwerf-Repositories starten kein `git maintenance` mehr im Hintergrund; es schrieb gelegentlich noch in
-  `.git`, während der Test den Ordner löschte.
+- `brew p94-link`: Enable links in `~/.config/systemd/user/*.wants` now point to the unit link instead of the versioned
+  keg. Before, they were dead after an upgrade with `brew cleanup`, and `systemctl --user is-enabled` still reported
+  `enabled`. Every run repairs such links for each linked unit, even without `enable` in the link list.
+- Brewfile: gh, neovim, chezmoi, diff-so-fancy, steamos-tools, steamos-pyside and the cask claude-code@latest are
+  included, and so are claude-tools and steamos-unattended-upgrades once their formulae are in the tap. `brew bundle
+  cleanup` no longer removes them.
+- Tests: The throwaway repositories no longer start `git maintenance` in the background; it sometimes still wrote to
+  `.git` while the test deleted the folder.
 
 ## 20261104.03 (2026-11-04)
 
-- `p94-brew-migrate`: graft landet jetzt im Homebrew-Prefix, auch wenn `~/.npmrc` `prefix=~/.local` setzt. npm läuft mit
-  dem node von Homebrew und mit `CXX=c++`, weil Homebrews `make` sonst `g++-11` sucht; graft baut damit nativ statt mit
-  `--ignore-scripts`.
-- `p94-brew-migrate`: Eine `~/.npmrc`, die nur `prefix=~/.local` enthält, wandert mit dem alten node in die Sicherung.
-  Enthält sie mehr, bleibt sie, und eine Warnung nennt die Zeile.
-- `p94-brew-migrate`: `~/.claude/settings.json` wird nur angewendet, wenn die graft-Hooks fehlen. Die Hooks hängen nicht
-  vom Ort von node ab; lokale Änderungen an der Datei bleiben so erhalten, und ohne Terminal bricht der Lauf nicht mehr an
-  der Rückfrage von chezmoi ab.
+- `p94-brew-migrate`: graft now lands in the Homebrew prefix, even when `~/.npmrc` sets `prefix=~/.local`. npm runs with
+  the node of Homebrew and with `CXX=c++`, because the `make` of Homebrew would look for `g++-11` otherwise; graft builds
+  natively instead of with `--ignore-scripts`.
+- `p94-brew-migrate`: A `~/.npmrc` that holds only `prefix=~/.local` moves into the backup with the old node. If it holds
+  more, it stays, and a warning names the line.
+- `p94-brew-migrate`: `~/.claude/settings.json` is applied only when the graft hooks are missing. The hooks do not depend
+  on where node lives; local changes to the file survive, and without a terminal the run no longer stops at the chezmoi
+  prompt.
 
 ## 20261104.02 (2026-11-04)
 
-- Paketlisten unter `steamos/` kennen den Schlüssel `root = true`: Pakete ohne Befehle, etwa Python-Module, landen ganz in `libexec/root`.
-- Neue Spiegel-Formel steamos-pyside: PySide6 und Shiboken6 aus dem SteamOS-Spiegel für /usr/bin/python3.
+- Package lists under `steamos/` know the key `root = true`: packages without commands, such as Python modules, go
+  entirely into `libexec/root`.
+- New mirror formula steamos-pyside: PySide6 and Shiboken6 from the SteamOS mirror for /usr/bin/python3.
 
 ## 20261104.01 (2026-11-04)
 
-- Gerüst: Makefile mit `check-basic`, `check`, `check-formulae`; gemeinsame Bibliothek `lib/p94brew`.
-- Neuer Befehl bin/p94-brew-bootstrap: installiert Homebrew nach /home/linuxbrew/.linuxbrew und bindet den Tap weegee/p94 ein.
-- Shell-Einbindung für bash und fish über chezmoi; Homebrew in environment.d hinten für Units, Plasma und Game Mode.
-- Neuer Befehl brew p94-link: verlinkt Units, Skills, Autostart, fontconfig und mehr aus Formeln ins Home.
-- Neuer Befehl brew p94-sync: holt Formelvorlagen aus den neuesten Tags der Quellprojekte, prüft und committet sie.
-- Spiegel-Formeln steamos-sysroot und steamos-tools, erzeugt aus der SteamOS-Paketdatenbank; Liste erweiterbar.
-- Neuer Befehl brew p94-toolchain: macht Homebrews gcc und clang mit den SteamOS-Headern nutzbar und prüft sie nach Updates.
-- Brewfile mit base-devel, python@3.14, node@24, rust, llvm und den Prüf- und Laufzeitwerkzeugen der p94-Projekte.
-- Der Bootstrap richtet auch Toolchain, Brewfile und die Prüfwerkzeuge von Homebrew ein (neun Schritte).
-- Formel-Konvention im README: Vorlage, Quelle, Python, Vervollständigungen, Snippets, Linkliste, Tests.
-- Neuer Befehl bin/p94-formula-try: prüft eine Formelvorlage aus einem Quellprojekt in einem Wegwerf-Tap.
-- brew p94-link: Das Entfernen der Links einer deinstallierten Formel scheitert nicht mehr an einer Unit, die nicht geladen ist.
-- Neuer Befehl bin/p94-brew-migrate: stellt gh, Node.js mit graft, Neovim, diff-so-fancy, chezmoi und die SteamOS-Werkzeuge auf Homebrew um, mit Sicherung und Rückweg.
-- Hilfetexte aller Befehle brechen an der Terminalbreite um (`COLUMNS`); `brew p94-toolchain` zeigt als Aufruf `[AKTION] [OPTIONEN]`.
-- Neues Prüfskript tests/hig/check-cli.sh: prüft die Ausgabe aller Befehle gegen die Testrezepte von p94-hig (80 Prüfungen).
-- Abnahmebericht docs/abnahme.md: Befund je Abnahmekriterium mit Kennzeichnung belegt, abgeleitet oder nicht geprüft.
+- Scaffold: Makefile with `check-basic`, `check`, `check-formulae`; shared library `lib/p94brew`.
+- New command bin/p94-brew-bootstrap: installs Homebrew to /home/linuxbrew/.linuxbrew and adds the tap weegee/p94.
+- Shell setup for bash and fish through chezmoi; Homebrew goes last in environment.d for units, Plasma and Game Mode.
+- New command brew p94-link: links units, skills, autostart, fontconfig and more from formulae into your home directory.
+- New command brew p94-sync: fetches formula templates from the latest tags of the source projects, checks and commits them.
+- Mirror formulae steamos-sysroot and steamos-tools, generated from the SteamOS package database; the list is extendable.
+- New command brew p94-toolchain: makes the gcc and clang of Homebrew usable with the SteamOS headers and checks them
+  after updates.
+- Brewfile with base-devel, python@3.14, node@24, rust, llvm and the check and runtime tools of the p94 projects.
+- The bootstrap also sets up the toolchain, the Brewfile and the check tools of Homebrew (nine steps).
+- Formula convention in the README: template, source, Python, completions, snippets, link list, tests.
+- New command bin/p94-formula-try: checks a formula template from a source project in a throwaway tap.
+- brew p94-link: Removing the links of an uninstalled formula no longer fails on a unit that is not loaded.
+- New command bin/p94-brew-migrate: moves gh, Node.js with graft, Neovim, diff-so-fancy, chezmoi and the SteamOS tools
+  to Homebrew, with a backup and a way back.
+- The help texts of all commands wrap at the terminal width (`COLUMNS`); `brew p94-toolchain` shows `[ACTION] [OPTIONS]`
+  as its usage.
+- New check script tests/hig/check-cli.sh: checks the output of all commands against the test recipes of p94-hig (80
+  checks).
+- Acceptance report docs/abnahme.md: finding per acceptance criterion marked as proven, derived or not checked.

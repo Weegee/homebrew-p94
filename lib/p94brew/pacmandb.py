@@ -7,6 +7,8 @@ import tarfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .i18n import _
+
 DB_DIR = Path("/usr/lib/holo/pacmandb")
 
 
@@ -92,7 +94,7 @@ def mirror_template(path: Path = Path("/etc/pacman.d/mirrorlist")) -> str:
         match = re.match(r"^\s*Server\s*=\s*(\S+)", line)
         if match:
             return match.group(1)
-    raise ValueError(f"{path}: kein Server-Eintrag")
+    raise ValueError(_("%s: no Server entry") % path)
 
 
 def package_url(template: str, repo: str, filename: str, arch: str = "x86_64") -> str:
@@ -109,4 +111,4 @@ def os_build_id(path: Path = Path("/etc/os-release")) -> str:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("BUILD_ID="):
             return line.split("=", 1)[1].strip().strip('"')
-    raise ValueError(f"{path}: BUILD_ID fehlt")
+    raise ValueError(_("%s: BUILD_ID is missing") % path)

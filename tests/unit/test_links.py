@@ -12,7 +12,7 @@ from p94brew.runner import FakeRunner, Result
 
 UNIT_TEXT = "[Unit]\nDescription=hello\n"
 LIST_TEXT = """\
-# Linkliste für brew p94-link (Formel p94-hello)
+# Link list for brew p94-link (formula p94-hello)
 format 1
 unit    lib/systemd/user/p94-hello.service  enable
 config  share/p94-hello/hello.conf          p94-hello/hello.conf
@@ -50,10 +50,10 @@ class ParserTest(unittest.TestCase):
         self.assertError("unit a.service\n", 1, "format 1")
 
     def test_unknown_type(self):
-        self.assertError("format 1\n\nbogus a b\n", 3, "unbekannter Typ")
+        self.assertError("format 1\n\nbogus a b\n", 3, "unknown type")
 
     def test_absolute_target(self):
-        self.assertError("format 1\nconfig a /etc/x\n", 2, "absolut")
+        self.assertError("format 1\nconfig a /etc/x\n", 2, "absolute")
 
     def test_dotdot(self):
         self.assertError("format 1\nconfig a ../x\n", 2, "..")
@@ -62,13 +62,13 @@ class ParserTest(unittest.TestCase):
         self.assertError("format 1\nconfig a .x\n", 2, "'.'")
 
     def test_config_needs_target(self):
-        self.assertError("format 1\nconfig share/a\n", 2, "ZIEL fehlt")
+        self.assertError("format 1\nconfig share/a\n", 2, "TARGET is missing")
 
     def test_unknown_option(self):
-        self.assertError("format 1\nunit a.service one two\n", 2, "unbekannte Option")
+        self.assertError("format 1\nunit a.service one two\n", 2, "unknown option")
 
     def test_enable_only_for_units(self):
-        self.assertError("format 1\nskill share/skill enable\n", 2, "nicht erlaubt")
+        self.assertError("format 1\nskill share/skill enable\n", 2, "not allowed")
 
     def test_default_target_is_basename(self):
         entries = self.parse("format 1\nskill share/skills/hello\n")
@@ -175,7 +175,7 @@ class ResolveTest(Fixture):
         entries = lk.parse_link_list(keg / "share/p94-links/p94-hello.links", "p94-hello")
         with self.assertRaises(lk.LinkListError) as ctx:
             lk.resolve(entries, self.prefix, self.home, self.config, self.data)
-        self.assertIn("außerhalb", str(ctx.exception))
+        self.assertIn("outside", str(ctx.exception))
 
 
 class ApplyTest(Fixture):
@@ -193,8 +193,8 @@ class ApplyTest(Fixture):
         self.assertEqual(len(state), 2)
         self.assertEqual(self.runner.calls.count(["systemctl", "--user", "daemon-reload"]), 1)
         self.assertIn(["systemctl", "--user", "enable", "p94-hello.service"], self.runner.calls)
-        self.assertIn("verlinkt", self.out)
-        self.assertIn("2 Links angelegt", self.err)
+        self.assertIn("linked", self.out)
+        self.assertIn("2 links created", self.err)
 
     def test_second_run_changes_nothing(self):
         self.run_link()
@@ -202,7 +202,7 @@ class ApplyTest(Fixture):
         self.assertEqual(self.run_link(fake=fake), 0)
         self.assertEqual(self.changing_calls(fake), [])
         self.assertEqual(self.out, "")
-        self.assertIn("aktuell", self.err)
+        self.assertIn("up to date", self.err)
 
     def test_changed_unit_content_reloads(self):
         self.run_link()
@@ -251,7 +251,7 @@ class ApplyTest(Fixture):
         fake.add(("systemctl", "--user", "disable"), Result([], 1, "", "Access denied\n"))
         with self.assertRaises(CliError) as ctx:
             self.run_link(fake=fake)
-        self.assertIn("endete mit 1: Access denied", str(ctx.exception))
+        self.assertIn("exited with 1: Access denied", str(ctx.exception))
         self.assertTrue(os.path.lexists(self.unit_target))
 
     def test_formula_gone(self):
@@ -268,7 +268,7 @@ class ApplyTest(Fixture):
         write(self.conf_target, "mine\n")
         self.assertEqual(self.run_link(), 1)
         self.assertEqual(self.conf_target.read_text(), "mine\n")
-        self.assertIn("Konflikt", self.out)
+        self.assertIn("conflict", self.out)
         self.assertTrue(os.path.islink(self.unit_target))
         targets = [e["target"] for e in lk.load_state(self.state_path)]
         self.assertNotIn(str(self.conf_target), targets)
@@ -306,13 +306,13 @@ class ApplyTest(Fixture):
         self.assertFalse(os.path.lexists(self.unit_target))
         self.assertFalse(self.state_path.exists())
         self.assertEqual(self.changing_calls(), [])
-        self.assertIn("würde verlinken", self.out)
+        self.assertIn("would link", self.out)
 
     def test_dry_run_remove_keeps_links(self):
         self.run_link()
         self.run_link(remove=True, dry=True, fake=FakeRunner(dry_run=True))
         self.assertTrue(os.path.islink(self.unit_target))
-        self.assertIn("würde entfernen", self.out)
+        self.assertIn("would remove", self.out)
         self.assertEqual(len(lk.load_state(self.state_path)), 2)
 
     def wants_link(self, version: str = "1.0") -> Path:
@@ -329,8 +329,8 @@ class ApplyTest(Fixture):
         wants = self.wants_link()
         self.assertEqual(self.run_link(fake=self.enabled_runner()), 0)
         self.assertEqual(os.readlink(wants), str(self.unit_target))
-        self.assertIn("umgebogen", self.out)
-        self.assertIn("1 Aktivierungslink umgebogen", self.err)
+        self.assertIn("repointed", self.out)
+        self.assertIn("1 enable link repointed", self.err)
         self.assertEqual(self.changing_calls(), [])
 
     def test_dangling_wants_link_after_upgrade_is_repaired(self):
@@ -351,8 +351,8 @@ class ApplyTest(Fixture):
         wants = self.wants_link()
         self.run_link(dry=True, fake=FakeRunner(dry_run=True))
         self.assertIn("/Cellar/p94-hello/1.0/", os.readlink(wants))
-        self.assertIn("würde umbiegen", self.out)
-        self.assertIn("1 Aktivierungslink würde umgebogen", self.err)
+        self.assertIn("would repoint", self.out)
+        self.assertIn("1 enable link would be repointed", self.err)
 
     def test_wants_link_of_unit_without_enable_option(self):
         list_path = self.prefix / "Cellar/p94-hello/1.0/share/p94-links/p94-hello.links"
@@ -369,7 +369,7 @@ class ApplyTest(Fixture):
         wants.symlink_to("/usr/lib/systemd/user/p94-hello.service")
         self.run_link(fake=self.enabled_runner())
         self.assertEqual(os.readlink(wants), "/usr/lib/systemd/user/p94-hello.service")
-        self.assertNotIn("umgebogen", self.out)
+        self.assertNotIn("repointed", self.out)
 
     def test_broken_list_keeps_existing_links(self):
         self.run_link()
@@ -404,7 +404,7 @@ class MainTest(Fixture):
         self.run_link()
         code, out, _ = self.call_main("--list")
         self.assertEqual(code, 0)
-        self.assertTrue(out.startswith("FORMEL"))
+        self.assertTrue(out.startswith("FORMULA"))
         self.assertIn("~/.config/systemd/user/p94-hello.service", out)
         self.assertIn("~/.config/p94-hello/hello.conf", out)
 
@@ -414,12 +414,12 @@ class MainTest(Fixture):
         self.prefix = empty
         code, _, err = self.call_main("--dry-run")
         self.assertEqual(code, 0)
-        self.assertIn("keine Linklisten gefunden", err)
+        self.assertIn("no link lists found", err)
 
     def test_dry_run_via_main(self):
         code, out, _ = self.call_main("--dry-run")
         self.assertEqual(code, 0)
-        self.assertIn("würde verlinken", out)
+        self.assertIn("would link", out)
         self.assertFalse(os.path.lexists(self.unit_target))
 
 

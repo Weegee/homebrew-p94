@@ -2,7 +2,7 @@
 
 A formula ships ``share/p94-links/<formula>.links``; this module reads these lists, plans the
 changes against the state file and applies them. Formulae never write into the home directory
-themselves (grundlagen.md); everything the tool creates is recorded in the state file, so it never
+themselves; everything the tool creates is recorded in the state file, so it never
 touches a file it did not create.
 """
 
@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env
-from .cli import CliError, Output, plural
+from .cli import CliError, Output
+from .i18n import _, ngettext
 from .runner import Runner
 
 PROG = "brew p94-link"
@@ -94,9 +95,15 @@ class Plan:
 def _check_relative(value: str, what: str, where: str, allow_dotdot: bool = False) -> None:
     parts = value.split("/")
     if value.startswith("/"):
-        raise LinkListError(f"{where}: {what} '{value}' darf nicht absolut sein")
+        raise LinkListError(
+            _("%(where)s: %(what)s '%(value)s' must not be absolute")
+            % {"where": where, "what": what, "value": value}
+        )
     if not allow_dotdot and ".." in parts:
-        raise LinkListError(f"{where}: {what} '{value}' darf kein '..' enthalten")
+        raise LinkListError(
+            _("%(where)s: %(what)s '%(value)s' must not contain '..'")
+            % {"where": where, "what": what, "value": value}
+        )
 
 
 def parse_link_list(path: Path, formula: str) -> list[Entry]:
@@ -111,42 +118,53 @@ def parse_link_list(path: Path, formula: str) -> list[Entry]:
         where = f"{path}:{number}"
         if not seen_format:
             if line.split() != ["format", "1"]:
-                raise LinkListError(f"{where}: erste Zeile muss 'format 1' sein")
+                raise LinkListError(_("%s: the first line must be 'format 1'") % where)
             seen_format = True
             continue
         fields = line.split()
         kind = fields[0]
         if kind not in TYPES:
             raise LinkListError(
-                f"{where}: unbekannter Typ '{kind}'; erlaubt: {', '.join(sorted(TYPES))}"
+                _("%(where)s: unknown type '%(kind)s'; allowed: %(allowed)s")
+                % {"where": where, "kind": kind, "allowed": ", ".join(sorted(TYPES))}
             )
         if len(fields) < 2:
-            raise LinkListError(f"{where}: QUELLE fehlt")
+            raise LinkListError(_("%s: SOURCE is missing") % where)
         source = fields[1]
-        _check_relative(source, "QUELLE", where)
+        _check_relative(source, "SOURCE", where)
         target = None
         options: list[str] = []
         for item in fields[2:]:
             if item in ALL_OPTIONS:
                 if item not in OPTIONS.get(kind, set()):
                     raise LinkListError(
-                        f"{where}: Option '{item}' ist für den Typ {kind} nicht erlaubt"
+                        _("%(where)s: option '%(option)s' is not allowed for type %(kind)s")
+                        % {"where": where, "option": item, "kind": kind}
                     )
                 options.append(item)
             elif target is None:
                 target = item
             else:
-                raise LinkListError(f"{where}: unbekannte Option oder zweites Ziel '{item}'")
+                raise LinkListError(
+                    _("%(where)s: unknown option or second target '%(item)s'")
+                    % {"where": where, "item": item}
+                )
         if target is None:
             if TYPES[kind][2]:
-                raise LinkListError(f"{where}: ZIEL fehlt (beim Typ {kind} Pflicht)")
+                raise LinkListError(
+                    _("%(where)s: TARGET is missing (required for type %(kind)s)")
+                    % {"where": where, "kind": kind}
+                )
             target = source.rstrip("/").rsplit("/", 1)[-1]
-        _check_relative(target, "ZIEL", where)
+        _check_relative(target, "TARGET", where)
         if target.startswith("."):
-            raise LinkListError(f"{where}: ZIEL '{target}' darf nicht mit '.' beginnen")
+            raise LinkListError(
+                _("%(where)s: TARGET '%(target)s' must not start with '.'")
+                % {"where": where, "target": target}
+            )
         entries.append(Entry(formula, kind, source, target, tuple(options), number))
     if not seen_format:
-        raise LinkListError(f"{path}: erste Zeile muss 'format 1' sein (Datei ist leer)")
+        raise LinkListError(_("%s: the first line must be 'format 1' (the file is empty)") % path)
     return entries
 
 
@@ -178,10 +196,14 @@ def resolve(
         where = f"{entry.formula}.links:{entry.line}"
         source = keg / entry.source
         if not source.exists():
-            raise LinkListError(f"{where}: Quelle {entry.source} fehlt in {keg}")
+            raise LinkListError(
+                _("%(where)s: source %(source)s is missing in %(keg)s")
+                % {"where": where, "source": entry.source, "keg": keg}
+            )
         if not _under(os.path.realpath(source), os.path.realpath(keg)):
             raise LinkListError(
-                f"{where}: Quelle {entry.source} liegt außerhalb des Kegs von {entry.formula}"
+                _("%(where)s: source %(source)s is outside the keg of %(formula)s")
+                % {"where": where, "source": entry.source, "formula": entry.formula}
             )
         target = type_root(entry.type, home, config_home, data_home) / entry.target_rel
         sha = _sha256_of(source) if entry.type == "unit" else None
@@ -198,9 +220,12 @@ def load_state(path: Path) -> list[dict]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise CliError(f"Zustandsdatei {path} unlesbar: {exc}; Datei prüfen oder löschen") from exc
+        raise CliError(
+            _("state file %(path)s is unreadable: %(error)s; check or delete the file")
+            % {"path": path, "error": exc}
+        ) from exc
     if not isinstance(data, dict) or data.get("version") != STATE_VERSION:
-        raise CliError(f"Zustandsdatei {path} hat eine unbekannte Version; Datei prüfen")
+        raise CliError(_("state file %s has an unknown version; check the file") % path)
     return list(data.get("links", []))
 
 
@@ -369,8 +394,24 @@ def _disable(runner: Runner, name: str) -> None:
     if any(hint in text for hint in ("not loaded", "does not exist", "No such file")):
         return
     lines = result.stderr.strip().splitlines()
-    last = lines[-1] if lines else "keine Fehlerausgabe"
-    raise CliError(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
+    last = lines[-1] if lines else _("no error output")
+    raise CliError(
+        _("%(command)s exited with %(code)s: %(last)s")
+        % {"command": shlex.join(args), "code": result.returncode, "last": last}
+    )
+
+
+def _verbs() -> dict[str, str]:
+    """The translated state words of the result lines, keyed by their English text."""
+    return {
+        "linked": _("linked"),
+        "would link": _("would link"),
+        "removed": _("removed"),
+        "would remove": _("would remove"),
+        "repointed": _("repointed"),
+        "would repoint": _("would repoint"),
+        "conflict": _("conflict"),
+    }
 
 
 def apply_plan(
@@ -391,10 +432,11 @@ def apply_plan(
     home = home or env.home()
     config_home = config_home or env.xdg_config_home()
     data_home = data_home or env.xdg_data_home()
-    verb_link = "würde verlinken" if dry_run else "verlinkt"
-    verb_remove = "würde entfernen" if dry_run else "entfernt"
+    verbs = _verbs()
+    width = max(len(word) for word in verbs.values())
+    verb_link = verbs["would link"] if dry_run else verbs["linked"]
+    verb_remove = verbs["would remove"] if dry_run else verbs["removed"]
     sym = output.ok_sym
-    width = 15 if dry_run else 10
 
     # 1. stop units that go away
     for name in plan.disable:
@@ -409,20 +451,21 @@ def apply_plan(
         own = current is not None and (current == entry["source"] or _under(current, str(prefix)))
         if not _under(str(target), str(root)):
             output.warn(
-                f"{target} liegt außerhalb von {root}; aus dem Zustand genommen, nichts gelöscht"
+                _("%(target)s is outside %(root)s; removed from the state, nothing deleted")
+                % {"target": target, "root": root}
             )
             continue
         if current is None:
             if os.path.lexists(target):
                 output.warn(
-                    f"{_tilde(target, home)} ist keine Verknüpfung von p94-link; "
-                    "aus dem Zustand genommen"
+                    _("%s is not a link made by p94-link; removed from the state")
+                    % _tilde(target, home)
                 )
             continue
         if not own:
             output.warn(
-                f"{_tilde(target, home)} zeigt nicht mehr auf Homebrew; "
-                "aus dem Zustand genommen, nichts gelöscht"
+                _("%s no longer points to Homebrew; removed from the state, nothing deleted")
+                % _tilde(target, home)
             )
             continue
         output.result(f"{sym} {verb_remove.ljust(width)} {_tilde(target, home)}")
@@ -442,8 +485,8 @@ def apply_plan(
 
     for link in plan.conflicts:
         output.result(
-            f"{output.fail_sym} {'Konflikt'.ljust(width)} {_tilde(link.target, home)}: "
-            "Datei gehört nicht zu p94-link; verschieben oder löschen, dann erneut"
+            f"{output.fail_sym} {verbs['conflict'].ljust(width)} {_tilde(link.target, home)}: "
+            + _("the file does not belong to p94-link; move or delete it, then run again")
         )
 
     # 4. state
@@ -466,7 +509,7 @@ def apply_plan(
     #    "enabled" for a dangling link, so this check runs on every call, and for every linked
     #    unit: a setup command of the tool may have enabled it without the enable option.
     unit_dir = type_root("unit", home, config_home, data_home)
-    verb_fix = "würde umbiegen" if dry_run else "umgebogen"
+    verb_fix = verbs["would repoint"] if dry_run else verbs["repointed"]
     fixed = 0
     for name in plan.units:
         unit = unit_dir / name
@@ -483,28 +526,37 @@ def apply_plan(
 
     # summary (ERF-2)
     conflicts = len(plan.conflicts)
-    if not fixed:
-        fixed_text = ""
-    elif dry_run:
-        counted = plural(fixed, "Aktivierungslink würde", "Aktivierungslinks würden")
-        fixed_text = f", {counted} umgebogen"
-    else:
-        fixed_text = f", {plural(fixed, 'Aktivierungslink', 'Aktivierungslinks')} umgebogen"
     if dry_run:
-        output.info(
-            f"Trockenlauf: {plural(created, 'Link würde', 'Links würden')} angelegt, "
-            f"{removed} würden entfernt, {plural(conflicts, 'Konflikt', 'Konflikte')}{fixed_text}"
+        parts = [
+            ngettext("%d link would be created", "%d links would be created", created) % created,
+            ngettext("%d link would be removed", "%d links would be removed", removed) % removed,
+        ]
+    else:
+        parts = [
+            ngettext("%d link created", "%d links created", created) % created,
+            ngettext("%d link removed", "%d links removed", removed) % removed,
+        ]
+    parts.append(ngettext("%d conflict", "%d conflicts", conflicts) % conflicts)
+    if fixed and dry_run:
+        parts.append(
+            ngettext(
+                "%d enable link would be repointed", "%d enable links would be repointed", fixed
+            )
+            % fixed
         )
+    elif fixed:
+        parts.append(
+            ngettext("%d enable link repointed", "%d enable links repointed", fixed) % fixed
+        )
+    text = ", ".join(parts)
+    if dry_run:
+        output.info(_("Dry run: %s") % text)
     elif created or removed or conflicts or fixed:
-        text = (
-            f"{plural(created, 'Link', 'Links')} angelegt, {removed} entfernt, "
-            f"{plural(conflicts, 'Konflikt', 'Konflikte')}{fixed_text}"
-        )
         if reloaded:
-            text += "; systemctl --user daemon-reload ausgeführt"
+            text = _("%s; ran systemctl --user daemon-reload") % text
         (output.note if not conflicts else output.warn)(text)
     else:
-        output.note(f"alle Links aktuell ({plan.current})")
+        output.note(_("all links are up to date (%d)") % plan.current)
     return cli.EXIT_ERROR if conflicts else cli.EXIT_OK
 
 
@@ -514,41 +566,43 @@ def apply_plan(
 def _build_parser():
     parser = cli.make_parser(
         PROG,
-        "Verlinkt Dateien aus Homebrew-Formeln ins Home und entfernt veraltete Links.",
+        _("Link files from Homebrew formulae into the home directory and remove stale links."),
         epilog=(
-            "Beispiele:\n"
-            "  brew p94-link\n"
+            _("Examples:") + "\n  brew p94-link\n"
             "  brew p94-link --dry-run p94-hello\n"
             "  brew p94-link --remove p94-hello\n"
             "  brew p94-link --list\n\n"
-            "Exit-Status: 0 Erfolg, 1 Fehler oder Konflikt, 2 falscher Aufruf."
+            + _("Exit status: 0 success, 1 error or conflict, 2 usage error.")
         ),
-        details=(
-            "Format der Linkliste: share/p94-links/FORMEL.links, Zeilen TYP QUELLE [ZIEL] "
-            "[OPTION]. Typen: unit, skill, autostart, fontconfig, fish-conf, applications, "
-            "config, data. Der Befehl überschreibt nie eine fremde Datei: bei einem Konflikt "
-            "endet er mit Exit 1. Zustand: ~/.local/state/p94-link/state.json. Seite: "
+        details=_(
+            "Link list format: share/p94-links/FORMULA.links, lines TYPE SOURCE [TARGET] "
+            "[OPTION]. Types: unit, skill, autostart, fontconfig, fish-conf, applications, "
+            "config, data. The command never overwrites a file it did not create: on a "
+            "conflict it exits with 1. State: ~/.local/state/p94-link/state.json. Page: "
             "docs/p94-link.md."
         ),
     )
-    parser.usage = f"{PROG} [OPTIONEN] [FORMEL ...]"
-    args = parser.add_argument_group("Argumente")
+    parser.usage = PROG + " " + _("[OPTIONS] [FORMULA ...]")
+    args = parser.add_argument_group(_("Arguments"))
     args.add_argument(
-        "formulas", nargs="*", metavar="FORMEL", help="nur diese Formeln (Vorgabe: alle)"
+        "formulas",
+        nargs="*",
+        metavar=_("FORMULA"),
+        help=_("only these formulae (default: all)"),
     )
-    opts = parser.add_argument_group("Aktionen")
+    opts = parser.add_argument_group(_("Actions"))
     opts.add_argument(
         "-n",
         "--dry-run",
         action="store_true",
-        help="zeigt Links und systemctl-Aufrufe, ändert nichts",
+        help=_("show links and systemctl calls, change nothing"),
     )
     opts.add_argument(
         "--remove",
         action="store_true",
-        help="entfernt die Links der genannten Formeln (ohne Namen: alle)",
+        help=_("remove the links of the named formulae (without names: all)"),
     )
-    opts.add_argument("--list", action="store_true", help="zeigt die verwalteten Links")
+    opts.add_argument("--list", action="store_true", help=_("show the managed links"))
     cli.add_common_options(parser, __version__)
     return parser
 
@@ -592,9 +646,9 @@ def main(argv: list[str] | None = None) -> int:
             if selected is None or e["formula"] in selected
         ]
         if rows:
-            output.table(["FORMEL", "TYP", "ZIEL"], rows)
+            output.table([_("FORMULA"), _("TYPE"), _("TARGET")], rows)
         else:
-            output.info("keine verwalteten Links")
+            output.info(_("no managed links"))
         return cli.EXIT_OK
 
     if selected:
@@ -602,19 +656,18 @@ def main(argv: list[str] | None = None) -> int:
             p.name[: -len(".links")] for p in (prefix / "share" / "p94-links").glob("*.links")
         }
         for name in sorted(selected - known):
-            output.warn(f"Formel {name} hat keine Linkliste und keine verwalteten Links")
+            output.warn(_("formula %s has no link list and no managed links") % name)
 
     links, protected, failures = _collect(prefix, selected, home, config_home, data_home, output)
     if not links and not state and not failures:
-        output.note(f"keine Linklisten gefunden ({prefix / 'share' / 'p94-links'})")
+        output.note(_("no link lists found (%s)") % (prefix / "share" / "p94-links"))
         return cli.EXIT_OK
 
     plan = make_plan(links, state, selected, args.remove, prefix=prefix, protected=protected)
     needs_systemd = plan.daemon_reload or plan.enable or plan.disable
     if needs_systemd and not args.dry_run and not os.environ.get("XDG_RUNTIME_DIR"):
         raise CliError(
-            "systemd-User-Manager nicht erreichbar (XDG_RUNTIME_DIR fehlt); "
-            "in einer Sitzung ausführen"
+            _("systemd user manager not reachable (XDG_RUNTIME_DIR is missing); run in a session")
         )
     runner = Runner(dry_run=args.dry_run, output=output)
     code = apply_plan(

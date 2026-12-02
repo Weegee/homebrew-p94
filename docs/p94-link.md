@@ -1,35 +1,37 @@
-# Dateien ins Home verlinken: `brew p94-link`
+Deutsch: [docs/de/p94-link.md](de/p94-link.md)
 
-Formeln schreiben nie ins Home. Sie liefern eine Linkliste unter `share/p94-links/FORMEL.links`; `brew p94-link` legt
-daraus Verknüpfungen an (Units, Skills, Autostart, Konfiguration) und entfernt veraltete.
+# Link files into the home directory: `brew p94-link`
 
-## Links anlegen
+Formulae never write into the home directory. They ship a link list at `share/p94-links/FORMULA.links`, and
+`brew p94-link` creates the links from it (units, skills, autostart, configuration) and removes stale ones.
 
-1. Zeige zuerst, was passieren würde:
+## Create the links
+
+1. Show what would happen first:
 
    ```bash
    brew p94-link --dry-run
    ```
 
-2. Lege die Links an:
+2. Create the links:
 
    ```bash
    brew p94-link
    ```
 
-   Erwartet: eine Zeile je Link und zuletzt `✓ 2 Links angelegt, 0 entfernt, 0 Konflikte`.
+   Expected: one line per link and, last, `✓ 2 links created, 0 links removed, 0 conflicts`.
 
-Rufe den Befehl nach `brew install`, nach einem `brew upgrade` mit geänderter Linkliste und nach `brew uninstall` auf.
+Run the command after `brew install`, after a `brew upgrade` that changes a link list and after `brew uninstall`.
 
-Mit `FORMEL` wirkt der Befehl nur auf diese Formel. `--remove` entfernt Links (ohne Namen: alle), `--list` zeigt die
-verwalteten Links.
+With `FORMULA` the command acts on that formula only. `--remove` removes links (without names: all), `--list` shows
+the managed links.
 
-Der Befehl überschreibt nie eine Datei, die er nicht selbst angelegt hat: Bei einem Konflikt endet er mit Exit 1. Den
-Zustand speichert er in `~/.local/state/p94-link/state.json`.
+The command never overwrites a file it did not create: on a conflict it exits with 1. It keeps its state in
+`~/.local/state/p94-link/state.json`.
 
-## Format der Linkliste
+## Link list format
 
-Jede Zeile hat die Form `TYP QUELLE [ZIEL] [OPTION]`, Kommentare beginnen mit `#`:
+Each line has the form `TYPE SOURCE [TARGET] [OPTION]`; comments start with `#`:
 
 ```text
 format 1
@@ -37,15 +39,15 @@ unit    lib/systemd/user/p94-hello.service  enable
 config  share/p94-hello/hello.conf          p94-hello/hello.conf
 ```
 
-QUELLE liegt im Keg der Formel (`HOMEBREW_PREFIX/opt/FORMEL`). ZIEL ist relativ zum Zielordner des Typs, ohne `..`.
-Die Option `enable` schaltet eine Unit mit `systemctl --user enable` ein.
+SOURCE is inside the keg of the formula (`HOMEBREW_PREFIX/opt/FORMULA`). TARGET is relative to the target folder of
+the type, without `..`. The `enable` option turns a unit on with `systemctl --user enable`.
 
-| TYP | Zielordner | ZIEL |
+| TYPE | Target folder | TARGET |
 |---|---|---|
 | `unit` | `~/.config/systemd/user` | optional |
 | `skill` | `~/.claude/skills` | optional |
 | `autostart` | `~/.config/autostart` | optional |
 | `fontconfig`, `fish-conf` | `~/.config/fontconfig/conf.d`, `~/.config/fish/conf.d` | optional |
 | `applications` | `~/.local/share/applications` | optional |
-| `config` | `~/.config` | Pflicht |
-| `data` | `~/.local/share` | Pflicht |
+| `config` | `~/.config` | required |
+| `data` | `~/.local/share` | required |
