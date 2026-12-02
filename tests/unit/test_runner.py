@@ -1,7 +1,7 @@
 import io
 import unittest
 
-from p94brew.cli import Fehler, Output
+from p94brew.cli import CliError, Output
 from p94brew.runner import FakeRunner, Result, Runner
 
 
@@ -12,7 +12,7 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(res.returncode, 0)
 
     def test_check_raises(self):
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             Runner().run(["/bin/false"], check=True)
 
     def test_change_dry_run_calls_nothing(self):
@@ -52,7 +52,7 @@ class FakeRunnerTest(unittest.TestCase):
     def test_check_raises(self):
         fake = FakeRunner()
         fake.add(("x",), Result([], 3, "", "boom"))
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             fake.run(["x"], check=True)
 
 

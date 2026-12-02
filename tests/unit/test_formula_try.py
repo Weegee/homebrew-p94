@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from p94brew import formula_try
-from p94brew.cli import Fehler, Output
+from p94brew.cli import CliError, Output
 from p94brew.runner import FakeRunner, Result
 
 from .test_gitsrc import commit_file, git, make_repo
@@ -108,19 +108,19 @@ class RunTryTest(TryFixture):
 
     def test_cleanup_after_a_setup_failure(self):
         self.runner.add((BREW, "trust"), Result([], 1, "", "kaputt"))
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             self.run_try()
         self.assertIn("untap", self.verbs())
 
     def test_no_cleanup_when_the_tap_was_not_created(self):
         self.runner.add((BREW, "tap-new"), Result([], 1, "", "kaputt"))
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             self.run_try()
         self.assertNotIn("untap", self.verbs())
 
     def test_existing_try_tap_is_an_error(self):
         self.runner.add((BREW, "tap"), Result([], 0, f"{formula_try.TRY_TAP}\n", ""))
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_try()
         self.assertIn(f"brew untap {formula_try.TRY_TAP}", str(ctx.exception))
         self.assertNotIn("tap-new", self.verbs())
@@ -131,7 +131,7 @@ class RunTryTest(TryFixture):
         )
         info = json.dumps({"formulae": [{"tap": "weegee/p94"}]})
         self.runner.add((BREW, "info"), Result([], 0, info, ""))
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_try()
         self.assertEqual(
             str(ctx.exception),
@@ -143,24 +143,24 @@ class RunTryTest(TryFixture):
         repo = make_repo(self.root / "no-version")
         commit_file(repo, "packaging/homebrew/p94-demo.rb", TEMPLATE)
         output, _, _ = make_output()
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             formula_try.run_try(repo, (), None, False, self.runner, output, BREW)
         self.assertIn("VERSION fehlt in", str(ctx.exception))
 
     def test_unknown_formula_and_missing_templates(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_try(formulae=["nope"])
         self.assertIn("Vorlage nope.rb fehlt", str(ctx.exception))
         empty = make_repo(self.root / "empty")
         commit_file(empty, "VERSION", "1\n")
         output, _, _ = make_output()
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             formula_try.run_try(empty, (), None, False, self.runner, output, BREW)
         self.assertIn("keine Vorlage unter packaging/homebrew/", str(ctx.exception))
 
     def test_not_a_repository(self):
         output, _, _ = make_output()
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             formula_try.run_try(self.root / "x", (), None, False, self.runner, output, BREW)
         self.assertIn("kein Git-Repository", str(ctx.exception))
 

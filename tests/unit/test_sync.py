@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from p94brew import sync
-from p94brew.cli import Fehler
+from p94brew.cli import CliError
 from p94brew.runner import FakeRunner, Result
 
 from .steamos_fixture import desc_text, make_system
@@ -149,13 +149,13 @@ class SyncTest(SyncFixture):
 
     def test_uncommitted_formula_changes_in_project(self):
         (self.proj / "Formula/other.rb").write_text("# draft\n")
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_sync()
         self.assertIn("uncommittete Änderungen", str(ctx.exception))
 
     def test_wrong_branch_in_project(self):
         git(self.proj, "switch", "-q", "-c", "other")
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_sync()
         self.assertIn("steht auf Zweig other", str(ctx.exception))
 
@@ -191,7 +191,7 @@ class SyncTest(SyncFixture):
         path = Path(self.root / "run" / "p94-sync.lock")
         with open(path, "w") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
-            with self.assertRaises(Fehler) as ctx:
+            with self.assertRaises(CliError) as ctx:
                 self.run_sync()
         self.assertIn("läuft schon", str(ctx.exception))
 
@@ -328,7 +328,7 @@ class ProjectDirTest(SyncFixture):
         self.assertEqual(info.source_repo, default)
 
     def test_url_origin_without_project_is_an_error(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             sync.tap_info("weegee/p94", self.runner())
         text = str(ctx.exception)
         self.assertIn("origin ist https://github.com/weegee/homebrew-p94", text)
@@ -336,7 +336,7 @@ class ProjectDirTest(SyncFixture):
 
     def test_env_without_repo_is_an_error(self):
         with mock.patch.dict(os.environ, {sync.PROJECT_ENV: str(self.root / "nirgends")}):
-            with self.assertRaises(Fehler) as ctx:
+            with self.assertRaises(CliError) as ctx:
                 sync.tap_info("weegee/p94", self.runner())
         self.assertIn("kein Git-Repository", str(ctx.exception))
 
@@ -368,12 +368,12 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(lists, ["x.toml"])
 
     def test_source_without_url(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.load('[[source]]\nname = "a"\n')
         self.assertIn("[[source]] a ohne url", str(ctx.exception))
 
     def test_unknown_key(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.load('[[source]]\nname = "a"\nbogus = 1\n')
         self.assertIn("unbekannter Schlüssel 'bogus' in [[source]] a", str(ctx.exception))
 

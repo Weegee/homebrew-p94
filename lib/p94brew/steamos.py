@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import pacmandb
-from .cli import Fehler
+from .cli import CliError
 from .pacmandb import PkgDesc
 
 LIST_KEYS = {"formula", "desc", "gcc_links", "package"}
@@ -42,7 +42,7 @@ class PackageList:
     path: str
 
 
-def _list_error(path: Path, message: str) -> Fehler:
+def _list_error(path: Path, message: str) -> CliError:
     return Fehler(f"{path.name}: {message}")
 
 
@@ -130,12 +130,12 @@ def resolve_list(
             (sync_dbs[r][package.name] for r in repos if package.name in sync_dbs.get(r, {})), None
         )
         if found is None:
-            raise Fehler(
+            raise CliError(
                 f"Paket {package.name} steht in keiner Paketdatenbank ({', '.join(repos)})"
             )
         installed = local.get(package.name)
         if installed is not None and installed.version != found.version:
-            raise Fehler(
+            raise CliError(
                 f"{package.name}: Paketdatenbank hat {found.version}, das System {installed.version}; "
                 "erst SteamOS-Update abschließen oder neu starten"
             )
@@ -147,7 +147,7 @@ def resolve_list(
             if name in in_list:
                 lib_wrapper = True
                 continue
-            raise Fehler(
+            raise CliError(
                 f"{package.name} braucht {name}, das weder im Abbild noch in der Liste steht; "
                 f"{name} zur Liste hinzufügen"
             )

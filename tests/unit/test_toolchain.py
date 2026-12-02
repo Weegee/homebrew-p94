@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from p94brew import pacmandb, toolchain
-from p94brew.cli import Fehler, Output
+from p94brew.cli import CliError, Output
 from p94brew.runner import FakeRunner, Result
 
 BREW = "/home/linuxbrew/.linuxbrew/bin/brew"
@@ -310,21 +310,21 @@ class SetupTest(Tree):
         cfg = self.prefix / "etc/clang/clang.cfg"
         cfg.parent.mkdir(parents=True)
         cfg.write_text("# mine\n-O2\n")
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_setup()
         self.assertIn(str(cfg), str(ctx.exception))
         self.assertEqual(cfg.read_text(), "# mine\n-O2\n")
         self.assertFalse((self.libgcc / "specs").exists())
 
     def test_errors_without_gcc_or_sysroot(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             out, _, _ = make_output()
             toolchain.setup(self.root / "none", self.runner(), out, False, self.crt, {})
         self.assertEqual(str(ctx.exception), "gcc fehlt: brew install --skip-post-install gcc")
         import shutil
 
         shutil.rmtree(self.prefix / "opt/steamos-sysroot")
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_setup()
         self.assertEqual(
             str(ctx.exception), "steamos-sysroot fehlt: brew install weegee/p94/steamos-sysroot"
@@ -372,7 +372,7 @@ class UpgradeTest(Tree):
     def test_pin_is_restored_after_failure(self):
         runner = self.outdated(["gcc"])
         runner.add((BREW, "install"), Result([], 1, "", "kaputt"))
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             self.run_upgrade(runner)
         self.assertEqual(runner.calls[-1], [BREW, "pin", "gcc"])
 

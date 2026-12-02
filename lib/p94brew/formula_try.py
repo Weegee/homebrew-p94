@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env, formula_edit
-from .cli import Fehler, Output, plural
+from .cli import CliError, Output, plural
 from .runner import Runner
 
 PROG = "p94-formula-try"
@@ -31,7 +31,7 @@ def resolve_commit(repo: Path, rev: str, runner: Runner) -> str:
     result = runner.run(["git", "-C", str(repo), "rev-parse", "--verify", f"{rev}^{{commit}}"])
     sha = result.stdout.strip()
     if result.returncode != 0 or not sha:
-        raise Fehler(f"Commit {rev} in {repo} nicht gefunden; Name oder Hash prüfen")
+        raise CliError(f"Commit {rev} in {repo} nicht gefunden; Name oder Hash prüfen")
     return sha
 
 
@@ -39,7 +39,7 @@ def read_version(repo: Path, rev: str, runner: Runner) -> str:
     result = runner.run(["git", "-C", str(repo), "show", f"{rev}:VERSION"])
     version = result.stdout.strip()
     if result.returncode != 0 or not version:
-        raise Fehler(
+        raise CliError(
             f"VERSION fehlt in {repo} (Commit {rev[:7]}); die Datei VERSION anlegen und committen"
         )
     return version
@@ -86,25 +86,25 @@ def run_try(
     brew: str,
 ) -> int:
     if not (repo / ".git").exists():
-        raise Fehler(f"{repo} ist kein Git-Repository")
+        raise CliError(f"{repo} ist kein Git-Repository")
     commit = resolve_commit(repo, rev or "HEAD", runner)
     version = read_version(repo, commit, runner)
     available = list_templates(repo, commit, runner)
     if not available:
-        raise Fehler(f"keine Vorlage unter {TEMPLATE_DIR}/ in {repo} (Commit {commit[:7]})")
+        raise CliError(f"keine Vorlage unter {TEMPLATE_DIR}/ in {repo} (Commit {commit[:7]})")
     wanted = list(formulae) or available
     for name in wanted:
         if name not in available:
-            raise Fehler(
+            raise CliError(
                 f"Vorlage {name}.rb fehlt unter {TEMPLATE_DIR}/ (vorhanden: {', '.join(available)})"
             )
     for name in wanted:
         tap = _installed_tap(brew, name, runner)
         if tap is not None:
-            raise Fehler(f"{name} ist schon aus {tap} installiert; erst brew uninstall {name}")
+            raise CliError(f"{name} ist schon aus {tap} installiert; erst brew uninstall {name}")
     tapped = runner.run([brew, "tap"]).stdout.split()
     if TRY_TAP in tapped:
-        raise Fehler(f"Tap {TRY_TAP} existiert schon; entfernen mit: brew untap {TRY_TAP}")
+        raise CliError(f"Tap {TRY_TAP} existiert schon; entfernen mit: brew untap {TRY_TAP}")
 
     failed = 0
     created = False

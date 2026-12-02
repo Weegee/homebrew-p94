@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .cli import Fehler
+from .cli import CliError
 from .runner import Runner
 
 TAG_RE = re.compile(r"^v(\d{8})\.(\d{2})$")
@@ -20,7 +20,7 @@ class Tag:
     commit: str
 
 
-class RepoNotFound(Fehler):
+class RepoNotFound(CliError):
     """The repository does not exist (or the account cannot see it)."""
 
 
@@ -37,7 +37,7 @@ def list_tags(url: str, runner: Runner) -> list[Tag]:
         if "Repository not found" in err or "does not appear to be a git repository" in err:
             clean_url = _CREDENTIALS.sub(r"\1", url)
             raise RepoNotFound(f"Repository nicht gefunden: {clean_url}")
-        raise Fehler(f"git ls-remote endete mit {result.returncode}: {_last_line(err)}")
+        raise CliError(f"git ls-remote endete mit {result.returncode}: {_last_line(err)}")
     commits: dict[str, str] = {}
     peeled: dict[str, str] = {}
     for line in result.stdout.splitlines():

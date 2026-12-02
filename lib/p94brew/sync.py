@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env, formula_edit, gitsrc, steamos
-from .cli import Fehler, Output, plural
+from .cli import CliError, Output, plural
 from .runner import Runner
 
 PROG = "brew p94-sync"
@@ -40,27 +40,27 @@ def load_config(path: Path) -> tuple[list[Source], list[str]]:
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise Fehler(f"{path.name} unlesbar: {exc}") from exc
+        raise CliError(f"{path.name} unlesbar: {exc}") from exc
     unknown = set(data) - {"source", "steamos"}
     if unknown:
-        raise Fehler(f"{path.name}: unbekannter Schlüssel '{sorted(unknown)[0]}'")
+        raise CliError(f"{path.name}: unbekannter Schlüssel '{sorted(unknown)[0]}'")
     sources: list[Source] = []
     for item in data.get("source", []):
         name = item.get("name")
         if not isinstance(name, str) or not name:
-            raise Fehler(f"{path.name}: [[source]] ohne name")
+            raise CliError(f"{path.name}: [[source]] ohne name")
         for key in item:
             if key not in SOURCE_KEYS:
-                raise Fehler(f"{path.name}: unbekannter Schlüssel '{key}' in [[source]] {name}")
+                raise CliError(f"{path.name}: unbekannter Schlüssel '{key}' in [[source]] {name}")
         formulae = item.get("formulae")
         url = item.get("url")
         if not isinstance(url, str) or not url:
-            raise Fehler(f"{path.name}: [[source]] {name} ohne url")
+            raise CliError(f"{path.name}: [[source]] {name} ohne url")
         sources.append(Source(name, url, formulae))
     steamos = data.get("steamos", {})
     for key in steamos:
         if key != "lists":
-            raise Fehler(f"{path.name}: unbekannter Schlüssel '{key}' in [steamos]")
+            raise CliError(f"{path.name}: unbekannter Schlüssel '{key}' in [steamos]")
     return sources, list(steamos.get("lists", []))
 
 
@@ -86,7 +86,7 @@ def _project_dir(tap: str, clone: Path, runner: Runner) -> Path:
     if configured:
         project = Path(configured).expanduser()
         if not _is_git_repo(project):
-            raise Fehler(
+            raise CliError(
                 f"{PROJECT_ENV}={configured} ist kein Git-Repository; "
                 f"Pfad des Projektordners setzen: export {PROJECT_ENV}=PFAD"
             )
@@ -100,7 +100,7 @@ def _project_dir(tap: str, clone: Path, runner: Runner) -> Path:
     default = env.home() / PROJECT_DEFAULT
     if _is_git_repo(default):
         return default
-    raise Fehler(
+    raise CliError(
         f"kein Projektordner für den Tap {tap} gefunden: origin ist {url}, und Commits im "
         f"Klon gingen bei brew update verloren; Projekt klonen nach {default} oder "
         f"Pfad setzen: export {PROJECT_ENV}=PFAD"
@@ -112,7 +112,7 @@ def tap_info(tap: str, runner: Runner) -> TapInfo:
     result = runner.run(["brew", "--repository", tap], check=True)
     path = Path(result.stdout.strip())
     if not path.is_dir():
-        raise Fehler(f"Tap {tap} nicht eingebunden; einbinden mit: bin/p94-brew-bootstrap")
+        raise CliError(f"Tap {tap} nicht eingebunden; einbinden mit: bin/p94-brew-bootstrap")
     source_repo = _project_dir(tap, path, runner)
     head = runner.run(
         ["git", "-C", str(path), "symbolic-ref", "--short", "refs/remotes/origin/HEAD"]
@@ -128,13 +128,13 @@ def check_source_repo(info: TapInfo, runner: Runner) -> None:
     """The project repository must be on the tap's branch and have a clean ``Formula/``."""
     branch = _git(runner, info.source_repo, "rev-parse", "--abbrev-ref", "HEAD")
     if branch != info.branch:
-        raise Fehler(
+        raise CliError(
             f"Projekt {info.source_repo} steht auf Zweig {branch}, der Tap folgt {info.branch}; "
             f"wechseln mit: git -C {info.source_repo} switch {info.branch}"
         )
     dirty = _git(runner, info.source_repo, "status", "--porcelain", "--", "Formula")
     if dirty:
-        raise Fehler(
+        raise CliError(
             f"Formula/ im Projekt {info.source_repo} hat uncommittete Änderungen; "
             f"erst committen oder verwerfen (git -C {info.source_repo} status)"
         )
@@ -224,7 +224,7 @@ def process_source(
         tag = gitsrc.newest(gitsrc.list_tags(source.url, runner))
     except gitsrc.RepoNotFound:
         return [Row(source.name, result="übersprungen: Repository nicht gefunden", skipped=True)]
-    except Fehler as exc:
+    except CliError as exc:
         return [Row(source.name, result=f"Fehler: {exc}", error=True)]
     if tag is None:
         return [Row(source.name, result="übersprungen: kein Tag vJJJJMMTT.NN", skipped=True)]
@@ -233,7 +233,7 @@ def process_source(
         cache = cache_root / f"{source.name}.git"
         gitsrc.fetch_tag(source.url, tag.name, cache, runner)
         available = gitsrc.list_templates(cache, tag.name, runner)
-    except Fehler as exc:
+    except CliError as exc:
         return [Row(source.name, result=f"Fehler: {exc}", error=True)]
     wanted = source.formulae if source.formulae is not None else available
     if not wanted:
@@ -260,7 +260,7 @@ def process_source(
         try:
             template = gitsrc.read_template(cache, tag.name, formula, runner)
             text = formula_edit.set_source(template, source.url, tag.name, tag.commit)
-        except Fehler as exc:
+        except CliError as exc:
             row.result = f"Fehler: {exc}"
             row.error = True
             continue
@@ -279,7 +279,7 @@ def process_source(
             continue
         try:
             commit(info, formula, text, new_version, runner)
-        except Fehler as exc:
+        except CliError as exc:
             row.result = f"Fehler: {exc}"
             row.error = True
             row.changed = False
@@ -324,7 +324,7 @@ def process_list(
         else:
             commit(info, lst.formula, text, row.new, runner)
             row.result = "aktualisiert" if old_text is not None else "neu"
-    except (Fehler, OSError, ValueError) as exc:
+    except (CliError, OSError, ValueError) as exc:
         row.result = f"Fehler: {exc}"
         row.error = True
         row.changed = False
@@ -338,7 +338,7 @@ def _acquire_lock():
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         handle.close()
-        raise Fehler(f"läuft schon (Sperre {path})") from None
+        raise CliError(f"läuft schon (Sperre {path})") from None
     return handle
 
 

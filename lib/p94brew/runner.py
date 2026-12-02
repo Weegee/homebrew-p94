@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from .cli import Fehler, Output
+from .cli import CliError, Output
 
 
 @dataclass
@@ -63,7 +63,7 @@ class Runner:
         if check and result.returncode != 0:
             lines = result.stderr.strip().splitlines()
             last = lines[-1] if lines else "keine Fehlerausgabe"
-            raise Fehler(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
+            raise CliError(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
         return result
 
     def change(self, args: list[str], **kw) -> Result:
@@ -110,5 +110,5 @@ class FakeRunner(Runner):
         if check and result.returncode != 0:
             lines = result.stderr.strip().splitlines()
             last = lines[-1] if lines else "keine Fehlerausgabe"
-            raise Fehler(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
+            raise CliError(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
         return result

@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env
-from .cli import EXIT_ERROR, EXIT_OK, Fehler, Output, plural
+from .cli import EXIT_ERROR, EXIT_OK, CliError, Output, plural
 from .runner import Runner
 
 PROG = "p94-brew-migrate"
@@ -277,12 +277,12 @@ def pending_replacements(src: Path) -> list[tuple[Replacement, str]]:
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as exc:
-            raise Fehler(f"{path} unlesbar: {exc.strerror}") from exc
+            raise CliError(f"{path} unlesbar: {exc.strerror}") from exc
         if all(new in text for _, new in item.pairs):
             continue
         for old, _ in item.pairs:
             if old not in text:
-                raise Fehler(
+                raise CliError(
                     f"{path}: erwartete Zeile fehlt und die neue Fassung auch: "
                     f"{old.splitlines()[0]}; die Vorlage hat sich geändert, "
                     "Ersetzungen in migrate.py anpassen"
@@ -340,7 +340,7 @@ def backup_move(paths: Sequence[Path], backup_dir: Path, manifest: list[dict], h
         dest = backup_dir / path.relative_to(home)
         dest.parent.mkdir(parents=True, exist_ok=True)
         if os.path.lexists(dest):
-            raise Fehler(f"{dest} existiert schon; Sicherung nicht überschrieben")
+            raise CliError(f"{dest} existiert schon; Sicherung nicht überschrieben")
         shutil.move(str(path), str(dest))
         manifest.append({"source": str(path), "backup": str(dest)})
     (backup_dir / "manifest.json").write_text(
@@ -353,7 +353,7 @@ def rollback(backup_dir: Path, output: Output, dry_run: bool) -> int:
     try:
         entries = json.loads(manifest_path.read_text(encoding="utf-8"))["entries"]
     except (OSError, ValueError, KeyError) as exc:
-        raise Fehler(
+        raise CliError(
             f"{manifest_path} unlesbar ({exc}); keine Sicherung zum Zurückspielen"
         ) from exc
     code = EXIT_OK
@@ -383,7 +383,7 @@ def rollback(backup_dir: Path, output: Output, dry_run: bool) -> int:
 def newest_backup(state_dir: Path) -> Path:
     candidates = sorted((state_dir / "homebrew-umstieg").glob("backup-*"))
     if not candidates:
-        raise Fehler(f"keine Sicherung unter {state_dir / 'homebrew-umstieg'}; Ordner angeben")
+        raise CliError(f"keine Sicherung unter {state_dir / 'homebrew-umstieg'}; Ordner angeben")
     return candidates[-1]
 
 
@@ -423,7 +423,7 @@ def _install_graft(ctx: Context) -> None:
     try:
         version = json.loads(package.read_text(encoding="utf-8"))["version"]
     except (OSError, ValueError, KeyError) as exc:
-        raise Fehler(f"graft-Version nicht lesbar aus {package}: {exc}") from exc
+        raise CliError(f"graft-Version nicht lesbar aus {package}: {exc}") from exc
     node_bin = ctx.prefix / "opt/node@24/bin"
     npm = str(node_bin / "npm")
     spec = f"{GRAFT_PACKAGE}@{version}"
@@ -452,7 +452,7 @@ def _install_graft(ctx: Context) -> None:
         ctx.runner.run(["chmod", "+x", str(script)], check=True)
     shown = ctx.runner.run([str(ctx.prefix / "bin/graft"), "--version"], check=True).stdout
     if version not in shown:
-        raise Fehler(f"graft --version meldet '{_first_line(shown)}', erwartet {version}")
+        raise CliError(f"graft --version meldet '{_first_line(shown)}', erwartet {version}")
 
 
 def _has_graft_hooks(settings: Path) -> bool:
@@ -521,19 +521,19 @@ def migrate_tool(tool: Tool, ctx: Context) -> bool:
             # changes, and chezmoi stops without a terminal when the file changed since it wrote it.
             if not _has_graft_hooks(settings):
                 if not _chezmoi_apply(ctx, settings):
-                    raise Fehler(
+                    raise CliError(
                         "chezmoi apply ~/.claude/settings.json schlug fehl; "
                         "Unterschied ansehen: chezmoi diff ~/.claude/settings.json"
                     )
                 if not _has_graft_hooks(settings):
-                    raise Fehler(
+                    raise CliError(
                         "~/.claude/settings.json enthält nach dem Anwenden kein graft-hooks"
                     )
         elif tool.key == "claude":
             shown = ctx.runner.run([str(ctx.prefix / "bin/claude"), "--version"])
             if shown.returncode != 0:
-                raise Fehler("claude --version aus Homebrew schlug fehl")
-    except Fehler as exc:
+                raise CliError("claude --version aus Homebrew schlug fehl")
+    except CliError as exc:
         out.error(f"{tool.key}: {exc}; das alte Werkzeug bleibt an seinem Platz")
         return False
     if tool.key == "node":
@@ -604,7 +604,7 @@ def _build_parser():
 
 def _confirm(question: str) -> bool:
     if not (sys.stdin.isatty() and sys.stderr.isatty()):
-        raise Fehler("ohne Terminal nur mit -y; abgebrochen, nichts geändert")
+        raise CliError("ohne Terminal nur mit -y; abgebrochen, nichts geändert")
     while True:
         answer = input(f"{question} [j/N] ").strip().lower()
         if answer in ("j", "ja", "y", "yes"):
@@ -618,7 +618,7 @@ def _chezmoi_source(runner: Runner, given: str | None) -> Path:
         return Path(given).expanduser().resolve()
     result = runner.run(["chezmoi", "source-path"])
     if result.returncode != 0 or not result.stdout.strip():
-        raise Fehler("chezmoi source-path liefert nichts; ist chezmoi eingerichtet?")
+        raise CliError("chezmoi source-path liefert nichts; ist chezmoi eingerichtet?")
     return Path(result.stdout.strip())
 
 
@@ -632,19 +632,19 @@ def main(argv: Sequence[str] | None = None, runner: Runner | None = None) -> int
 
     if args.rollback:
         if len(args.names) > 1:
-            raise Fehler("--rollback nimmt höchstens einen Ordner")
+            raise CliError("--rollback nimmt höchstens einen Ordner")
         folder = Path(args.names[0]).expanduser() if args.names else newest_backup(state_dir)
         return rollback(folder, output, args.dry_run)
 
     by_key = {t.key: t for t in TOOLS}
     unknown = [n for n in args.names if n not in by_key]
     if unknown:
-        raise Fehler(f"unbekanntes Werkzeug {unknown[0]}; bekannt: {', '.join(by_key)}")
+        raise CliError(f"unbekanntes Werkzeug {unknown[0]}; bekannt: {', '.join(by_key)}")
     tools = [by_key[n] for n in args.names] if args.names else [t for t in TOOLS if not t.optional]
     if args.with_claude_code and by_key["claude"] not in tools:
         tools.append(by_key["claude"])
     if not (prefix / "bin/brew").exists():
-        raise Fehler(f"Homebrew fehlt unter {prefix}; erst bin/p94-brew-bootstrap ausführen")
+        raise CliError(f"Homebrew fehlt unter {prefix}; erst bin/p94-brew-bootstrap ausführen")
 
     ctx = Context(
         home, prefix, state_dir, _chezmoi_source(runner, args.chezmoi_source), runner, output,

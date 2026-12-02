@@ -15,7 +15,9 @@ DEFAULT_PREFIX = Path("/home/linuxbrew/.linuxbrew")
 
 RESTORE_VARS = (
     "LANG",
+    "LANGUAGE",
     "LC_ALL",
+    "LC_MESSAGES",
     "LC_CTYPE",
     "XDG_CACHE_HOME",
     "XDG_CONFIG_HOME",

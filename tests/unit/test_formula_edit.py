@@ -1,7 +1,7 @@
 import unittest
 
 from p94brew import formula_edit as fe
-from p94brew.cli import Fehler
+from p94brew.cli import CliError
 
 SHA_A = "a" * 40
 SHA_B = "b" * 40
@@ -44,7 +44,7 @@ class GetSourceTest(unittest.TestCase):
         self.assertEqual(fe.get_source(ONE)[1:], ("v20261101.01", SHA_A))
 
     def test_no_url(self):
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             fe.get_source("class X < Formula\nend\n")
 
 
@@ -63,7 +63,7 @@ class SetSourceTest(unittest.TestCase):
 
     def test_missing_tag(self):
         text = f'class X < Formula\n  url "https://x/y.git", revision: "{SHA_A}"\nend\n'
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             fe.set_source(text, "https://x/y.git", "v20261104.02", SHA_B)
         self.assertIn("tag: und revision:", str(ctx.exception))
 
@@ -81,9 +81,9 @@ class SetSourceTest(unittest.TestCase):
         self.assertEqual(out.count("using:"), 1)
 
     def test_rejects_bad_tag_and_revision(self):
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             fe.set_source(MULTI, "https://x", "latest", SHA_B)
-        with self.assertRaises(Fehler):
+        with self.assertRaises(CliError):
             fe.set_source(MULTI, "https://x", "v20261104.02", "abc")
 
 

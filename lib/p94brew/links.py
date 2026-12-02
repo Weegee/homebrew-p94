@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env
-from .cli import Fehler, Output, plural
+from .cli import CliError, Output, plural
 from .runner import Runner
 
 PROG = "brew p94-link"
@@ -40,7 +40,7 @@ ALL_OPTIONS = {opt for opts in OPTIONS.values() for opt in opts}
 STATE_VERSION = 1
 
 
-class LinkListError(Fehler):
+class LinkListError(CliError):
     """Problem in a link list; the message starts with ``file:line``."""
 
 
@@ -198,9 +198,9 @@ def load_state(path: Path) -> list[dict]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise Fehler(f"Zustandsdatei {path} unlesbar: {exc}; Datei prüfen oder löschen") from exc
+        raise CliError(f"Zustandsdatei {path} unlesbar: {exc}; Datei prüfen oder löschen") from exc
     if not isinstance(data, dict) or data.get("version") != STATE_VERSION:
-        raise Fehler(f"Zustandsdatei {path} hat eine unbekannte Version; Datei prüfen")
+        raise CliError(f"Zustandsdatei {path} hat eine unbekannte Version; Datei prüfen")
     return list(data.get("links", []))
 
 
@@ -370,7 +370,7 @@ def _disable(runner: Runner, name: str) -> None:
         return
     lines = result.stderr.strip().splitlines()
     last = lines[-1] if lines else "keine Fehlerausgabe"
-    raise Fehler(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
+    raise CliError(f"{shlex.join(args)} endete mit {result.returncode}: {last}")
 
 
 def apply_plan(
@@ -612,7 +612,7 @@ def main(argv: list[str] | None = None) -> int:
     plan = make_plan(links, state, selected, args.remove, prefix=prefix, protected=protected)
     needs_systemd = plan.daemon_reload or plan.enable or plan.disable
     if needs_systemd and not args.dry_run and not os.environ.get("XDG_RUNTIME_DIR"):
-        raise Fehler(
+        raise CliError(
             "systemd-User-Manager nicht erreichbar (XDG_RUNTIME_DIR fehlt); "
             "in einer Sitzung ausführen"
         )

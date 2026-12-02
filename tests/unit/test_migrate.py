@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from p94brew import migrate
-from p94brew.cli import Fehler
+from p94brew.cli import CliError
 from p94brew.runner import FakeRunner, Result
 
 from .test_gitsrc import GIT_ENV, commit_file, git, make_repo
@@ -349,17 +349,17 @@ class MigrateTest(Fixture):
         )
 
     def test_unknown_tool_and_missing_homebrew(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_main("-y", "emacs")
         self.assertIn("unbekanntes Werkzeug emacs", str(ctx.exception))
         (self.prefix / "bin/brew").unlink()
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_main("-y")
         self.assertIn("Homebrew fehlt", str(ctx.exception))
 
     def test_without_terminal_needs_yes(self):
         before = self.snapshot(self.home)
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_main()
         self.assertIn("nur mit -y", str(ctx.exception))
         self.assertEqual(self.snapshot(self.home), before)
@@ -371,7 +371,7 @@ class TemplateTest(Fixture):
         path.write_text(path.read_text().replace(migrate.IGNORE_OLD, "{{- if anders }}"))
         git(self.repo, "commit", "-aqm", "changed")
         before = (self.snapshot(self.home), self.snapshot(self.repo))
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_main("-y")
         self.assertIn("die Vorlage hat sich geändert", str(ctx.exception))
         self.assertEqual((self.snapshot(self.home), self.snapshot(self.repo)), before)
@@ -418,7 +418,7 @@ class RollbackTest(Fixture):
         self.assertIn("würde zurückspielen:", out)
 
     def test_rollback_without_backup(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_main("--rollback")
         self.assertIn("keine Sicherung", str(ctx.exception))
 

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from p94brew import steamos
-from p94brew.cli import Fehler
+from p94brew.cli import CliError
 
 from .steamos_fixture import desc_text, make_system
 
@@ -137,7 +137,7 @@ class LoadListTest(Fixture):
         self.assertTrue(lst.packages[0].headers)
 
     def assertBad(self, text: str, fragment: str):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             steamos.load_list(self.write_list(text))
         self.assertIn("list.toml", str(ctx.exception))
         self.assertIn(fragment, str(ctx.exception))
@@ -184,14 +184,14 @@ class ResolveTest(Fixture):
         self.assertFalse(any(r.lib_wrapper for r in resolved))
 
     def test_missing_package(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.resolve(SYSROOT.replace('"linux-api-headers"', '"nope"'))
         self.assertIn(
             "Paket nope steht in keiner Paketdatenbank (core-3.9, extra-3.9)", str(ctx.exception)
         )
 
     def test_version_conflict_with_image(self):
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.resolve(SYSROOT, glibc_local="2.42-1")
         self.assertIn(
             "glibc: Paketdatenbank hat 2.43+r37-1, das System 2.42-1; "
@@ -202,7 +202,7 @@ class ResolveTest(Fixture):
     def test_unmet_dependency(self):
         text = 'formula = "t"\ndesc = "x"\n[[package]]\nname = "needs-more"\nbin = ["x"]\n'
         extra = [desc_text("needs-more", "1-1", sha="e" * 64, depends=["missing-lib"])]
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.resolve(text, sync_extra=extra)
         self.assertIn(
             "needs-more braucht missing-lib, das weder im Abbild noch in der Liste steht; "

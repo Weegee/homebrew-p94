@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from p94brew import links as lk
-from p94brew.cli import Fehler, Output
+from p94brew.cli import CliError, Output
 from p94brew.runner import FakeRunner, Result
 
 UNIT_TEXT = "[Unit]\nDescription=hello\n"
@@ -249,7 +249,7 @@ class ApplyTest(Fixture):
         self.remove_formula("p94-hello")
         fake = self.enabled_runner()
         fake.add(("systemctl", "--user", "disable"), Result([], 1, "", "Access denied\n"))
-        with self.assertRaises(Fehler) as ctx:
+        with self.assertRaises(CliError) as ctx:
             self.run_link(fake=fake)
         self.assertIn("endete mit 1: Access denied", str(ctx.exception))
         self.assertTrue(os.path.lexists(self.unit_target))

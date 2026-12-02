@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import NoReturn
 
 from . import __version__, cli, env, pacmandb
-from .cli import Fehler, Output, plural
+from .cli import CliError, Output, plural
 from .runner import Runner
 
 PROG = "brew p94-toolchain"
@@ -338,9 +338,9 @@ def setup(
 ) -> int:
     gcc = find_gcc(prefix, runner)
     if gcc is None:
-        raise Fehler("gcc fehlt: brew install --skip-post-install gcc")
+        raise CliError("gcc fehlt: brew install --skip-post-install gcc")
     if not (prefix / "opt/steamos-sysroot").exists():
-        raise Fehler("steamos-sysroot fehlt: brew install weegee/p94/steamos-sysroot")
+        raise CliError("steamos-sysroot fehlt: brew install weegee/p94/steamos-sysroot")
 
     clang = prefix / "opt/llvm/bin/clang"
     cfg_dir = prefix / "etc/clang"
@@ -350,7 +350,7 @@ def setup(
             if path.is_file():
                 first = path.read_text(encoding="utf-8", errors="replace").split("\n", 1)[0]
                 if first != MARKER:
-                    raise Fehler(
+                    raise CliError(
                         f"{path} stammt nicht von brew p94-toolchain; "
                         "Datei prüfen und verschieben, dann erneut ausführen"
                     )
@@ -409,12 +409,12 @@ def gcc_upgrade(
     brew = str(env.brew_bin())
     old = find_gcc(prefix, runner)
     if old is None:
-        raise Fehler("gcc fehlt: brew install --skip-post-install gcc")
+        raise CliError("gcc fehlt: brew install --skip-post-install gcc")
     outdated = runner.run([brew, "outdated", "--formula", "--json=v2"], check=True)
     try:
         names = {f.get("name") for f in json.loads(outdated.stdout).get("formulae", [])}
     except ValueError as exc:
-        raise Fehler(f"brew outdated lieferte kein JSON: {exc}") from exc
+        raise CliError(f"brew outdated lieferte kein JSON: {exc}") from exc
     if "gcc" not in names:
         output.note(f"gcc ist aktuell ({_installed_version(prefix, runner)})")
         return cli.EXIT_OK

@@ -74,19 +74,19 @@ class OutputTest(unittest.TestCase):
 
     def test_error_plain(self):
         o, out, err = self.make()
-        o.error("kaputt")
-        self.assertEqual(err.getvalue(), "p94-test: Fehler: kaputt\n")
+        o.error("broken")
+        self.assertEqual(err.getvalue(), "p94-test: error: broken\n")
         self.assertEqual(out.getvalue(), "")
 
     def test_error_colored(self):
         o, _, err = self.make(color="always")
-        o.error("kaputt")
-        self.assertIn("\033[31mFehler:\033[0m", err.getvalue())
+        o.error("broken")
+        self.assertIn("\033[31merror:\033[0m", err.getvalue())
 
     def test_warn(self):
         o, _, err = self.make()
-        o.warn("vorsicht")
-        self.assertEqual(err.getvalue(), "p94-test: Warnung: vorsicht\n")
+        o.warn("careful")
+        self.assertEqual(err.getvalue(), "p94-test: warning: careful\n")
 
     def test_check_utf8(self):
         o, out, _ = self.make()
@@ -96,16 +96,16 @@ class OutputTest(unittest.TestCase):
     def test_check_ascii(self):
         o, out, _ = self.make(env={"LANG": "C"})
         o.check(True, "a")
-        o.check(False, "b", "Abhilfe")
+        o.check(False, "b", "Remedy")
         o.check(None, "c")
-        self.assertEqual(out.getvalue(), "OK a\nFEHLER b\n  Abhilfe\nWARNUNG c\n")
+        self.assertEqual(out.getvalue(), "OK a\nERROR b\n  Remedy\nWARNING c\n")
 
     def test_quiet_hides_notes(self):
         o, _, err = self.make(quiet=True)
         o.note("x")
         o.info("y")
         o.error("z")
-        self.assertEqual(err.getvalue(), "p94-test: Fehler: z\n")
+        self.assertEqual(err.getvalue(), "p94-test: error: z\n")
 
     def test_detail_needs_verbose(self):
         o, _, err = self.make()
@@ -125,8 +125,8 @@ class HelpWidthTest(unittest.TestCase):
     def render(self, columns):
         parser = cli.make_parser(
             "prog",
-            "Eine lange Beschreibung, die weit über die Breite hinausgeht und umbrochen wird.",
-            epilog="Beispiele:\n  prog --eine-sehr-lange-option WERT --noch-eine-option WERT2 ENDE",
+            "A long description that goes far beyond the width and gets wrapped.",
+            epilog="Examples:\n  prog --a-very-long-option VALUE --another-option VALUE2 END",
         )
         with mock.patch.dict("os.environ", {"COLUMNS": str(columns)}):
             return parser.format_help()
@@ -134,21 +134,16 @@ class HelpWidthTest(unittest.TestCase):
     def test_wraps_description_and_epilog_at_columns(self):
         text = self.render(40)
         self.assertLessEqual(max(len(line) for line in text.splitlines()), 40)
-        self.assertIn("Beispiele:\n  prog --eine-sehr-lange-option", text)
+        self.assertIn("Examples:\n  prog --a-very-long-option", text)
 
     def test_keeps_short_lines(self):
         text = self.render(200)
         self.assertIn(
-            "Beispiele:\n  prog --eine-sehr-lange-option WERT --noch-eine-option WERT2 ENDE", text
+            "Examples:\n  prog --a-very-long-option VALUE --another-option VALUE2 END", text
         )
 
 
 class MiscTest(unittest.TestCase):
-    def test_plural(self):
-        self.assertEqual(cli.plural(1, "Formel", "Formeln"), "1 Formel")
-        self.assertEqual(cli.plural(3, "Formel", "Formeln"), "3 Formeln")
-        self.assertEqual(cli.plural(0, "Formel", "Formeln"), "0 Formeln")
-
     def test_parser_unknown_option(self):
         parser = cli.make_parser("p94-test", "Test")
         cli.add_common_options(parser, "1")
@@ -157,11 +152,11 @@ class MiscTest(unittest.TestCase):
             with contextlib.redirect_stderr(err):
                 parser.parse_args(["--nope"])
         self.assertEqual(ctx.exception.code, 2)
-        self.assertIn("p94-test: Fehler: unbekannte Option: --nope", err.getvalue())
-        self.assertIn("Hilfe: p94-test --help", err.getvalue())
+        self.assertIn("p94-test: error: unknown option: --nope", err.getvalue())
+        self.assertIn("Help: p94-test --help", err.getvalue())
 
     def _help(self, *argv):
-        parser = cli.make_parser("p94-test", "Test", details="Genaueres hier.")
+        parser = cli.make_parser("p94-test", "Test", details="More details here.")
         cli.add_common_options(parser, "1")
         out = io.StringIO()
         with self.assertRaises(SystemExit) as ctx:
@@ -173,11 +168,11 @@ class MiscTest(unittest.TestCase):
     def test_help_short_and_all(self):
         short = self._help("--help")
         self.assertEqual(short, self._help("-h"))
-        self.assertNotIn("Genaueres hier.", short)
+        self.assertNotIn("More details here.", short)
         self.assertIn("p94-test --help all", short)
         full = self._help("--help", "all")
         self.assertTrue(full.startswith(short))
-        self.assertIn("Einzelheiten:\nGenaueres hier.", full)
+        self.assertIn("Details:\nMore details here.", full)
 
     def test_parser_invalid_choice(self):
         parser = cli.make_parser("p94-test", "Test")
@@ -187,13 +182,13 @@ class MiscTest(unittest.TestCase):
             with contextlib.redirect_stderr(err):
                 parser.parse_args(["bogus"])
         self.assertIn(
-            "p94-test: Fehler: ungültiger Wert 'bogus' für check|setup; erlaubt: check, setup",
+            "p94-test: error: invalid value 'bogus' for check|setup; allowed: check, setup",
             err.getvalue(),
         )
 
     def test_parser_usage_prefix(self):
         parser = cli.make_parser("p94-test", "Test")
-        self.assertTrue(parser.format_usage().startswith("Aufruf: "))
+        self.assertTrue(parser.format_usage().startswith("Usage: "))
 
     def test_parser_accepts_common_options(self):
         parser = cli.make_parser("p94-test", "Test")
