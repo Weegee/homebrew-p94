@@ -2,6 +2,12 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
+## 20261202.02 (2026-12-02)
+
+- All messages, help texts and the German catalog: the commands and scripts speak German when the language is German; English stays the default. Commands and options are English in every language.
+- The documentation is English; the German versions are `README.de.md`, `CHANGELOG.de.md` and `docs/de/`.
+- `p94-brew-bootstrap` and `p94-brew-migrate` print their usage and errors through the same catalog.
+
 ## 20261124.01 (2026-11-24)
 
 - All commands show extra details with `--help all`; `-h` and `--help` stay short.

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) | Deutsch
 
+## 20261202.02 (2026-12-02)
+
+- Alle Meldungen, Hilfetexte und der deutsche Katalog: Die Befehle und Skripte sprechen Deutsch, wenn die Sprache Deutsch ist; Englisch bleibt die Vorgabe. Befehle und Optionen sind in jeder Sprache englisch.
+- Die Dokumentation ist englisch; die deutschen Fassungen sind `README.de.md`, `CHANGELOG.de.md` und `docs/de/`.
+- `p94-brew-bootstrap` und `p94-brew-migrate` geben Aufruf und Fehler über denselben Katalog aus.
+
 ## 20261124.01 (2026-11-24)
 
 - Alle Befehle zeigen mit `--help all` zusätzlich Einzelheiten; `-h` und `--help` bleiben kurz.
