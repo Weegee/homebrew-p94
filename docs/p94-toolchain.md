@@ -1,18 +1,20 @@
-# Compiler einrichten: `brew p94-toolchain`
+# Set up the compiler: `brew p94-toolchain`
 
-SteamOS bringt weder Compiler noch C-Header mit. Die Toolchain besteht aus Homebrews `gcc`, der Formel
-`steamos-sysroot` (Header aus den SteamOS-Paketen) und diesem Befehl, der specs-Datei, crt-Links und clang-Konfiguration
-schreibt. `p94-brew-bootstrap` erledigt das in Schritt 6; von Hand geht es so:
+Deutsch: [de/p94-toolchain.md](de/p94-toolchain.md)
 
-1. Installiere gcc und hefte es an, damit `brew upgrade` es nicht ohne diese Einrichtung ersetzt:
+SteamOS ships neither a compiler nor C headers. The toolchain consists of Homebrew's `gcc`, the formula
+`steamos-sysroot` (headers from the SteamOS packages) and this command, which writes the specs file, the crt links and the
+clang configuration. `p94-brew-bootstrap` does all of this in step 6; to do it by hand:
+
+1. Install gcc and pin it, so that `brew upgrade` does not replace it without this setup:
 
    ```bash
    brew install --skip-post-install gcc
    brew pin gcc
    ```
 
-2. Installiere das Sysroot. Homebrew lehnt Quell-Installationen ab, solange `bin/clang` fehlt; lege dafür einen Link
-   an und entferne ihn danach (ersetze `16` durch die Hauptversion von gcc):
+2. Install the sysroot. Homebrew refuses source installs while `bin/clang` is missing; create a link for the duration and
+   remove it afterwards (replace `16` with the major version of gcc):
 
    ```bash
    ln -s ../opt/gcc/bin/gcc-16 /home/linuxbrew/.linuxbrew/bin/clang
@@ -20,21 +22,20 @@ schreibt. `p94-brew-bootstrap` erledigt das in Schritt 6; von Hand geht es so:
    rm /home/linuxbrew/.linuxbrew/bin/clang
    ```
 
-3. Installiere clang und richte alles ein:
+3. Install clang and set everything up:
 
    ```bash
    brew install llvm
    brew p94-toolchain setup
    ```
 
-`setup` endet mit einer Prüfung; bei `✗` steht der Befehl zur Abhilfe darunter.
-Erwartet: lauter `✓` und zuletzt `✓ Toolchain bereit`.
+`setup` ends with a check; below each `✗` the command that fixes it is listed.
+Expected: only `✓` lines and, last, `✓ Toolchain ready`.
 
-## Nach einem SteamOS-Update
+## After a SteamOS update
 
-Prüfe die Header mit `brew p94-toolchain check`. Passen sie nicht mehr, nennt die Prüfung den Befehl zum Erneuern
-(`brew p94-sync`). Aktualisiere gcc mit `brew p94-toolchain gcc-upgrade` statt mit `brew upgrade gcc`; `--dry-run`
-zeigt vorher die Schritte. `gcc-upgrade` ist nur im Trockenlauf und mit Attrappen geprüft, nicht an einem echten
-gcc-Wechsel.
+Check the headers with `brew p94-toolchain check`. If they no longer match, the check names the command to renew them
+(`brew p94-sync`). Update gcc with `brew p94-toolchain gcc-upgrade` instead of `brew upgrade gcc`; `--dry-run` shows the
+steps first. `gcc-upgrade` is tested only as a dry run and with stand-ins, not on a real gcc major version change.
 
-clang baut C-Programme; C++ mit `clang++` ist nicht geprüft (libstdc++-Header fehlen, Stand 2026-11-04).
+clang builds C programs; C++ with `clang++` is not tested (the libstdc++ headers are missing, as of 2026-11-04).
