@@ -29,8 +29,8 @@ run_pty() {
 # --- bash ---------------------------------------------------------------------------------------
 # shellcheck disable=SC2016 # the inner shell expands the variables
 out=$(run_pty 'bash -lic "command -v brew; printf \"PATH=%s\\n\" \"\$PATH\"; complete -p brew >/dev/null && echo brew-completion"') || true
-brew_path=$(printf '%s\n' "$out" | grep -m1 '/brew$' || true)
-path_line=$(printf '%s\n' "$out" | grep -m1 '^PATH=' || true)
+brew_path=$(grep -m1 '/brew$' <<<"$out" || true)
+path_line=$(grep -m1 '^PATH=' <<<"$out" || true)
 path_value=${path_line#PATH=}
 
 if [[ $brew_path == "$PREFIX/bin/brew" ]]; then
@@ -70,8 +70,8 @@ fi
 # --- fish ---------------------------------------------------------------------------------------
 # shellcheck disable=SC2016 # the inner shell expands the variables
 out=$(run_pty 'fish -lic "command -v brew; echo PATH=(string join : \$PATH); printf \"COMP=%s\\n\" \$fish_complete_path"') || true
-brew_path=$(printf '%s\n' "$out" | grep -m1 '/brew$' || true)
-path_line=$(printf '%s\n' "$out" | grep -m1 '^PATH=' || true)
+brew_path=$(grep -m1 '/brew$' <<<"$out" || true)
+path_line=$(grep -m1 '^PATH=' <<<"$out" || true)
 path_value=${path_line#PATH=}
 if [[ $brew_path == "$PREFIX/bin/brew" ]]; then
     pass "F1 fish: brew comes from $PREFIX/bin"

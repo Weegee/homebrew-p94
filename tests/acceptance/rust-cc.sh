@@ -15,7 +15,7 @@ CARGO=$PREFIX/bin/cargo
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/p94-rust-cc.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
-cp -r "$SCRIPT_DIR/../fixtures/rust-cc" "$WORK/rust-cc"
+cp -R "$SCRIPT_DIR/../fixtures/rust-cc" "$WORK/rust-cc"
 
 export PATH=$PREFIX/bin:$PATH
 got=$(CARGO_HOME="$WORK/cargo" CARGO_TARGET_DIR="$WORK/target" "$CARGO" run --quiet \

@@ -15,7 +15,7 @@ PYTHON=$PREFIX/opt/python@3.14/bin/python3.14
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/p94-pip-cext.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
-cp -r "$SCRIPT_DIR/../fixtures/cext" "$WORK/cext"
+cp -R "$SCRIPT_DIR/../fixtures/cext" "$WORK/cext"
 
 export PATH=$PREFIX/bin:$PATH
 if ! "$PYTHON" -m venv "$WORK/venv" >"$WORK/venv.log" 2>&1; then

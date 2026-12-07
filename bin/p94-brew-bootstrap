@@ -384,7 +384,7 @@ brew_has() { # $1: formula; true when any version is installed
 }
 
 brew_pinned() { # $1: formula
-    "$BREW" list --pinned 2>/dev/null | grep -qx "$1"
+    grep -qx "$1" < <("$BREW" list --pinned 2>/dev/null)
 }
 
 toolchain_ok() {
@@ -637,7 +637,7 @@ shell_push() {
 }
 
 shell_ahead_with_our_commit() {
-    git -C "$REPO" log '@{u}..HEAD' --format=%s 2>/dev/null | grep -qxF -e "$SHELL_COMMIT_MSG" -e "$SHELL_COMMIT_MSG_OLD"
+    grep -qxF -e "$SHELL_COMMIT_MSG" -e "$SHELL_COMMIT_MSG_OLD" < <(git -C "$REPO" log '@{u}..HEAD' --format=%s 2>/dev/null)
 }
 
 # todo_would ITEM: print "would ..." for a todo item of the form kind:text.
@@ -825,7 +825,7 @@ un_confirm() {
 }
 
 un_links() {
-    if [[ -x $BREW ]] && "$BREW" commands --quiet 2>/dev/null | grep -qx 'p94-link'; then
+    if [[ -x $BREW ]] && grep -qx 'p94-link' < <("$BREW" commands --quiet 2>/dev/null); then
         if ((DRY_RUN)); then
             result_would "$(tf "$(gettext 'would run: %s')" 'brew p94-link --remove')"
         else
@@ -838,7 +838,7 @@ un_links() {
 }
 
 un_untrust() {
-    if [[ -x $BREW ]] && "$BREW" tap 2>/dev/null | grep -qx "$TAP"; then
+    if [[ -x $BREW ]] && grep -qx "$TAP" < <("$BREW" tap 2>/dev/null); then
         if ((DRY_RUN)); then
             result_would "$(tf "$(gettext 'would run: %s')" "brew untrust --tap $TAP")"
         else

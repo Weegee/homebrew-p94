@@ -30,7 +30,7 @@ if "$BREW" list --versions "$FORMULA" >/dev/null 2>&1; then
     was_installed=1
 fi
 
-# shellcheck disable=SC2329 # called through the EXIT trap
+# shellcheck disable=SC2317,SC2329 # called through the EXIT trap; 0.10 reports SC2317 per line, newer versions SC2329
 restore() {
     "$BREW" uninstall --force "$FORMULA" >/dev/null 2>&1 || true
     if ((was_installed)); then

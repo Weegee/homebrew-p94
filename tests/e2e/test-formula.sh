@@ -29,7 +29,7 @@ fail() {
     printf '%s: error: Homebrew is missing at %s; run bin/p94-brew-bootstrap first.\n' "$PROG" "$PREFIX" >&2
     exit 1
 }
-if "$BREW" tap | grep -qx "$TAP"; then
+if grep -qx "$TAP" < <("$BREW" tap); then
     printf '%s: error: tap %s already exists; remove it with: brew untap %s\n' "$PROG" "$TAP" "$TAP" >&2
     exit 1
 fi
@@ -47,7 +47,7 @@ GIT_CACHE=$("$BREW" --cache)/$FORMULA--git
 # shellcheck disable=SC2329 # called through the EXIT trap
 cleanup() {
     "$BREW" uninstall --force "$TAP/$FORMULA" >/dev/null 2>&1 || true
-    if "$BREW" tap 2>/dev/null | grep -qx "$TAP"; then
+    if grep -qx "$TAP" < <("$BREW" tap 2>/dev/null); then
         "$BREW" untap "$TAP" >/dev/null 2>&1 || true
         "$BREW" untrust --tap "$TAP" >/dev/null 2>&1 || true
     fi
@@ -64,7 +64,7 @@ run_pty() {
 }
 
 # 1. source repository with a tag
-cp -r "$REPO/tests/fixtures/p94-hello" "$SRC"
+cp -R "$REPO/tests/fixtures/p94-hello" "$SRC"
 git -C "$SRC" init -q -b main
 git -C "$SRC" add -A
 git -C "$SRC" "${GIT_ID[@]}" commit -q -m "p94-hello 20261104.01"
@@ -152,5 +152,5 @@ pass "8 brew uninstall and brew p94-link: both links removed"
 # 9. clean up
 "$BREW" untap "$TAP" >/dev/null 2>&1 || fail "9 brew untap $TAP fails"
 "$BREW" untrust --tap "$TAP" >/dev/null 2>&1 || fail "9 brew untrust --tap $TAP fails"
-if "$BREW" tap | grep -qx "$TAP"; then fail "9 tap $TAP is still tapped"; fi
+if grep -qx "$TAP" < <("$BREW" tap); then fail "9 tap $TAP is still tapped"; fi
 pass "9 tap $TAP removed"
