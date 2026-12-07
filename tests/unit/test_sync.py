@@ -26,6 +26,16 @@ end
 """
 
 
+# Shortened from the output of brew style on SteamOS 3.9.5.
+NO_COMPILER_OUTPUT = """Installing json 3.2.0 with native extensions
+Gem::Ext::BuildError: ERROR: Failed to build gem native extension.
+mkmf.rb:528:in 'MakeMakefile#try_do': The compiler failed to generate an executable file.
+(RuntimeError)
+You have to install development tools first.
+Error: failed to run `/home/linuxbrew/.linuxbrew/Homebrew/vendor/portable-ruby/bin/bundle install`!
+"""
+
+
 class SyncFixture(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -133,6 +143,26 @@ class SyncTest(SyncFixture):
         self.assertFalse((self.proj / "Formula/p94-demo.rb").exists())
         self.assertIn("error: style or audit reports findings", out)
         self.assertIn("bad desc", err)
+
+    def test_check_is_skipped_when_gems_need_a_compiler(self):
+        runner = self.runner()
+        runner.add(("brew", "style"), Result([], 1, "", NO_COMPILER_OUTPUT))
+        code, out, err, _ = self.run_sync(runner=runner)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.project_log()[0], "p94-demo 20261104.01")
+        self.assertEqual(git(self.tap, "status", "--porcelain"), "")
+        self.assertEqual(err.count("formula check skipped"), 1)
+        self.assertNotIn("Gem::Ext::BuildError", err)
+        self.assertNotIn(["brew", "audit", "--formula", "weegee/p94/p94-demo"], runner.calls)
+
+    def test_failed_gem_setup_for_another_reason_stays_an_error(self):
+        runner = self.runner()
+        output = "Could not reach rubygems.org\nError: failed to run `/x/bin/bundle install`!\n"
+        runner.add(("brew", "style"), Result([], 1, "", output))
+        code, out, err, _ = self.run_sync(runner=runner)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.project_log(), ["init"])
+        self.assertNotIn("formula check skipped", err)
 
     def test_missing_source_and_untagged_source_are_skipped(self):
         code, out, _, _ = self.run_sync()

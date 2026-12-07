@@ -29,6 +29,12 @@ PROJECT_ENV = "P94_TAP_PROJECT"
 LEGACY_PROJECT_ENV = "P94_TAP_PROJEKT"
 PROJECT_DEFAULT = "Projects/Linux/homebrew-p94"
 SOURCE_KEYS = {"name", "url", "formulae"}
+# Output of Homebrew when it cannot set up the gems of ``brew style`` and ``brew audit``.
+GEM_SETUP_FAILED = "bundle install`!"
+NO_COMPILER = (
+    "The compiler failed to generate an executable file",
+    "You have to install development tools first",
+)
 
 
 @dataclass
@@ -84,6 +90,7 @@ class TapInfo:
     path: Path
     source_repo: Path
     branch: str
+    check_unavailable: bool = False  # set once brew style or audit cannot run on this system
 
 
 def _git(runner: Runner, repo: Path, *args: str, check: bool = True) -> str:
@@ -166,8 +173,19 @@ def check_source_repo(info: TapInfo, runner: Runner) -> None:
         )
 
 
+def _lacks_compiler(text: str) -> bool:
+    """True if the command never ran because its gems need a compiler, so there are no findings."""
+    flat = " ".join(text.split())
+    return GEM_SETUP_FAILED in flat and any(marker in flat for marker in NO_COMPILER)
+
+
 def verify(info: TapInfo, formula: str, text: str, runner: Runner, output: Output) -> bool:
-    """Write the candidate into the tap clone, run style and audit, always restore the clone."""
+    """Write the candidate into the tap clone, run style and audit, always restore the clone.
+
+    Without a compiler for Homebrew's gems the check is skipped for the whole run, with one warning.
+    """
+    if info.check_unavailable:
+        return True
     target = info.path / "Formula" / f"{formula}.rb"
     existed = target.exists()
     ok = True
@@ -178,6 +196,17 @@ def verify(info: TapInfo, formula: str, text: str, runner: Runner, output: Outpu
         for command in (["style", "--formula", name], ["audit", "--formula", name]):
             result = runner.run(["brew", *command])
             if result.returncode != 0:
+                if _lacks_compiler(result.stdout + result.stderr):
+                    # Audit needs the same gems, so there is nothing left to try.
+                    info.check_unavailable = True
+                    output.warn(
+                        _(
+                            "formula check skipped: brew has no C compiler to build the gems of "
+                            "brew style and brew audit; CI checks the mirror formulae after "
+                            "git push"
+                        )
+                    )
+                    break
                 ok = False
                 output.error(
                     _("brew %(command)s reports findings for %(formula)s:")

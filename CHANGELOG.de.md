@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | Deutsch
 
+## Unveröffentlicht
+
+- `brew p94-sync` scheitert auf SteamOS nicht mehr, wenn `brew style` seine Gems ohne C-Compiler nicht bauen kann: Es warnt einmal, committet die Formeln ungeprüft und endet mit 0. Die CI prüft jetzt die Spiegel-Formeln.
+
 ## 20261202.02 (2026-12-02)
 
 - Alle Meldungen, Hilfetexte und der deutsche Katalog: Die Befehle und Skripte sprechen Deutsch, wenn die Sprache Deutsch ist; Englisch bleibt die Vorgabe. Befehle und Optionen sind in jeder Sprache englisch.

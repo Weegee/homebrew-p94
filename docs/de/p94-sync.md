@@ -50,6 +50,10 @@ Werkzeuge (`claude-tools` und andere) schreibt die CI von Weegee/p94 nach jedem 
 Fehlt eine Bibliothek im Abbild und in der Liste, bricht der Befehl ab und nennt sie. Läuft ein SteamOS-Update, schließe
 es ab und starte neu.
 
+Auf SteamOS findet Homebrew keinen C-Compiler, um die Ruby-Gems von `brew style` und `brew audit` zu bauen.
+`brew p94-sync` warnt dann einmal, committet die Formeln ungeprüft und endet mit 0. Die CI prüft die Spiegel-Formeln
+nach `git push`.
+
 ## Spalte ERGEBNIS
 
 Die Tabelle nennt eine Zeile je Quelle und Formel. `ERGEBNIS` ist `neu`, `aktualisiert`, `aktuell`, `würde hinzufügen` oder

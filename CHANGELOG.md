@@ -2,6 +2,10 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
+## Unreleased
+
+- `brew p94-sync` on SteamOS no longer fails when `brew style` cannot build its gems for lack of a C compiler: it warns once, commits the formulae unchecked and exits with 0. CI now checks the mirror formulae.
+
 ## 20261202.02 (2026-12-02)
 
 - All messages, help texts and the German catalog: the commands and scripts speak German when the language is German; English stays the default. Commands and options are English in every language.

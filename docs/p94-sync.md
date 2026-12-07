@@ -52,6 +52,9 @@ You run `git push` yourself. The command exits with 1 on an error, for example w
 report findings. If a library is missing in both the image and the list, the command stops and names it. If a SteamOS
 update is running, finish it and restart.
 
+On SteamOS, Homebrew finds no C compiler to build the Ruby gems of `brew style` and `brew audit`. `brew p94-sync` then
+warns once, commits the formulae unchecked and exits with 0. CI checks the mirror formulae after `git push`.
+
 ## Result column
 
 The table lists one row per source and formula. `RESULT` is one of `new`, `updated`, `current`, `would add` and
