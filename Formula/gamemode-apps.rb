@@ -1,10 +1,11 @@
 class GamemodeApps < Formula
-  desc "Steam-Verknüpfungen für Apps im Game Mode von SteamOS, je Steam-Konto"
+  desc "Steam shortcuts for apps in the SteamOS Game Mode, per Steam account"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/gamemode-apps-20261124.02.tar.gz"
-  sha256 "b25a0f9d84360b573065043e5b70d7dc4dcd4e52aa5e1e48b2d150c3caf1e385"
+  url "https://github.com/Weegee/p94/releases/download/src/gamemode-apps-20261207.01.tar.gz"
+  sha256 "c91ce68d562fbf0cb1618072452f39b234e2043b59cfbcd90f2fa03be56a8562"
   license "GPL-3.0-or-later"
 
+  depends_on "gettext" => :build # msgfmt for the German catalog
   depends_on "make" => :build
   depends_on :linux
 
@@ -22,20 +23,20 @@ class GamemodeApps < Formula
 
   def caveats
     <<~EOS
-      Hook vor dem Steam-Start und Stummschalttaste ins Home verlinken:
+      Link the hook that runs before Steam starts and the mute button into your home:
         brew p94-link gamemode-apps
         systemctl --user start discord-mute-button.service
-      Der nächste Steam-Start im Game Mode legt die Verknüpfungen an. YouTube und die Web-Dienste brauchen
-      im Desktop-Modus:
+      The next Steam start in Game Mode creates the shortcuts. YouTube and the web services need this,
+      run in Desktop Mode:
         flatpak install --system flathub rocks.shy.VacuumTube com.google.Chrome
-      Umzug von ~/.local/share/discord-gamemode: #{opt_share}/doc/gamemode-apps/docs/entwicklung/migration.md
+      Moving from ~/.local/share/discord-gamemode: #{opt_share}/doc/gamemode-apps/docs/entwicklung/migration.md
     EOS
   end
 
   test do
     assert_match "gamemode-apps-sync (gamemode-apps) #{version}",
                  shell_output("#{bin}/gamemode-apps-sync --version")
-    assert_match "Aufruf:", shell_output("#{bin}/gamemode-apps-sync --help")
+    assert_match "Usage:", shell_output("#{bin}/gamemode-apps-sync --help")
     assert_equal "13699167424669024256\n",
                  shell_output("#{bin}/gamemode-apps-sync --gameid discord")
     assert_path_exists share/"p94-links/gamemode-apps.links"
