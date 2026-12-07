@@ -1,4 +1,5 @@
-# Builds claude-tools from the tarball of the current release and runs its test block.
+# Builds claude-tools from the tarball of the current release and runs its test block, and checks the
+# mirror formulae: brew p94-sync cannot run that check on SteamOS (no compiler for Homebrew's gems).
 name: test
 
 on:
@@ -47,3 +48,11 @@ jobs:
 
       - name: Test claude-tools
         run: brew test weegee/p94/claude-tools
+
+      - name: Check the mirror formulae
+        run: |
+          for list in steamos/*.toml; do
+            name="weegee/p94/$(basename "$list" .toml)"
+            brew style --formula "$name"
+            brew audit --formula "$name"
+          done
