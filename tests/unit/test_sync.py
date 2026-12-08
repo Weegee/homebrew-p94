@@ -152,6 +152,7 @@ class SyncTest(SyncFixture):
         self.assertEqual(self.project_log()[0], "p94-demo 20261104.01")
         self.assertEqual(git(self.tap, "status", "--porcelain"), "")
         self.assertEqual(err.count("formula check skipped"), 1)
+        self.assertNotIn("CI checks", err)  # CI covers only the mirror formulae
         self.assertNotIn("Gem::Ext::BuildError", err)
         self.assertNotIn(["brew", "audit", "--formula", "weegee/p94/p94-demo"], runner.calls)
 
@@ -297,6 +298,26 @@ class SteamosSyncTest(SyncFixture):
         self.assertIn("steamos/steamos-sysroot.toml", out)
         self.assertIn("new", out)
         self.assertIn(["brew", "style", "--formula", "weegee/p94/steamos-tools"], runner.calls)
+
+    def test_check_skip_is_reported_once_for_two_formulae(self):
+        runner = self.runner()
+        runner.add(("brew", "style"), Result([], 1, "", NO_COMPILER_OUTPUT))
+        code, _, err, _ = self.run_sync("--steamos-only", system=self.system, runner=runner)
+        self.assertEqual(code, 0, err)
+        subjects = self.project_log()
+        self.assertIn("steamos-sysroot 20261023.100", subjects)
+        self.assertIn("steamos-tools 20261023.100", subjects)
+        self.assertEqual(err.count("formula check skipped"), 1)
+        self.assertEqual(err.count("CI checks the mirror formulae"), 1)
+        self.assertEqual(len([c for c in runner.calls if c[:2] == ["brew", "style"]]), 1)
+
+    def test_ci_is_named_when_a_source_formula_was_skipped_first(self):
+        runner = self.runner()
+        runner.add(("brew", "style"), Result([], 1, "", NO_COMPILER_OUTPUT))
+        code, _, err, _ = self.run_sync(system=self.system, runner=runner)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err.count("formula check skipped"), 1)
+        self.assertEqual(err.count("CI checks the mirror formulae"), 1)
 
     def test_second_run_is_current(self):
         self.run_sync("--steamos-only", system=self.system)

@@ -91,6 +91,7 @@ class TapInfo:
     source_repo: Path
     branch: str
     check_unavailable: bool = False  # set once brew style or audit cannot run on this system
+    ci_noted: bool = False  # the CI hint was printed
 
 
 def _git(runner: Runner, repo: Path, *args: str, check: bool = True) -> str:
@@ -179,12 +180,23 @@ def _lacks_compiler(text: str) -> bool:
     return GEM_SETUP_FAILED in flat and any(marker in flat for marker in NO_COMPILER)
 
 
-def verify(info: TapInfo, formula: str, text: str, runner: Runner, output: Output) -> bool:
+def _note_ci(info: TapInfo, output: Output) -> None:
+    """Say once that CI covers the unchecked mirror formulae; it checks only those of weegee/p94."""
+    if info.name == DEFAULT_TAP and not info.ci_noted:
+        info.ci_noted = True
+        output.info(_("CI checks the mirror formulae after git push"))
+
+
+def verify(
+    info: TapInfo, formula: str, text: str, runner: Runner, output: Output, mirror: bool = False
+) -> bool:
     """Write the candidate into the tap clone, run style and audit, always restore the clone.
 
     Without a compiler for Homebrew's gems the check is skipped for the whole run, with one warning.
     """
     if info.check_unavailable:
+        if mirror:
+            _note_ci(info, output)
         return True
     target = info.path / "Formula" / f"{formula}.rb"
     existed = target.exists()
@@ -202,10 +214,11 @@ def verify(info: TapInfo, formula: str, text: str, runner: Runner, output: Outpu
                     output.warn(
                         _(
                             "formula check skipped: brew has no C compiler to build the gems of "
-                            "brew style and brew audit; CI checks the mirror formulae after "
-                            "git push"
+                            "brew style and brew audit"
                         )
                     )
+                    if mirror:
+                        _note_ci(info, output)
                     break
                 ok = False
                 output.error(
@@ -383,7 +396,7 @@ def process_list(
         row.changed = True
         if dry_run:
             row.result = _would_text(old_text)
-        elif not verify(info, lst.formula, text, runner, output):
+        elif not verify(info, lst.formula, text, runner, output, mirror=True):
             row.result = _("error: style or audit reports findings")
             row.error = True
             row.changed = False
