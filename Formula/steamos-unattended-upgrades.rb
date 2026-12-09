@@ -1,8 +1,8 @@
 class SteamosUnattendedUpgrades < Formula
-  desc "Automatische Updates für SteamOS, Homebrew und Flatpak mit Status-Anzeige"
+  desc "Automatic updates for SteamOS, Homebrew and Flatpak with a status display"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261202.02.tar.gz"
-  sha256 "8d74111c308d301bee08705b0bdc5f485559f648059480404e788509d0f27767"
+  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261209.01.tar.gz"
+  sha256 "183f389980ff95c8d5a546b39222602f4aba713d0199273e8b90c019e0c9ad55"
   license "GPL-3.0-or-later"
 
   depends_on "gettext" => :build
@@ -17,22 +17,22 @@ class SteamosUnattendedUpgrades < Formula
 
   def caveats
     <<~EOS
-      Units, Autostart, Startmenü-Eintrag und Symbole ins Home verlinken:
+      Link units, autostart, menu entry and icons into your home:
         brew p94-link steamos-unattended-upgrades
-      Den Systemteil für SteamOS und systemweite Flatpaks einmal einrichten:
+      Set up the system part for SteamOS and system-wide Flatpaks once:
         sudo #{HOMEBREW_PREFIX}/bin/suu setup
-      Nach einem Upgrade meldet suu, wenn der Systemteil veraltet ist; dann setup erneut ausführen.
-      Die Steam-Verknüpfung für den Game Mode legt gamemode-apps an (ab 20261109.06). Installiere es zuerst:
+      After an upgrade suu tells you when the system part is outdated; then run setup again.
+      gamemode-apps (20261109.06 or later) creates the Steam shortcut for Game Mode. Install it first:
         brew install weegee/p94/gamemode-apps
-      Ist eine ältere Fassung installiert, aktualisiere sie mit brew upgrade gamemode-apps. Meldet Homebrew
-      danach einen Konflikt an bin/suu-gamemode, verknüpfe neu:
+      Update an older version with brew upgrade gamemode-apps. If Homebrew then reports
+      a conflict on bin/suu-gamemode, link again:
         brew link steamos-unattended-upgrades
     EOS
   end
 
   test do
     assert_match "suu #{version}", shell_output("#{bin}/suu --version")
-    assert_match "Befehle:", shell_output("#{bin}/suu --help")
+    assert_match "Commands:", shell_output("#{bin}/suu --help")
     assert_match "suu-gui (suu) #{version}", shell_output("#{bin}/suu-gui --version")
     assert_path_exists share/"suu/system"
   end
