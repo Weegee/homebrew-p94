@@ -9,7 +9,7 @@ from p94brew.cli import CliError, Output
 from p94brew.runner import FakeRunner, Result
 
 from .test_gitsrc import commit_file, git, make_repo
-from .test_sync import TEMPLATE
+from .test_sync import NO_COMPILER_OUTPUT, TEMPLATE
 
 BREW = "brew"
 
@@ -98,6 +98,43 @@ class RunTryTest(TryFixture):
         self.assertNotIn("install", self.verbs())
         self.assertIn("untap", self.verbs())
         self.assertIn("untrust", self.verbs())
+
+    def test_missing_compiler_builds_the_gems_with_the_prefix_on_path_and_retries(self):
+        results = iter([Result([], 1, "", NO_COMPILER_OUTPUT), Result([], 0, "", "")])
+        runner = self.runner
+        original = runner.run
+
+        def run(args, **kw):
+            if args[:2] == [BREW, "style"]:
+                runner.calls.append(list(args))
+                runner.envs.append({})
+                return next(results)
+            return original(args, **kw)
+
+        runner.run = run
+        rc, out, err = self.run_try()
+        self.assertEqual(rc, 0, out)
+        calls = self.brew_calls()
+        self.assertEqual([c[0] for c in calls].count("style"), 2)
+        setup = next(c for c in calls if c[0] == "ruby")
+        self.assertIn('ENV["PATH"]', setup[2])
+        self.assertIn('groups: ["style"]', setup[2])
+        self.assertIn("building them with", err)
+
+    def test_failed_gem_setup_names_the_way_out_and_fails_the_step(self):
+        self.runner.add((BREW, "style"), Result([], 1, "", NO_COMPILER_OUTPUT))
+        self.runner.add((BREW, "ruby"), Result([], 1, "", "gcc: not found"))
+        rc, out, err = self.run_try()
+        self.assertEqual(rc, 1)
+        self.assertIn("gcc: not found", err)
+        self.assertIn("brew install gcc", err)
+        self.assertIn("✗ p94-demo: brew style", out)
+        self.assertEqual(self.verbs().count("style"), 1)
+
+    def test_other_style_failures_do_not_touch_the_gems(self):
+        self.runner.add((BREW, "style"), Result([], 1, "Befund", ""))
+        self.run_try()
+        self.assertNotIn("ruby", self.verbs())
 
     def test_keep_leaves_tap_and_formulae(self):
         rc, _, err = self.run_try(keep=True)

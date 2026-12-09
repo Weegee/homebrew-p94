@@ -20,6 +20,7 @@ from typing import NoReturn
 
 from . import __version__, cli, env, formula_edit, gitsrc, steamos
 from .cli import CliError, Output
+from .gems import lacks_compiler
 from .i18n import _, ngettext
 from .runner import Runner
 
@@ -29,12 +30,6 @@ PROJECT_ENV = "P94_TAP_PROJECT"
 LEGACY_PROJECT_ENV = "P94_TAP_PROJEKT"
 PROJECT_DEFAULT = "Projects/Linux/homebrew-p94"
 SOURCE_KEYS = {"name", "url", "formulae"}
-# Output of Homebrew when it cannot set up the gems of ``brew style`` and ``brew audit``.
-GEM_SETUP_FAILED = "bundle install`!"
-NO_COMPILER = (
-    "The compiler failed to generate an executable file",
-    "You have to install development tools first",
-)
 
 
 @dataclass
@@ -174,12 +169,6 @@ def check_source_repo(info: TapInfo, runner: Runner) -> None:
         )
 
 
-def _lacks_compiler(text: str) -> bool:
-    """True if the command never ran because its gems need a compiler, so there are no findings."""
-    flat = " ".join(text.split())
-    return GEM_SETUP_FAILED in flat and any(marker in flat for marker in NO_COMPILER)
-
-
 def _note_ci(info: TapInfo, output: Output) -> None:
     """Say once that CI covers the unchecked mirror formulae; it checks only those of weegee/p94."""
     if info.name == DEFAULT_TAP and not info.ci_noted:
@@ -208,7 +197,7 @@ def verify(
         for command in (["style", "--formula", name], ["audit", "--formula", name]):
             result = runner.run(["brew", *command])
             if result.returncode != 0:
-                if _lacks_compiler(result.stdout + result.stderr):
+                if lacks_compiler(result.stdout + result.stderr):
                     # Audit needs the same gems, so there is nothing left to try.
                     info.check_unavailable = True
                     output.warn(

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: homebrew-p94\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:23+0100\n"
+"POT-Creation-Date: 2026-12-09 10:49+0100\n"
 "PO-Revision-Date: 2026-12-02 12:30+0100\n"
 "Last-Translator: Weegee\n"
 "Language-Team: German\n"
@@ -123,58 +123,75 @@ msgstr ""
 msgid "unknown"
 msgstr "unbekannt"
 
-#: lib/p94brew/formula_try.py:94
+#: lib/p94brew/formula_try.py:84
+#, python-format
+msgid ""
+"brew has no C compiler on its PATH to build the gems of brew %(command)s; "
+"building them with %(prefix)s/bin on PATH ..."
+msgstr ""
+"brew findet in seinem PATH keinen C-Compiler für die Gems von brew "
+"%(command)s; baue sie mit %(prefix)s/bin im PATH ..."
+
+#: lib/p94brew/formula_try.py:95
+msgid ""
+"Check that brew's gcc is installed (brew install gcc), then run p94-formula-"
+"try again"
+msgstr ""
+"Prüfe, ob das gcc von brew installiert ist (brew install gcc), und starte "
+"p94-formula-try dann erneut"
+
+#: lib/p94brew/formula_try.py:116
 #, python-format
 msgid "%s is not a Git repository"
 msgstr "%s ist kein Git-Repository"
 
-#: lib/p94brew/formula_try.py:100
+#: lib/p94brew/formula_try.py:122
 #, python-format
 msgid "no template under %(dir)s/ in %(repo)s (commit %(rev)s)"
 msgstr "keine Vorlage unter %(dir)s/ in %(repo)s (Commit %(rev)s)"
 
-#: lib/p94brew/formula_try.py:107
+#: lib/p94brew/formula_try.py:129
 #, python-format
 msgid ""
 "template %(name)s.rb is missing under %(dir)s/ (available: %(available)s)"
 msgstr "Vorlage %(name)s.rb fehlt unter %(dir)s/ (vorhanden: %(available)s)"
 
-#: lib/p94brew/formula_try.py:114
+#: lib/p94brew/formula_try.py:136
 #, python-format
 msgid ""
 "%(name)s is already installed from %(tap)s; run brew uninstall %(name)s first"
 msgstr ""
 "%(name)s ist schon aus %(tap)s installiert; erst brew uninstall %(name)s"
 
-#: lib/p94brew/formula_try.py:120
+#: lib/p94brew/formula_try.py:142
 #, python-format
 msgid "tap %(tap)s already exists; remove it with: brew untap %(tap)s"
 msgstr "Tap %(tap)s existiert schon; entfernen mit: brew untap %(tap)s"
 
-#: lib/p94brew/formula_try.py:139
+#: lib/p94brew/formula_try.py:161
 #, python-format
 msgid "Checking %(count)d formula from %(repo)s (commit %(rev)s)"
 msgid_plural "Checking %(count)d formulas from %(repo)s (commit %(rev)s)"
 msgstr[0] "Prüfe %(count)d Formel aus %(repo)s (Commit %(rev)s)"
 msgstr[1] "Prüfe %(count)d Formeln aus %(repo)s (Commit %(rev)s)"
 
-#: lib/p94brew/formula_try.py:172
+#: lib/p94brew/formula_try.py:202
 #, python-format
 msgid "Throwaway tap %(tap)s stays; remove it with: brew untap %(tap)s"
 msgstr "Wegwerf-Tap %(tap)s bleibt; entfernen mit: brew untap %(tap)s"
 
-#: lib/p94brew/formula_try.py:182 lib/p94brew/toolchain.py:333
+#: lib/p94brew/formula_try.py:212 lib/p94brew/toolchain.py:333
 #, python-format
 msgid "%d check failed"
 msgid_plural "%d checks failed"
 msgstr[0] "%d Prüfung fehlgeschlagen"
 msgstr[1] "%d Prüfungen fehlgeschlagen"
 
-#: lib/p94brew/formula_try.py:185
+#: lib/p94brew/formula_try.py:215
 msgid "All checks passed"
 msgstr "Alle Prüfungen bestanden"
 
-#: lib/p94brew/formula_try.py:192
+#: lib/p94brew/formula_try.py:222
 msgid ""
 "Check formula templates of a project (packaging/homebrew/*.rb) in a "
 "throwaway tap."
@@ -182,13 +199,13 @@ msgstr ""
 "Prüft Formelvorlagen eines Projekts (packaging/homebrew/*.rb) in einem "
 "Wegwerf-Tap."
 
-#: lib/p94brew/formula_try.py:194 lib/p94brew/links.py:571
-#: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:433
+#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:571
+#: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:422
 #: lib/p94brew/toolchain.py:477 bin/p94-brew-bootstrap:86
 msgid "Examples:"
 msgstr "Beispiele:"
 
-#: lib/p94brew/formula_try.py:197
+#: lib/p94brew/formula_try.py:227
 msgid ""
 "REPO is the folder of the source project; the templates come from a commit,\n"
 "not from the working folder."
@@ -197,7 +214,7 @@ msgstr ""
 "Commit,\n"
 "nicht aus dem Arbeitsordner."
 
-#: lib/p94brew/formula_try.py:201
+#: lib/p94brew/formula_try.py:231
 msgid ""
 "Exit status: 0 all checks passed, 1 check failed or error,\n"
 "2 wrong usage."
@@ -205,7 +222,7 @@ msgstr ""
 "Exit-Status: 0 alles bestanden, 1 Prüfung fehlgeschlagen oder Fehler,\n"
 "2 falscher Aufruf."
 
-#: lib/p94brew/formula_try.py:204
+#: lib/p94brew/formula_try.py:234
 msgid ""
 "Runs brew style, brew audit, brew install --build-from-source, brew test and "
 "brew p94-link --dry-run in the throwaway tap p94try/try; --keep leaves it in "
@@ -217,47 +234,47 @@ msgstr ""
 "lässt ihn stehen (brew untap p94try/try räumt ab). Seite: docs/development/"
 "formula-convention.md."
 
-#: lib/p94brew/formula_try.py:209
+#: lib/p94brew/formula_try.py:239
 msgid "[OPTIONS] REPO [FORMULA ...]"
 msgstr "[OPTIONEN] REPO [FORMEL ...]"
 
-#: lib/p94brew/formula_try.py:210 lib/p94brew/links.py:586
-#: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:451
+#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:586
+#: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:440
 msgid "Arguments"
 msgstr "Argumente"
 
-#: lib/p94brew/formula_try.py:211
+#: lib/p94brew/formula_try.py:241
 msgid "REPO"
 msgstr "REPO"
 
-#: lib/p94brew/formula_try.py:211
+#: lib/p94brew/formula_try.py:241
 msgid "folder of the source project"
 msgstr "Ordner des Quellprojekts"
 
-#: lib/p94brew/formula_try.py:215 lib/p94brew/links.py:590
-#: lib/p94brew/links.py:649 lib/p94brew/sync.py:522
+#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:590
+#: lib/p94brew/links.py:649 lib/p94brew/sync.py:511
 msgid "FORMULA"
 msgstr "FORMEL"
 
-#: lib/p94brew/formula_try.py:216
+#: lib/p94brew/formula_try.py:246
 msgid "only these templates (default: all)"
 msgstr "nur diese Vorlagen (Vorgabe: alle)"
 
-#: lib/p94brew/formula_try.py:218 lib/p94brew/links.py:593
-#: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:455
+#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:593
+#: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:444
 #: lib/p94brew/toolchain.py:507
 msgid "Actions"
 msgstr "Aktionen"
 
-#: lib/p94brew/formula_try.py:219
+#: lib/p94brew/formula_try.py:249
 msgid "REV"
 msgstr "REV"
 
-#: lib/p94brew/formula_try.py:219
+#: lib/p94brew/formula_try.py:249
 msgid "commit instead of HEAD"
 msgstr "Commit statt HEAD"
 
-#: lib/p94brew/formula_try.py:220
+#: lib/p94brew/formula_try.py:250
 msgid "keep the throwaway tap and formulas"
 msgstr "Wegwerf-Tap und Formeln behalten"
 
@@ -783,7 +800,7 @@ msgstr ""
 "Das Umstellen verschiebt die alten Dateien nach\n"
 "~/.local/state/homebrew-umstieg/backup-JJJJMMTT-HHMMSS/ und löscht nichts."
 
-#: lib/p94brew/migrate.py:603 lib/p94brew/sync.py:441
+#: lib/p94brew/migrate.py:603 lib/p94brew/sync.py:430
 msgid "Exit status: 0 success, 1 error, 2 usage error."
 msgstr "Exit-Status: 0 Erfolg, 1 Fehler, 2 falscher Aufruf."
 
@@ -902,11 +919,11 @@ msgstr[1] "%d Werkzeuge nicht umgestellt (Meldungen oben)"
 msgid "already migrated"
 msgstr "schon umgestellt"
 
-#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:522
+#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:511
 msgid "OLD"
 msgstr "ALT"
 
-#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:522
+#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:511
 msgid "NEW"
 msgstr "NEU"
 
@@ -1018,37 +1035,37 @@ msgstr ""
 "%(package)s braucht %(dep)s, das weder im Abbild noch in der Liste steht; "
 "%(dep)s zur Liste hinzufügen"
 
-#: lib/p94brew/sync.py:53
+#: lib/p94brew/sync.py:48
 #, python-format
 msgid "%(file)s is unreadable: %(error)s"
 msgstr "%(file)s unlesbar: %(error)s"
 
-#: lib/p94brew/sync.py:58
+#: lib/p94brew/sync.py:53
 #, python-format
 msgid "%(file)s: unknown key '%(key)s'"
 msgstr "%(file)s: unbekannter Schlüssel '%(key)s'"
 
-#: lib/p94brew/sync.py:64
+#: lib/p94brew/sync.py:59
 #, python-format
 msgid "%s: [[source]] without name"
 msgstr "%s: [[source]] ohne name"
 
-#: lib/p94brew/sync.py:68
+#: lib/p94brew/sync.py:63
 #, python-format
 msgid "%(file)s: unknown key '%(key)s' in [[source]] %(name)s"
 msgstr "%(file)s: unbekannter Schlüssel '%(key)s' in [[source]] %(name)s"
 
-#: lib/p94brew/sync.py:75
+#: lib/p94brew/sync.py:70
 #, python-format
 msgid "%(file)s: [[source]] %(name)s without url"
 msgstr "%(file)s: [[source]] %(name)s ohne url"
 
-#: lib/p94brew/sync.py:82
+#: lib/p94brew/sync.py:77
 #, python-format
 msgid "%(file)s: unknown key '%(key)s' in [steamos]"
 msgstr "%(file)s: unbekannter Schlüssel '%(key)s' in [steamos]"
 
-#: lib/p94brew/sync.py:113
+#: lib/p94brew/sync.py:108
 #, python-format
 msgid ""
 "%(var)s=%(value)s is not a Git repository; set the path of the project: "
@@ -1057,7 +1074,7 @@ msgstr ""
 "%(var)s=%(value)s ist kein Git-Repository; Pfad des Projektordners setzen: "
 "export %(var)s=PFAD"
 
-#: lib/p94brew/sync.py:130
+#: lib/p94brew/sync.py:125
 #, python-format
 msgid ""
 "no project directory found for tap %(tap)s: origin is %(url)s, and commits "
@@ -1068,12 +1085,12 @@ msgstr ""
 "Commits im Klon gingen bei brew update verloren; Projekt klonen nach "
 "%(default)s oder Pfad setzen: export %(var)s=PFAD"
 
-#: lib/p94brew/sync.py:143
+#: lib/p94brew/sync.py:138
 #, python-format
 msgid "tap %s is not tapped; tap it with: bin/p94-brew-bootstrap"
 msgstr "Tap %s nicht eingebunden; einbinden mit: bin/p94-brew-bootstrap"
 
-#: lib/p94brew/sync.py:161
+#: lib/p94brew/sync.py:156
 #, python-format
 msgid ""
 "project %(repo)s is on branch %(branch)s, the tap follows %(tap_branch)s; "
@@ -1082,7 +1099,7 @@ msgstr ""
 "Projekt %(repo)s steht auf Zweig %(branch)s, der Tap folgt %(tap_branch)s; "
 "wechseln mit: git -C %(repo)s switch %(tap_branch)s"
 
-#: lib/p94brew/sync.py:170
+#: lib/p94brew/sync.py:165
 #, python-format
 msgid ""
 "Formula/ in project %(repo)s has uncommitted changes; commit or discard them "
@@ -1091,71 +1108,71 @@ msgstr ""
 "Formula/ im Projekt %(repo)s hat uncommittete Änderungen; erst committen "
 "oder verwerfen (git -C %(repo)s status)"
 
-#: lib/p94brew/sync.py:187
+#: lib/p94brew/sync.py:176
 msgid "CI checks the mirror formulae after git push"
 msgstr "Die CI prüft die Spiegel-Formeln nach git push"
 
-#: lib/p94brew/sync.py:216
+#: lib/p94brew/sync.py:205
 msgid ""
 "formula check skipped: brew has no C compiler to build the gems of brew "
 "style and brew audit"
 msgstr ""
-"Formelprüfung übersprungen: brew hat keinen C-Compiler, um die Gems von "
-"brew style und brew audit zu bauen"
+"Formelprüfung übersprungen: brew hat keinen C-Compiler, um die Gems von brew "
+"style und brew audit zu bauen"
 
-#: lib/p94brew/sync.py:225
+#: lib/p94brew/sync.py:214
 #, python-format
 msgid "brew %(command)s reports findings for %(formula)s:"
 msgstr "brew %(command)s meldet Befunde für %(formula)s:"
 
-#: lib/p94brew/sync.py:282
+#: lib/p94brew/sync.py:271
 #, python-format
 msgid "error: %s"
 msgstr "Fehler: %s"
 
-#: lib/p94brew/sync.py:286
+#: lib/p94brew/sync.py:275
 msgid "would update"
 msgstr "würde aktualisieren"
 
-#: lib/p94brew/sync.py:286
+#: lib/p94brew/sync.py:275
 msgid "would add"
 msgstr "würde hinzufügen"
 
-#: lib/p94brew/sync.py:305
+#: lib/p94brew/sync.py:294
 msgid "skipped: repository not found"
 msgstr "übersprungen: Repository nicht gefunden"
 
-#: lib/p94brew/sync.py:309
+#: lib/p94brew/sync.py:298
 msgid "skipped: no tag vYYYYMMDD.NN"
 msgstr "übersprungen: kein Tag vJJJJMMTT.NN"
 
-#: lib/p94brew/sync.py:323 lib/p94brew/sync.py:332
+#: lib/p94brew/sync.py:312 lib/p94brew/sync.py:321
 #, python-format
 msgid "skipped: no template in %s"
 msgstr "übersprungen: keine Vorlage in %s"
 
-#: lib/p94brew/sync.py:347 lib/p94brew/sync.py:392
+#: lib/p94brew/sync.py:336 lib/p94brew/sync.py:381
 msgid "current"
 msgstr "aktuell"
 
-#: lib/p94brew/sync.py:355 lib/p94brew/sync.py:400
+#: lib/p94brew/sync.py:344 lib/p94brew/sync.py:389
 msgid "error: style or audit reports findings"
 msgstr "Fehler: style oder audit meldet Befunde"
 
-#: lib/p94brew/sync.py:366 lib/p94brew/sync.py:405
+#: lib/p94brew/sync.py:355 lib/p94brew/sync.py:394
 msgid "updated"
 msgstr "aktualisiert"
 
-#: lib/p94brew/sync.py:366 lib/p94brew/sync.py:405
+#: lib/p94brew/sync.py:355 lib/p94brew/sync.py:394
 msgid "new"
 msgstr "neu"
 
-#: lib/p94brew/sync.py:420
+#: lib/p94brew/sync.py:409
 #, python-format
 msgid "already running (lock %s)"
 msgstr "läuft schon (Sperre %s)"
 
-#: lib/p94brew/sync.py:428
+#: lib/p94brew/sync.py:417
 msgid ""
 "Generate the SteamOS mirror formulae from the lists in steamos/, check and\n"
 "commit them in the project directory of the tap, and upgrade installed "
@@ -1167,16 +1184,16 @@ msgstr ""
 "Formeln.\n"
 "Quellprojekte aus p94-sync.toml holt der Befehl ebenfalls."
 
-#: lib/p94brew/sync.py:436
+#: lib/p94brew/sync.py:425
 msgid "Environment:"
 msgstr "Umgebung:"
 
-#: lib/p94brew/sync.py:438
+#: lib/p94brew/sync.py:427
 #, python-format
 msgid "%(var)s  project directory of the tap (default: ~/%(default)s)"
 msgstr "%(var)s  Projektordner des Taps (Vorgabe: ~/%(default)s)"
 
-#: lib/p94brew/sync.py:444
+#: lib/p94brew/sync.py:433
 msgid ""
 "The lists live in steamos/*.toml and the command generates the formulae; "
 "never edit a formula. It only commits in the project directory; git push "
@@ -1188,62 +1205,62 @@ msgstr ""
 "Handarbeit. Quellen ohne Tag, ohne Vorlage oder ohne Zugriff meldet er als "
 "übersprungen. Seite: docs/de/p94-sync.md."
 
-#: lib/p94brew/sync.py:450
+#: lib/p94brew/sync.py:439
 msgid "[OPTIONS] [SOURCE ...]"
 msgstr "[OPTIONEN] [QUELLE ...]"
 
-#: lib/p94brew/sync.py:453 lib/p94brew/sync.py:522
+#: lib/p94brew/sync.py:442 lib/p94brew/sync.py:511
 msgid "SOURCE"
 msgstr "QUELLE"
 
-#: lib/p94brew/sync.py:453
+#: lib/p94brew/sync.py:442
 msgid "only these sources (default: all)"
 msgstr "nur diese Quellen (Vorgabe: alle)"
 
-#: lib/p94brew/sync.py:460
+#: lib/p94brew/sync.py:449
 msgid "show new tags and changes, write nothing"
 msgstr "zeigt neue Tags und Änderungen, schreibt nichts"
 
-#: lib/p94brew/sync.py:463
+#: lib/p94brew/sync.py:452
 msgid "commit, but do not run brew upgrade"
 msgstr "committet, ruft aber kein brew upgrade"
 
-#: lib/p94brew/sync.py:468
+#: lib/p94brew/sync.py:457
 msgid "generate only the mirror formulae from the lists"
 msgstr "nur die Spiegel-Formeln aus den Listen erzeugen"
 
-#: lib/p94brew/sync.py:470
+#: lib/p94brew/sync.py:459
 msgid "skip the mirror formulae"
 msgstr "die Spiegel-Formeln auslassen"
 
-#: lib/p94brew/sync.py:474
+#: lib/p94brew/sync.py:463
 msgid "NAME"
 msgstr "NAME"
 
-#: lib/p94brew/sync.py:475
+#: lib/p94brew/sync.py:464
 #, python-format
 msgid "another tap (default: %s)"
 msgstr "anderer Tap (Vorgabe: %s)"
 
-#: lib/p94brew/sync.py:490
+#: lib/p94brew/sync.py:479
 msgid "--steamos-only and --no-steamos cannot be combined"
 msgstr "--steamos-only und --no-steamos schließen sich aus"
 
-#: lib/p94brew/sync.py:508
+#: lib/p94brew/sync.py:497
 #, python-format
 msgid "source %s is not in p94-sync.toml"
 msgstr "Quelle %s steht nicht in p94-sync.toml"
 
-#: lib/p94brew/sync.py:515
+#: lib/p94brew/sync.py:504
 #, python-format
 msgid "source %(name)s: %(url)s"
 msgstr "Quelle %(name)s: %(url)s"
 
-#: lib/p94brew/sync.py:522
+#: lib/p94brew/sync.py:511
 msgid "RESULT"
 msgstr "ERGEBNIS"
 
-#: lib/p94brew/sync.py:540
+#: lib/p94brew/sync.py:529
 #, python-format
 msgid ""
 "%(count)d source checked: %(updated)d updated, %(skipped)d skipped, "
@@ -1258,7 +1275,7 @@ msgstr[1] ""
 "%(count)d Quellen geprüft: %(updated)d aktualisiert, %(skipped)d "
 "übersprungen, %(errors)d mit Fehlern"
 
-#: lib/p94brew/sync.py:551
+#: lib/p94brew/sync.py:540
 #, python-format
 msgid "%(count)d source checked: %(updated)d updated, %(skipped)d skipped"
 msgid_plural ""
@@ -1268,17 +1285,17 @@ msgstr[0] ""
 msgstr[1] ""
 "%(count)d Quellen geprüft: %(updated)d aktualisiert, %(skipped)d übersprungen"
 
-#: lib/p94brew/sync.py:566
+#: lib/p94brew/sync.py:555
 #, python-format
 msgid "Upgrading %s ..."
 msgstr "Aktualisiere %s ..."
 
-#: lib/p94brew/sync.py:571
+#: lib/p94brew/sync.py:560
 #, python-format
 msgid "%(formula)s: not installed; install with: brew install %(name)s"
 msgstr "%(formula)s: nicht installiert; installieren: brew install %(name)s"
 
-#: lib/p94brew/sync.py:575
+#: lib/p94brew/sync.py:564
 msgid "Next step: brew p94-link"
 msgstr "Nächster Schritt: brew p94-link"
 

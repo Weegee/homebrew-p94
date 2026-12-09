@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import NoReturn
 
-from . import __version__, cli, env, formula_edit
+from . import __version__, cli, env, formula_edit, gems
 from .cli import CliError, Output
 from .i18n import _, ngettext
 from .runner import Runner
@@ -75,6 +75,28 @@ def _installed_tap(brew: str, formula: str, runner: Runner) -> str | None:
         return json.loads(info.stdout)["formulae"][0].get("tap") or _("unknown")
     except (ValueError, KeyError, IndexError):
         return _("unknown")
+
+
+def _gem_setup(brew: str, command: str, runner: Runner, output: Output) -> bool:
+    """Build the gems of ``brew style`` or ``brew audit`` after a missing compiler stopped them."""
+    output.info(
+        _(
+            "brew has no C compiler on its PATH to build the gems of brew %(command)s; "
+            "building them with %(prefix)s/bin on PATH ..."
+        )
+        % {"command": command, "prefix": env.brew_prefix()}
+    )
+    ok, tail = gems.setup_with_prefix_path(brew, command, runner)
+    if not ok:
+        for line in tail.splitlines():
+            output.info(f"  {line}")
+        output.info(
+            _(
+                "Check that brew's gcc is installed (brew install gcc), "
+                "then run p94-formula-try again"
+            )
+        )
+    return ok
 
 
 def _tail(text: str, lines: int = 8) -> str:
@@ -157,6 +179,14 @@ def run_try(
             for label, command in steps:
                 output.info(f"{name}: {label} ...")
                 result = runner.run(command)
+                gem_command = command[1] if command[1] in gems.GEM_GROUPS else None
+                if (
+                    result.returncode != 0
+                    and gem_command
+                    and gems.lacks_compiler(result.stdout + result.stderr)
+                    and _gem_setup(brew, gem_command, runner, output)
+                ):
+                    result = runner.run(command)
                 if label.startswith("brew install"):
                     installed.append(name)
                 ok = result.returncode == 0

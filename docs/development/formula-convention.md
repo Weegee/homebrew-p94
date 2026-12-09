@@ -81,4 +81,6 @@ and `brew p94-link --dry-run`, and cleans up. Commit the template first (the com
 bin/p94-formula-try ~/Projects/Linux/PROJECT
 ```
 
+On SteamOS, `brew style` and `brew audit` cannot build native gems such as json: `brew` resets `PATH` to `/usr/bin:/bin:/usr/sbin:/sbin`, where there is no `gcc`, and `CC` or `HOMEBREW_CC` do not reach that build. When a step stops for that reason, `p94-formula-try` sets the gems up once with `$HOMEBREW_PREFIX/bin` on `PATH` and repeats the step.
+
 Pass `--rev REV` to check another commit and `--keep` to keep the tap (`brew untap p94try/try` removes it).

@@ -5,6 +5,7 @@
 ## Unveröffentlicht
 
 - `brew p94-sync` scheitert auf SteamOS nicht mehr, wenn `brew style` seine Gems ohne C-Compiler nicht bauen kann: Es warnt einmal, committet die Formeln ungeprüft und endet mit 0. Die CI prüft jetzt die Spiegel-Formeln.
+- `p94-formula-try` bricht auf SteamOS nicht mehr bei `brew style` oder `brew audit` ab, wenn Homebrew das json-Gem ohne C-Compiler nicht bauen kann: `brew` setzt `PATH` auf `/usr/bin:/bin:…` zurück, und dort gibt es auf SteamOS kein `gcc`. Das Skript baut die Gems einmal mit `$HOMEBREW_PREFIX/bin` im `PATH` und wiederholt den Schritt; scheitert das, nennt es die Ausgabe und den nächsten Schritt.
 
 ## 20261202.02 (2026-12-02)
 
