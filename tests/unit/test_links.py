@@ -223,12 +223,60 @@ class ApplyTest(Fixture):
         self.run_link(fake=fake)
         self.assertFalse(os.path.lexists(self.unit_target))
         calls = fake.calls
+        self.assertNotIn(["systemctl", "--user", "disable", "--now", "p94-hello.service"], calls)
         self.assertLess(
-            calls.index(["systemctl", "--user", "disable", "--now", "p94-hello.service"]),
+            calls.index(["systemctl", "--user", "disable", "p94-hello.service"]),
             calls.index(["systemctl", "--user", "daemon-reload"]),
         )
         self.assertTrue(os.path.islink(self.conf_target))
         self.assertEqual(len(lk.load_state(self.state_path)), 1)
+
+    def test_removed_unit_is_stopped_last_and_without_waiting(self):
+        """p94-link may run inside the unit it removes: stopping it ends this process."""
+        self.run_link()
+        keg_list = self.prefix / "Cellar/p94-hello/1.0/share/p94-links/p94-hello.links"
+        write(keg_list, "format 1\nconfig share/p94-hello/hello.conf p94-hello/hello.conf\n")
+        fake = self.enabled_runner()
+        seen = {}
+        real_run = fake.run
+
+        def run(args, **kw):
+            if args[:3] == ["systemctl", "--user", "stop"]:
+                seen["unit_link"] = os.path.lexists(self.unit_target)
+                seen["state"] = len(lk.load_state(self.state_path))
+            return real_run(args, **kw)
+
+        fake.run = run
+        self.run_link(fake=fake)
+        stop = ["systemctl", "--user", "stop", "--no-block", "p94-hello.service"]
+        self.assertEqual(fake.calls[-1], stop)
+        self.assertEqual(fake.calls.count(stop), 1)
+        self.assertEqual(seen, {"unit_link": False, "state": 1})
+
+    def test_stop_of_unit_that_is_not_loaded_is_fine(self):
+        self.run_link()
+        self.remove_formula("p94-hello")
+        fake = self.enabled_runner()
+        fake.add(
+            ("systemctl", "--user", "stop"),
+            Result([], 5, "", "Unit p94-hello.service not loaded.\n"),
+        )
+        self.assertEqual(self.run_link(fake=fake), 0)
+
+    def test_timer_and_path_are_enabled_with_now(self):
+        keg = self.prefix / "Cellar/p94-hello/1.0"
+        write(keg / "lib/systemd/user/p94-hello.timer", "[Timer]\nOnCalendar=daily\n")
+        write(keg / "lib/systemd/user/p94-hello.path", "[Path]\nPathExists=/x\n")
+        write(
+            keg / "share/p94-links/p94-hello.links",
+            LIST_TEXT + "unit lib/systemd/user/p94-hello.timer enable\n"
+            "unit lib/systemd/user/p94-hello.path enable\n",
+        )
+        self.run_link()
+        calls = self.runner.calls
+        self.assertIn(["systemctl", "--user", "enable", "p94-hello.service"], calls)
+        self.assertIn(["systemctl", "--user", "enable", "--now", "p94-hello.timer"], calls)
+        self.assertIn(["systemctl", "--user", "enable", "--now", "p94-hello.path"], calls)
 
     def test_unit_not_loaded_does_not_stop_the_removal(self):
         self.run_link()

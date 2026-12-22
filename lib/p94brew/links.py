@@ -384,21 +384,30 @@ def _systemctl(runner: Runner, *args: str) -> None:
     runner.change(["systemctl", "--user", *args], check=True)
 
 
-def _disable(runner: Runner, name: str) -> None:
-    """``disable --now``; a unit that is not loaded (its file is gone with the formula) is fine."""
-    args = ["systemctl", "--user", "disable", "--now", name]
-    result = runner.change(args)
+# Texts of systemctl for a unit that is gone with its formula; nothing is left to stop.
+_UNIT_GONE = ("not loaded", "does not exist", "No such file")
+
+
+def _unit_command(runner: Runner, *args: str) -> None:
+    """Run ``systemctl --user ARGS``; a unit that is not loaded (its file is gone) is fine."""
+    command = ["systemctl", "--user", *args]
+    result = runner.change(command)
     if result.returncode == 0:
         return
     text = f"{result.stderr}\n{result.stdout}"
-    if any(hint in text for hint in ("not loaded", "does not exist", "No such file")):
+    if any(hint in text for hint in _UNIT_GONE):
         return
     lines = result.stderr.strip().splitlines()
     last = lines[-1] if lines else _("no error output")
     raise CliError(
         _("%(command)s exited with %(code)s: %(last)s")
-        % {"command": shlex.join(args), "code": result.returncode, "last": last}
+        % {"command": shlex.join(command), "code": result.returncode, "last": last}
     )
+
+
+def _enable_args(name: str) -> tuple[str, ...]:
+    """``enable``, plus ``--now`` for timers and paths, which otherwise wait for the next login."""
+    return ("enable", "--now", name) if name.endswith((".timer", ".path")) else ("enable", name)
 
 
 def _verbs() -> dict[str, str]:
@@ -438,9 +447,11 @@ def apply_plan(
     verb_remove = verbs["would remove"] if dry_run else verbs["removed"]
     sym = output.ok_sym
 
-    # 1. stop units that go away
+    # 1. take units that go away out of the boot targets while their files still exist. They are
+    #    stopped only at the very end: when the unit that runs p94-link is among them, systemd
+    #    ends the whole cgroup, p94-link included.
     for name in plan.disable:
-        _disable(runner, name)
+        _unit_command(runner, "disable", name)
 
     # 2. remove links
     removed = 0
@@ -501,7 +512,7 @@ def apply_plan(
     for name in plan.enable:
         result = runner.run(["systemctl", "--user", "is-enabled", name])
         if result.stdout.strip() != "enabled":
-            _systemctl(runner, "enable", name)
+            _systemctl(runner, *_enable_args(name))
 
     # 6. systemctl enable follows the unit link through opt/ to Cellar/<version>/, and brew
     #    cleanup deletes that folder after an upgrade. systemd only uses the link name, so point
@@ -557,6 +568,11 @@ def apply_plan(
         (output.note if not conflicts else output.warn)(text)
     else:
         output.note(_("all links are up to date (%d)") % plan.current)
+
+    # 7. last step, after links and state are final: stop removed units without waiting; this
+    #    may end the process itself when it runs inside one of them.
+    for name in plan.disable:
+        _unit_command(runner, "stop", "--no-block", name)
     return cli.EXIT_ERROR if conflicts else cli.EXIT_OK
 
 

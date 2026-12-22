@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) | Deutsch
 
+## Unveröffentlicht
+
+- `brew p94-link` stoppt die Unit nicht mehr, in der es selbst läuft: Erst werden Links und Zustand geschrieben, wegfallende Units stoppen zuletzt und ohne Warten. Vorher wurde ein Dienst, der sich aus einer Link-Liste entfernte, mitten im Lauf beendet und ließ die Links halb getauscht zurück.
+- Eine verlinkte `.timer`- oder `.path`-Unit mit der Option `enable` startet jetzt sofort (`enable --now`), statt auf den nächsten Start des Benutzer-Managers zu warten.
+
 ## 20261209.01 (2026-12-09)
 
 - `brew p94-sync` scheitert auf SteamOS nicht mehr, wenn `brew style` seine Gems ohne C-Compiler nicht bauen kann: Es warnt einmal, committet die Formeln ungeprüft und endet mit 0. Die CI prüft jetzt die Spiegel-Formeln.

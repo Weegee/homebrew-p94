@@ -40,7 +40,8 @@ config  share/p94-hello/hello.conf          p94-hello/hello.conf
 ```
 
 SOURCE liegt im Keg der Formel (`HOMEBREW_PREFIX/opt/FORMULA`). TARGET ist relativ zum Zielordner des Typs, ohne `..`.
-Die Option `enable` schaltet eine Unit mit `systemctl --user enable` ein.
+Die Option `enable` schaltet eine Unit mit `systemctl --user enable` ein; Timer und Pfad-Units starten dabei sofort (`enable --now`).
+Units, die wegfallen, werden als letzter Schritt gestoppt; eine Unit darf daher `brew p94-link` ausführen und sich dabei selbst entfernen.
 
 | TYPE | Zielordner | TARGET |
 |---|---|---|
