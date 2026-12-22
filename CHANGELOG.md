@@ -2,7 +2,7 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
-## Unreleased
+## 20261222.01 (2026-12-22)
 
 - `brew p94-link` no longer stops the unit it runs in: links and state are written first, and units that go away are stopped last, without waiting. Before, a service that removed itself from a link list was killed in the middle of the run and left the links half swapped.
 - A linked `.timer` or `.path` unit with the `enable` option now starts at once (`enable --now`) instead of waiting for the next start of the user manager.
