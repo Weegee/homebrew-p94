@@ -2,7 +2,7 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
-## Unreleased
+## 20261222.02 (2026-12-22)
 
 - `brew p94-link` starts a `.timer` or `.path` unit with the `enable` option that is already on but inactive, also one you stopped by hand. A unit that cannot be started is named in a warning and the exit code is 1.
 
