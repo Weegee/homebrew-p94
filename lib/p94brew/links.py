@@ -529,7 +529,7 @@ def apply_plan(
         reloaded = not dry_run
     verb_start = verbs["would start"] if dry_run else verbs["started"]
     started = 0
-    start_failed = False
+    not_started = 0
     for name in plan.enable:
         result = runner.run(["systemctl", "--user", "is-enabled", name])
         if result.stdout.strip() != "enabled":
@@ -539,7 +539,7 @@ def apply_plan(
             command = ["systemctl", "--user", "start", name]
             result = runner.change(command)
             if result.returncode != 0:
-                start_failed = True
+                not_started += 1
                 output.warn(_failure(command, result))
                 output.warn(_("check it with: systemctl --user status %s") % shlex.quote(name))
                 continue
@@ -597,13 +597,17 @@ def apply_plan(
         )
     elif started:
         parts.append(ngettext("%d unit started", "%d units started", started) % started)
+    if not_started:
+        parts.append(
+            ngettext("%d unit not started", "%d units not started", not_started) % not_started
+        )
     text = ", ".join(parts)
     if dry_run:
         output.info(_("Dry run: %s") % text)
-    elif created or removed or conflicts or fixed or started:
+    elif created or removed or conflicts or fixed or started or not_started:
         if reloaded:
             text = _("%s; ran systemctl --user daemon-reload") % text
-        (output.note if not conflicts else output.warn)(text)
+        (output.warn if conflicts or not_started else output.note)(text)
     else:
         output.note(_("all links are up to date (%d)") % plan.current)
 
@@ -611,7 +615,7 @@ def apply_plan(
     #    may end the process itself when it runs inside one of them.
     for name in plan.disable:
         _unit_command(runner, "stop", "--no-block", name)
-    return cli.EXIT_ERROR if conflicts or start_failed else cli.EXIT_OK
+    return cli.EXIT_ERROR if conflicts or not_started else cli.EXIT_OK
 
 
 # --- command line ---------------------------------------------------------------------------

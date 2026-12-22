@@ -336,10 +336,24 @@ class ApplyTest(Fixture):
         self.assertEqual(self.starts(fake), ["p94-hello.timer", "p94-hello.path"])
         self.assertIn("exited with 1: Job failed.", self.err)
         self.assertIn("systemctl --user status p94-hello.timer", self.err)
-        self.assertIn("1 unit started", self.err)
+        self.assertIn("warning: 0 links created", self.err)
+        self.assertIn("1 unit started, 1 unit not started", self.err)
+
+    def test_only_failed_starts_do_not_report_up_to_date(self):
+        self.link_timer_and_path()
+        fake = self.enabled_runner()
+        fake.add(("systemctl", "--user", "is-active"), Result([], 3, "inactive\n", ""))
+        fake.add(("systemctl", "--user", "start"), Result([], 1, "", "Job failed.\n"))
+        self.assertEqual(self.run_link(fake=fake), 1)
+        self.assertNotIn("up to date", self.err)
+        self.assertIn("warning: 0 links created", self.err)
+        self.assertIn("2 units not started", self.err)
 
     def test_template_timer_is_not_started(self):
-        self.assertFalse(lk._is_idle(FakeRunner(), "p94-hello@.timer"))
+        fake = FakeRunner()
+        fake.add(("systemctl", "--user", "is-active"), Result([], 3, "inactive\n", ""))
+        self.assertTrue(lk._is_idle(fake, "p94-hello.timer"))
+        self.assertFalse(lk._is_idle(fake, "p94-hello@.timer"))
 
     def test_unit_not_loaded_does_not_stop_the_removal(self):
         self.run_link()

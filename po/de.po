@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: homebrew-p94\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:50+0100\n"
+"POT-Creation-Date: 2026-12-22 21:52+0100\n"
 "PO-Revision-Date: 2026-12-02 12:30+0100\n"
 "Last-Translator: Weegee\n"
 "Language-Team: German\n"
@@ -199,7 +199,7 @@ msgstr ""
 "Prüft Formelvorlagen eines Projekts (packaging/homebrew/*.rb) in einem "
 "Wegwerf-Tap."
 
-#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:625
+#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:629
 #: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:422
 #: lib/p94brew/toolchain.py:477 bin/p94-brew-bootstrap:86
 msgid "Examples:"
@@ -238,7 +238,7 @@ msgstr ""
 msgid "[OPTIONS] REPO [FORMULA ...]"
 msgstr "[OPTIONEN] REPO [FORMEL ...]"
 
-#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:640
+#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:644
 #: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:440
 msgid "Arguments"
 msgstr "Argumente"
@@ -251,8 +251,8 @@ msgstr "REPO"
 msgid "folder of the source project"
 msgstr "Ordner des Quellprojekts"
 
-#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:644
-#: lib/p94brew/links.py:703 lib/p94brew/sync.py:511
+#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:648
+#: lib/p94brew/links.py:707 lib/p94brew/sync.py:511
 msgid "FORMULA"
 msgstr "FORMEL"
 
@@ -260,7 +260,7 @@ msgstr "FORMEL"
 msgid "only these templates (default: all)"
 msgstr "nur diese Vorlagen (Vorgabe: alle)"
 
-#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:647
+#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:651
 #: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:444
 #: lib/p94brew/toolchain.py:507
 msgid "Actions"
@@ -498,31 +498,38 @@ msgstr[1] "%d Units gestartet"
 
 #: lib/p94brew/links.py:602
 #, python-format
+msgid "%d unit not started"
+msgid_plural "%d units not started"
+msgstr[0] "%d Unit nicht gestartet"
+msgstr[1] "%d Units nicht gestartet"
+
+#: lib/p94brew/links.py:606
+#, python-format
 msgid "Dry run: %s"
 msgstr "Trockenlauf: %s"
 
-#: lib/p94brew/links.py:605
+#: lib/p94brew/links.py:609
 #, python-format
 msgid "%s; ran systemctl --user daemon-reload"
 msgstr "%s; systemctl --user daemon-reload ausgeführt"
 
-#: lib/p94brew/links.py:608
+#: lib/p94brew/links.py:612
 #, python-format
 msgid "all links are up to date (%d)"
 msgstr "alle Links aktuell (%d)"
 
-#: lib/p94brew/links.py:623
+#: lib/p94brew/links.py:627
 msgid ""
 "Link files from Homebrew formulae into the home directory and remove stale "
 "links."
 msgstr ""
 "Verlinkt Dateien aus Homebrew-Formeln ins Home und entfernt veraltete Links."
 
-#: lib/p94brew/links.py:629
+#: lib/p94brew/links.py:633
 msgid "Exit status: 0 success, 1 error or conflict, 2 usage error."
 msgstr "Exit-Status: 0 Erfolg, 1 Fehler oder Konflikt, 2 falscher Aufruf."
 
-#: lib/p94brew/links.py:632
+#: lib/p94brew/links.py:636
 msgid ""
 "Link list format: share/p94-links/FORMULA.links, lines TYPE SOURCE [TARGET] "
 "[OPTION]. Types: unit, skill, autostart, fontconfig, fish-conf, "
@@ -536,49 +543,49 @@ msgstr ""
 "bei einem Konflikt endet er mit Exit 1. Zustand: ~/.local/state/p94-link/"
 "state.json. Seite: docs/p94-link.md."
 
-#: lib/p94brew/links.py:639
+#: lib/p94brew/links.py:643
 msgid "[OPTIONS] [FORMULA ...]"
 msgstr "[OPTIONEN] [FORMEL ...]"
 
-#: lib/p94brew/links.py:645
+#: lib/p94brew/links.py:649
 msgid "only these formulae (default: all)"
 msgstr "nur diese Formeln (Vorgabe: alle)"
 
-#: lib/p94brew/links.py:652
+#: lib/p94brew/links.py:656
 msgid "show links and systemctl calls, change nothing"
 msgstr "zeigt Links und systemctl-Aufrufe, ändert nichts"
 
-#: lib/p94brew/links.py:657
+#: lib/p94brew/links.py:661
 msgid "remove the links of the named formulae (without names: all)"
 msgstr "entfernt die Links der genannten Formeln (ohne Namen: alle)"
 
-#: lib/p94brew/links.py:659
+#: lib/p94brew/links.py:663
 msgid "show the managed links"
 msgstr "zeigt die verwalteten Links"
 
-#: lib/p94brew/links.py:703
+#: lib/p94brew/links.py:707
 msgid "TYPE"
 msgstr "TYP"
 
-#: lib/p94brew/links.py:703
+#: lib/p94brew/links.py:707
 msgid "TARGET"
 msgstr "ZIEL"
 
-#: lib/p94brew/links.py:705
+#: lib/p94brew/links.py:709
 msgid "no managed links"
 msgstr "keine verwalteten Links"
 
-#: lib/p94brew/links.py:713
+#: lib/p94brew/links.py:717
 #, python-format
 msgid "formula %s has no link list and no managed links"
 msgstr "Formel %s hat keine Linkliste und keine verwalteten Links"
 
-#: lib/p94brew/links.py:717
+#: lib/p94brew/links.py:721
 #, python-format
 msgid "no link lists found (%s)"
 msgstr "keine Linklisten gefunden (%s)"
 
-#: lib/p94brew/links.py:724
+#: lib/p94brew/links.py:728
 msgid ""
 "systemd user manager not reachable (XDG_RUNTIME_DIR is missing); run in a "
 "session"
