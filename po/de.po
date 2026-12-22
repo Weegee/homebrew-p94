@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: homebrew-p94\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:50+0100\n"
 "PO-Revision-Date: 2026-12-02 12:30+0100\n"
 "Last-Translator: Weegee\n"
 "Language-Team: German\n"
@@ -199,7 +199,7 @@ msgstr ""
 "Prüft Formelvorlagen eines Projekts (packaging/homebrew/*.rb) in einem "
 "Wegwerf-Tap."
 
-#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:571
+#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:625
 #: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:422
 #: lib/p94brew/toolchain.py:477 bin/p94-brew-bootstrap:86
 msgid "Examples:"
@@ -238,7 +238,7 @@ msgstr ""
 msgid "[OPTIONS] REPO [FORMULA ...]"
 msgstr "[OPTIONEN] REPO [FORMEL ...]"
 
-#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:586
+#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:640
 #: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:440
 msgid "Arguments"
 msgstr "Argumente"
@@ -251,8 +251,8 @@ msgstr "REPO"
 msgid "folder of the source project"
 msgstr "Ordner des Quellprojekts"
 
-#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:590
-#: lib/p94brew/links.py:649 lib/p94brew/sync.py:511
+#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:644
+#: lib/p94brew/links.py:703 lib/p94brew/sync.py:511
 msgid "FORMULA"
 msgstr "FORMEL"
 
@@ -260,7 +260,7 @@ msgstr "FORMEL"
 msgid "only these templates (default: all)"
 msgstr "nur diese Vorlagen (Vorgabe: alle)"
 
-#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:593
+#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:647
 #: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:444
 #: lib/p94brew/toolchain.py:507
 msgid "Actions"
@@ -278,7 +278,7 @@ msgstr "Commit statt HEAD"
 msgid "keep the throwaway tap and formulas"
 msgstr "Wegwerf-Tap und Formeln behalten"
 
-#: lib/p94brew/gitsrc.py:30 lib/p94brew/links.py:397 lib/p94brew/runner.py:17
+#: lib/p94brew/gitsrc.py:30 lib/p94brew/links.py:405 lib/p94brew/runner.py:17
 msgid "no error output"
 msgstr "keine Fehlerausgabe"
 
@@ -362,140 +362,167 @@ msgstr "Zustandsdatei %(path)s unlesbar: %(error)s; Datei prüfen oder löschen"
 msgid "state file %s has an unknown version; check the file"
 msgstr "Zustandsdatei %s hat eine unbekannte Version; Datei prüfen"
 
-#: lib/p94brew/links.py:399
+#: lib/p94brew/links.py:406
 #, python-format
 msgid "%(command)s exited with %(code)s: %(last)s"
 msgstr "%(command)s endete mit %(code)s: %(last)s"
 
-#: lib/p94brew/links.py:407
+#: lib/p94brew/links.py:432
 msgid "linked"
 msgstr "verlinkt"
 
-#: lib/p94brew/links.py:408
+#: lib/p94brew/links.py:433
 msgid "would link"
 msgstr "würde verlinken"
 
-#: lib/p94brew/links.py:409
+#: lib/p94brew/links.py:434
 msgid "removed"
 msgstr "entfernt"
 
-#: lib/p94brew/links.py:410
+#: lib/p94brew/links.py:435
 msgid "would remove"
 msgstr "würde entfernen"
 
-#: lib/p94brew/links.py:411
+#: lib/p94brew/links.py:436
 msgid "repointed"
 msgstr "umgebogen"
 
-#: lib/p94brew/links.py:412
+#: lib/p94brew/links.py:437
 msgid "would repoint"
 msgstr "würde umbiegen"
 
-#: lib/p94brew/links.py:413
+#: lib/p94brew/links.py:438
+msgid "started"
+msgstr "gestartet"
+
+#: lib/p94brew/links.py:439
+msgid "would start"
+msgstr "würde starten"
+
+#: lib/p94brew/links.py:440
 msgid "conflict"
 msgstr "Konflikt"
 
-#: lib/p94brew/links.py:454
+#: lib/p94brew/links.py:483
 #, python-format
 msgid "%(target)s is outside %(root)s; removed from the state, nothing deleted"
 msgstr ""
 "%(target)s liegt außerhalb von %(root)s; aus dem Zustand genommen, nichts "
 "gelöscht"
 
-#: lib/p94brew/links.py:461
+#: lib/p94brew/links.py:490
 #, python-format
 msgid "%s is not a link made by p94-link; removed from the state"
 msgstr "%s ist keine Verknüpfung von p94-link; aus dem Zustand genommen"
 
-#: lib/p94brew/links.py:467
+#: lib/p94brew/links.py:496
 #, python-format
 msgid ""
 "%s no longer points to Homebrew; removed from the state, nothing deleted"
 msgstr ""
 "%s zeigt nicht mehr auf Homebrew; aus dem Zustand genommen, nichts gelöscht"
 
-#: lib/p94brew/links.py:489
+#: lib/p94brew/links.py:518
 msgid "the file does not belong to p94-link; move or delete it, then run again"
 msgstr ""
 "die Datei gehört nicht zu p94-link; verschieben oder löschen, dann erneut "
 "ausführen"
 
-#: lib/p94brew/links.py:531
+#: lib/p94brew/links.py:544
+#, python-format
+msgid "check it with: systemctl --user status %s"
+msgstr "prüfen mit: systemctl --user status %s"
+
+#: lib/p94brew/links.py:574
 #, python-format
 msgid "%d link would be created"
 msgid_plural "%d links would be created"
 msgstr[0] "%d Link würde angelegt"
 msgstr[1] "%d Links würden angelegt"
 
-#: lib/p94brew/links.py:532
+#: lib/p94brew/links.py:575
 #, python-format
 msgid "%d link would be removed"
 msgid_plural "%d links would be removed"
 msgstr[0] "%d Link würde entfernt"
 msgstr[1] "%d Links würden entfernt"
 
-#: lib/p94brew/links.py:536
+#: lib/p94brew/links.py:579
 #, python-format
 msgid "%d link created"
 msgid_plural "%d links created"
 msgstr[0] "%d Link angelegt"
 msgstr[1] "%d Links angelegt"
 
-#: lib/p94brew/links.py:537
+#: lib/p94brew/links.py:580
 #, python-format
 msgid "%d link removed"
 msgid_plural "%d links removed"
 msgstr[0] "%d Link entfernt"
 msgstr[1] "%d Links entfernt"
 
-#: lib/p94brew/links.py:539
+#: lib/p94brew/links.py:582
 #, python-format
 msgid "%d conflict"
 msgid_plural "%d conflicts"
 msgstr[0] "%d Konflikt"
 msgstr[1] "%d Konflikte"
 
-#: lib/p94brew/links.py:543
+#: lib/p94brew/links.py:586
 #, python-format
 msgid "%d enable link would be repointed"
 msgid_plural "%d enable links would be repointed"
 msgstr[0] "%d Aktivierungslink würde umgebogen"
 msgstr[1] "%d Aktivierungslinks würden umgebogen"
 
-#: lib/p94brew/links.py:549
+#: lib/p94brew/links.py:592
 #, python-format
 msgid "%d enable link repointed"
 msgid_plural "%d enable links repointed"
 msgstr[0] "%d Aktivierungslink umgebogen"
 msgstr[1] "%d Aktivierungslinks umgebogen"
 
-#: lib/p94brew/links.py:553
+#: lib/p94brew/links.py:596
+#, python-format
+msgid "%d unit would be started"
+msgid_plural "%d units would be started"
+msgstr[0] "%d Unit würde gestartet"
+msgstr[1] "%d Units würden gestartet"
+
+#: lib/p94brew/links.py:599
+#, python-format
+msgid "%d unit started"
+msgid_plural "%d units started"
+msgstr[0] "%d Unit gestartet"
+msgstr[1] "%d Units gestartet"
+
+#: lib/p94brew/links.py:602
 #, python-format
 msgid "Dry run: %s"
 msgstr "Trockenlauf: %s"
 
-#: lib/p94brew/links.py:556
+#: lib/p94brew/links.py:605
 #, python-format
 msgid "%s; ran systemctl --user daemon-reload"
 msgstr "%s; systemctl --user daemon-reload ausgeführt"
 
-#: lib/p94brew/links.py:559
+#: lib/p94brew/links.py:608
 #, python-format
 msgid "all links are up to date (%d)"
 msgstr "alle Links aktuell (%d)"
 
-#: lib/p94brew/links.py:569
+#: lib/p94brew/links.py:623
 msgid ""
 "Link files from Homebrew formulae into the home directory and remove stale "
 "links."
 msgstr ""
 "Verlinkt Dateien aus Homebrew-Formeln ins Home und entfernt veraltete Links."
 
-#: lib/p94brew/links.py:575
+#: lib/p94brew/links.py:629
 msgid "Exit status: 0 success, 1 error or conflict, 2 usage error."
 msgstr "Exit-Status: 0 Erfolg, 1 Fehler oder Konflikt, 2 falscher Aufruf."
 
-#: lib/p94brew/links.py:578
+#: lib/p94brew/links.py:632
 msgid ""
 "Link list format: share/p94-links/FORMULA.links, lines TYPE SOURCE [TARGET] "
 "[OPTION]. Types: unit, skill, autostart, fontconfig, fish-conf, "
@@ -509,49 +536,49 @@ msgstr ""
 "bei einem Konflikt endet er mit Exit 1. Zustand: ~/.local/state/p94-link/"
 "state.json. Seite: docs/p94-link.md."
 
-#: lib/p94brew/links.py:585
+#: lib/p94brew/links.py:639
 msgid "[OPTIONS] [FORMULA ...]"
 msgstr "[OPTIONEN] [FORMEL ...]"
 
-#: lib/p94brew/links.py:591
+#: lib/p94brew/links.py:645
 msgid "only these formulae (default: all)"
 msgstr "nur diese Formeln (Vorgabe: alle)"
 
-#: lib/p94brew/links.py:598
+#: lib/p94brew/links.py:652
 msgid "show links and systemctl calls, change nothing"
 msgstr "zeigt Links und systemctl-Aufrufe, ändert nichts"
 
-#: lib/p94brew/links.py:603
+#: lib/p94brew/links.py:657
 msgid "remove the links of the named formulae (without names: all)"
 msgstr "entfernt die Links der genannten Formeln (ohne Namen: alle)"
 
-#: lib/p94brew/links.py:605
+#: lib/p94brew/links.py:659
 msgid "show the managed links"
 msgstr "zeigt die verwalteten Links"
 
-#: lib/p94brew/links.py:649
+#: lib/p94brew/links.py:703
 msgid "TYPE"
 msgstr "TYP"
 
-#: lib/p94brew/links.py:649
+#: lib/p94brew/links.py:703
 msgid "TARGET"
 msgstr "ZIEL"
 
-#: lib/p94brew/links.py:651
+#: lib/p94brew/links.py:705
 msgid "no managed links"
 msgstr "keine verwalteten Links"
 
-#: lib/p94brew/links.py:659
+#: lib/p94brew/links.py:713
 #, python-format
 msgid "formula %s has no link list and no managed links"
 msgstr "Formel %s hat keine Linkliste und keine verwalteten Links"
 
-#: lib/p94brew/links.py:663
+#: lib/p94brew/links.py:717
 #, python-format
 msgid "no link lists found (%s)"
 msgstr "keine Linklisten gefunden (%s)"
 
-#: lib/p94brew/links.py:670
+#: lib/p94brew/links.py:724
 msgid ""
 "systemd user manager not reachable (XDG_RUNTIME_DIR is missing); run in a "
 "session"

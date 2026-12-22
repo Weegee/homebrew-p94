@@ -20,7 +20,7 @@ from typing import NoReturn
 from . import __version__, cli, env
 from .cli import CliError, Output
 from .i18n import _, ngettext
-from .runner import Runner
+from .runner import Result, Runner
 
 PROG = "brew p94-link"
 
@@ -397,17 +397,33 @@ def _unit_command(runner: Runner, *args: str) -> None:
     text = f"{result.stderr}\n{result.stdout}"
     if any(hint in text for hint in _UNIT_GONE):
         return
+    raise CliError(_failure(command, result))
+
+
+def _failure(command: list[str], result: Result) -> str:
     lines = result.stderr.strip().splitlines()
     last = lines[-1] if lines else _("no error output")
-    raise CliError(
-        _("%(command)s exited with %(code)s: %(last)s")
-        % {"command": shlex.join(command), "code": result.returncode, "last": last}
-    )
+    return _("%(command)s exited with %(code)s: %(last)s") % {
+        "command": shlex.join(command),
+        "code": result.returncode,
+        "last": last,
+    }
+
+
+# Unit types that do nothing until they run; an enabled but inactive one is started.
+_WAITING_UNITS = (".timer", ".path")
 
 
 def _enable_args(name: str) -> tuple[str, ...]:
     """``enable``, plus ``--now`` for timers and paths, which otherwise wait for the next login."""
-    return ("enable", "--now", name) if name.endswith((".timer", ".path")) else ("enable", name)
+    return ("enable", "--now", name) if name.endswith(_WAITING_UNITS) else ("enable", name)
+
+
+def _is_idle(runner: Runner, name: str) -> bool:
+    """A timer or path unit that is inactive; a template cannot be started by its own name."""
+    if not name.endswith(_WAITING_UNITS) or "@." in name:
+        return False
+    return runner.run(["systemctl", "--user", "is-active", name]).stdout.strip() == "inactive"
 
 
 def _verbs() -> dict[str, str]:
@@ -419,6 +435,8 @@ def _verbs() -> dict[str, str]:
         "would remove": _("would remove"),
         "repointed": _("repointed"),
         "would repoint": _("would repoint"),
+        "started": _("started"),
+        "would start": _("would start"),
         "conflict": _("conflict"),
     }
 
@@ -509,10 +527,24 @@ def apply_plan(
     if plan.daemon_reload:
         _systemctl(runner, "daemon-reload")
         reloaded = not dry_run
+    verb_start = verbs["would start"] if dry_run else verbs["started"]
+    started = 0
+    start_failed = False
     for name in plan.enable:
         result = runner.run(["systemctl", "--user", "is-enabled", name])
         if result.stdout.strip() != "enabled":
             _systemctl(runner, *_enable_args(name))
+        elif _is_idle(runner, name):
+            # a warning, not an abort: steps 6 and 7 must still run on every call
+            command = ["systemctl", "--user", "start", name]
+            result = runner.change(command)
+            if result.returncode != 0:
+                start_failed = True
+                output.warn(_failure(command, result))
+                output.warn(_("check it with: systemctl --user status %s") % shlex.quote(name))
+                continue
+            output.result(f"{sym} {verb_start.ljust(width)} {name}")
+            started += 1
 
     # 6. systemctl enable follows the unit link through opt/ to Cellar/<version>/, and brew
     #    cleanup deletes that folder after an upgrade. systemd only uses the link name, so point
@@ -559,10 +591,16 @@ def apply_plan(
         parts.append(
             ngettext("%d enable link repointed", "%d enable links repointed", fixed) % fixed
         )
+    if started and dry_run:
+        parts.append(
+            ngettext("%d unit would be started", "%d units would be started", started) % started
+        )
+    elif started:
+        parts.append(ngettext("%d unit started", "%d units started", started) % started)
     text = ", ".join(parts)
     if dry_run:
         output.info(_("Dry run: %s") % text)
-    elif created or removed or conflicts or fixed:
+    elif created or removed or conflicts or fixed or started:
         if reloaded:
             text = _("%s; ran systemctl --user daemon-reload") % text
         (output.note if not conflicts else output.warn)(text)
@@ -573,7 +611,7 @@ def apply_plan(
     #    may end the process itself when it runs inside one of them.
     for name in plan.disable:
         _unit_command(runner, "stop", "--no-block", name)
-    return cli.EXIT_ERROR if conflicts else cli.EXIT_OK
+    return cli.EXIT_ERROR if conflicts or start_failed else cli.EXIT_OK
 
 
 # --- command line ---------------------------------------------------------------------------

@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | Deutsch
 
+## Unveröffentlicht
+
+- `brew p94-link` startet eine `.timer`- oder `.path`-Unit mit der Option `enable`, die schon eingeschaltet, aber inaktiv ist, auch eine von Hand gestoppte. Lässt sich eine Unit nicht starten, nennt eine Warnung sie, und der Exit-Code ist 1.
+
 ## 20261222.01 (2026-12-22)
 
 - `brew p94-link` stoppt die Unit nicht mehr, in der es selbst läuft: Erst werden Links und Zustand geschrieben, wegfallende Units stoppen zuletzt und ohne Warten. Vorher wurde ein Dienst, der sich aus einer Link-Liste entfernte, mitten im Lauf beendet und ließ die Links halb getauscht zurück.

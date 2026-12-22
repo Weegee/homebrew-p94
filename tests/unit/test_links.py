@@ -278,6 +278,69 @@ class ApplyTest(Fixture):
         self.assertIn(["systemctl", "--user", "enable", "--now", "p94-hello.timer"], calls)
         self.assertIn(["systemctl", "--user", "enable", "--now", "p94-hello.path"], calls)
 
+    def link_timer_and_path(self):
+        keg = self.prefix / "Cellar/p94-hello/1.0"
+        write(keg / "lib/systemd/user/p94-hello.timer", "[Timer]\nOnCalendar=daily\n")
+        write(keg / "lib/systemd/user/p94-hello.path", "[Path]\nPathExists=/x\n")
+        write(
+            keg / "share/p94-links/p94-hello.links",
+            LIST_TEXT + "unit lib/systemd/user/p94-hello.timer enable\n"
+            "unit lib/systemd/user/p94-hello.path enable\n",
+        )
+        self.run_link()
+
+    def starts(self, runner):
+        return [c[3] for c in runner.calls if c[2] == "start"]
+
+    def test_enabled_inactive_timer_and_path_are_started(self):
+        self.link_timer_and_path()
+        fake = self.enabled_runner()
+        fake.add(("systemctl", "--user", "is-active"), Result([], 3, "inactive\n", ""))
+        self.assertEqual(self.run_link(fake=fake), 0)
+        self.assertEqual(self.starts(fake), ["p94-hello.timer", "p94-hello.path"])
+        self.assertIn("started", self.out)
+        self.assertIn("2 units started", self.err)
+
+    def test_active_or_failed_timer_is_left_alone(self):
+        self.link_timer_and_path()
+        fake = self.enabled_runner()
+        fake.add(("systemctl", "--user", "is-active"), Result([], 0, "active\n", ""))
+        fake.add(
+            ("systemctl", "--user", "is-active", "p94-hello.path"),
+            Result([], 3, "failed\n", ""),
+        )
+        self.assertEqual(self.run_link(fake=fake), 0)
+        self.assertEqual(self.starts(fake), [])
+        self.assertIn("all links are up to date", self.err)
+
+    def test_dry_run_only_announces_the_start(self):
+        self.link_timer_and_path()
+
+        fake = FakeRunner(dry_run=True)
+        fake.add(("systemctl", "--user", "is-enabled"), Result([], 0, "enabled\n", ""))
+        fake.add(("systemctl", "--user", "is-active"), Result([], 3, "inactive\n", ""))
+        self.assertEqual(self.run_link(dry=True, fake=fake), 0)
+        self.assertEqual(self.starts(fake), [])
+        self.assertIn("would start", self.out)
+        self.assertIn("2 units would be started", self.err)
+
+    def test_failed_start_warns_and_goes_on(self):
+        self.link_timer_and_path()
+        fake = self.enabled_runner()
+        fake.add(("systemctl", "--user", "is-active"), Result([], 3, "inactive\n", ""))
+        fake.add(
+            ("systemctl", "--user", "start", "p94-hello.timer"),
+            Result([], 1, "", "Job failed.\n"),
+        )
+        self.assertEqual(self.run_link(fake=fake), 1)
+        self.assertEqual(self.starts(fake), ["p94-hello.timer", "p94-hello.path"])
+        self.assertIn("exited with 1: Job failed.", self.err)
+        self.assertIn("systemctl --user status p94-hello.timer", self.err)
+        self.assertIn("1 unit started", self.err)
+
+    def test_template_timer_is_not_started(self):
+        self.assertFalse(lk._is_idle(FakeRunner(), "p94-hello@.timer"))
+
     def test_unit_not_loaded_does_not_stop_the_removal(self):
         self.run_link()
         self.remove_formula("p94-hello")
