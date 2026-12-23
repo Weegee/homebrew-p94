@@ -43,6 +43,11 @@ SOURCE liegt im Keg der Formel (`HOMEBREW_PREFIX/opt/FORMULA`). TARGET ist relat
 Die Option `enable` schaltet eine Unit mit `systemctl --user enable` ein; Timer und Pfad-Units starten dabei sofort (`enable --now`).
 Eine schon eingeschaltete, aber inaktive Timer- oder Pfad-Unit wird bei jedem Lauf gestartet, auch eine von Hand gestoppte.
 Units, die wegfallen, werden als letzter Schritt gestoppt; eine Unit darf daher `brew p94-link` ausführen und sich dabei selbst entfernen.
+Timer und Pfad-Units werden schon früher gestoppt, solange ihre Datei noch da ist. Bei einer Vorlage (`NAME@.service`)
+werden die laufenden Instanzen gestoppt, und `reset-failed` räumt weg, was sonst als fehlgeschlagen stehen bliebe.
+
+Wird eine Formel gewechselt oder deinstalliert, entfernt der Befehl auch Unit- und Enable-Links, die in ihrem Keg ins
+Leere zeigen, etwa solche, die ein Einrichtungsbefehl des Werkzeugs angelegt hat.
 
 | TYPE | Zielordner | TARGET |
 |---|---|---|

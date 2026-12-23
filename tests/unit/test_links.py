@@ -1,4 +1,5 @@
 import contextlib
+import fnmatch
 import io
 import os
 import tempfile
@@ -75,6 +76,42 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(entries[0].target_rel, "hello")
 
 
+class FakeSystemd(FakeRunner):
+    """The unit states of a user manager, as far as removing units changes them."""
+
+    def __init__(self, unit_dir: Path, active: set[str]):
+        super().__init__()
+        self.unit_dir = unit_dir
+        self.active = set(active)
+        self.failed: set[str] = set()
+
+    def has_file(self, name: str) -> bool:
+        instance, at, suffix = name.partition("@")
+        if at:
+            name = f"{instance}@{Path(suffix).suffix}"
+        return (self.unit_dir / name).exists()
+
+    def run(self, args, *, check=False, **kw):
+        self.calls.append(list(args))
+        verb, name = args[2], args[-1]
+        matches = {unit for unit in self.active | self.failed if fnmatch.fnmatchcase(unit, name)}
+        if verb == "daemon-reload":
+            lost = {unit for unit in self.active if not self.has_file(unit)}
+            self.failed |= {unit for unit in lost if unit.endswith(".timer")}
+            self.active -= self.failed
+        elif verb == "stop":
+            if "@." in name:
+                return Result(list(args), 1, "", f"Unit name {name} is not valid.\n")
+            if "*" not in name and not matches and not self.has_file(name):
+                return Result(list(args), 5, "", f"Unit {name} not loaded.\n")
+            self.active -= matches
+        elif verb == "reset-failed":
+            if "*" not in name and not matches and not self.has_file(name):
+                return Result(list(args), 1, "", f"Unit {name} not loaded.\n")
+            self.failed -= matches
+        return Result(list(args), 0, "", "")
+
+
 class Fixture(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -122,7 +159,15 @@ class Fixture(unittest.TestCase):
             self.prefix, sel, self.home, self.config, self.data, output
         )
         state = lk.load_state(self.state_path)
-        plan = lk.make_plan(links, state, sel, remove, prefix=self.prefix, protected=protected)
+        plan = lk.make_plan(
+            links,
+            state,
+            sel,
+            remove,
+            prefix=self.prefix,
+            protected=protected,
+            unit_dir=self.config / "systemd/user",
+        )
         runner = fake or FakeRunner(dry_run=dry, output=output)
         code = lk.apply_plan(
             plan,
@@ -249,7 +294,8 @@ class ApplyTest(Fixture):
         fake.run = run
         self.run_link(fake=fake)
         stop = ["systemctl", "--user", "stop", "--no-block", "p94-hello.service"]
-        self.assertEqual(fake.calls[-1], stop)
+        reset = ["systemctl", "--user", "reset-failed", "p94-hello.service"]
+        self.assertEqual(fake.calls[-2:], [stop, reset])
         self.assertEqual(fake.calls.count(stop), 1)
         self.assertEqual(seen, {"unit_link": False, "state": 1})
 
@@ -495,6 +541,81 @@ class ApplyTest(Fixture):
         self.run_link(fake=self.enabled_runner())
         self.assertEqual(os.readlink(wants), "/usr/lib/systemd/user/p94-hello.service")
         self.assertNotIn("repointed", self.out)
+
+    def add_suu(self):
+        self.add_formula(
+            "suu",
+            "format 1\nunit lib/suu-failure@.service\nunit lib/suu-notify.timer enable\n",
+            {"lib/suu-failure@.service": "[Service]\n", "lib/suu-notify.timer": "[Timer]\n"},
+        )
+
+    def test_removed_template_and_active_timer_leave_nothing_failed(self):
+        self.add_suu()
+        self.run_link()
+        self.remove_formula("suu")
+        unit_dir = self.unit_target.parent
+        fake = FakeSystemd(unit_dir, active={"suu-failure@boot.service", "suu-notify.timer"})
+        code = self.run_link(fake=fake)
+        self.assertEqual(code, 0, self.out + self.err)
+        self.assertEqual(fake.failed, set())
+        self.assertEqual(fake.active, set())
+        timer_stop = ["systemctl", "--user", "stop", "suu-notify.timer"]
+        self.assertLess(
+            fake.calls.index(timer_stop),
+            fake.calls.index(["systemctl", "--user", "daemon-reload"]),
+        )
+        self.assertIn(
+            ["systemctl", "--user", "stop", "--no-block", "suu-failure@*.service"], fake.calls
+        )
+
+    def stale_setup(self) -> tuple[Path, Path, Path]:
+        """Unit links into the keg that a setup command of the tool made, not p94-link."""
+        self.add_suu()
+        self.run_link()
+        self.remove_formula("suu")
+        unit_dir = self.unit_target.parent
+        unit = unit_dir / "suu-brew.service"
+        unit.symlink_to(self.prefix / "Cellar/suu/1.0/lib/suu-brew.service")
+        wants = unit_dir / "default.target.wants" / "suu-brew.service"
+        wants.parent.mkdir(exist_ok=True)
+        wants.symlink_to("../suu-brew.service")
+        foreign = unit_dir / "other.service"
+        foreign.symlink_to(self.prefix / "opt/other/lib/other.service")
+        return unit, wants, foreign
+
+    def test_dead_links_of_the_removed_formula_go(self):
+        unit, wants, foreign = self.stale_setup()
+        fake = FakeSystemd(unit.parent, active=set())
+        code = self.run_link(fake=fake)
+        self.assertEqual(code, 0, self.out + self.err)
+        self.assertFalse(unit.is_symlink())
+        self.assertFalse(wants.is_symlink())
+        self.assertTrue(foreign.is_symlink(), "a dead link of another formula stays")
+        self.assertIn("suu-brew.service", self.out)
+        self.assertIn(["systemctl", "--user", "reset-failed", "suu-brew.service"], fake.calls)
+
+    def test_dead_enable_link_of_a_linked_template_stays(self):
+        """systemd only uses the link name: the instance stays enabled while the template is."""
+        listing = "format 1\nunit lib/suu-failure@.service\nconfig lib/a.conf suu/a.conf\n"
+        files = {"lib/suu-failure@.service": "[Service]\n", "lib/a.conf": "x\n"}
+        self.add_formula("suu", listing, files)
+        self.run_link()
+        unit_dir = self.unit_target.parent
+        wants = unit_dir / "default.target.wants" / "suu-failure@boot.service"
+        wants.parent.mkdir(exist_ok=True)
+        wants.symlink_to(self.prefix / "Cellar/suu/0.9/lib/suu-failure@.service")
+        keg_list = self.prefix / "Cellar/suu/1.0/share/p94-links/suu.links"
+        write(keg_list, "format 1\nunit lib/suu-failure@.service\n")  # drops the config link
+        self.assertEqual(self.run_link(), 0, self.out + self.err)
+        self.assertTrue(wants.is_symlink())
+
+    def test_dead_links_stay_in_a_dry_run(self):
+        unit, wants, _ = self.stale_setup()
+        code = self.run_link(dry=True)
+        self.assertEqual(code, 0, self.out + self.err)
+        self.assertTrue(unit.is_symlink())
+        self.assertTrue(wants.is_symlink())
+        self.assertIn("suu-brew.service", self.out)
 
     def test_broken_list_keeps_existing_links(self):
         self.run_link()

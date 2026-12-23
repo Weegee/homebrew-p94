@@ -3,7 +3,8 @@
 A formula ships ``share/p94-links/<formula>.links``; this module reads these lists, plans the
 changes against the state file and applies them. Formulae never write into the home directory
 themselves; everything the tool creates is recorded in the state file, so it never
-touches a file it did not create.
+touches a file it did not create. The one exception: a unit or enable link that leads nowhere
+once a formula was switched or uninstalled is removed (``_stale_links``).
 """
 
 from __future__ import annotations
@@ -85,6 +86,7 @@ class Plan:
     enable: list[str] = field(default_factory=list)
     units: list[str] = field(default_factory=list)  # all linked units, enabled or not
     disable: list[str] = field(default_factory=list)
+    stale: list[Path] = field(default_factory=list)  # dead unit links that are not in the state
     new_state: list[dict] = field(default_factory=list)
     current: int = 0  # links that are already correct
 
@@ -239,6 +241,62 @@ def save_state(path: Path, links: list[dict]) -> None:
     os.replace(tmp, path)
 
 
+# Dependency folders that ``systemctl enable`` fills from [Install].
+_DEPENDENCY_SUFFIXES = (".wants", ".requires", ".upholds")
+
+
+def _dependency_folders(unit_dir: Path) -> list[Path]:
+    """``unit_dir/*.wants`` and its siblings."""
+    if not unit_dir.is_dir():
+        return []
+    return [
+        folder
+        for folder in sorted(unit_dir.iterdir())
+        if folder.name.endswith(_DEPENDENCY_SUFFIXES)
+        and folder.is_dir()
+        and not folder.is_symlink()
+    ]
+
+
+def _template_name(name: str) -> str:
+    """``NAME@.service`` for the instance ``NAME@x.service``, else ``name`` itself."""
+    stem, at, rest = name.partition("@")
+    return f"{stem}@{Path(rest).suffix}" if at else name
+
+
+def _stale_links(
+    unit_dir: Path, prefix: Path, formulae: set[str], removed: set[str], wanted: set[str]
+) -> list[Path]:
+    """Unit links that lead nowhere after the switch of ``formulae``.
+
+    A unit link is stale when it points into the keg of one of them and that file is gone; an
+    enable link also when it points at such a unit link. It stays while a unit file for its name
+    exists: systemd only uses the name of an enable link, so a dead one still enables the unit.
+    ``removed`` are the targets that p94-link removes anyway, ``wanted`` the unit names that
+    stay linked.
+    """
+    if not formulae or not unit_dir.is_dir():
+        return []
+    kegs = [str(prefix / sub / name) for sub in ("opt", "Cellar") for name in sorted(formulae)]
+    found: list[Path] = []
+    stale: set[str] = set()
+    # unit links first: the enable links may point at them
+    for folder in [unit_dir, *_dependency_folders(unit_dir)]:
+        for path in sorted(folder.iterdir()):
+            current = _readlink(path)
+            if current is None or str(path) in removed:
+                continue
+            names = {path.name, _template_name(path.name)}
+            if names & wanted or any((unit_dir / name).exists() for name in names):
+                continue
+            destination = os.path.normpath(os.path.join(folder, current))
+            dead = any(_under(destination, keg) for keg in kegs) and not os.path.exists(destination)
+            if dead or destination in stale:
+                found.append(path)
+                stale.add(str(path))
+    return found
+
+
 # --- planning -------------------------------------------------------------------------------
 
 
@@ -261,11 +319,13 @@ def make_plan(
     *,
     prefix: Path | None = None,
     protected: frozenset[str] | set[str] = frozenset(),
+    unit_dir: Path | None = None,
 ) -> Plan:
     """Compare wanted links with the file system and the state.
 
     ``selected``: formula names given on the command line or ``None`` for all.
     ``protected``: formulae whose list is broken; their state entries stay untouched.
+    ``unit_dir``: where to look for stale unit links; ``None`` skips that.
     """
     prefix = prefix or env.brew_prefix()
     plan = Plan()
@@ -329,6 +389,13 @@ def make_plan(
         if entry.get("type") == "unit":
             plan.daemon_reload = True
             plan.disable.append(_unit_name(entry["target"]))
+    if unit_dir is not None:
+        switched = {entry["formula"] for entry in plan.remove}
+        switched |= {link.formula for link in plan.replace}
+        wanted_units = set(plan.units)
+        wanted_units |= {_unit_name(link.target) for link in plan.conflicts}
+        plan.stale = _stale_links(unit_dir, prefix, switched, removed, wanted_units)
+        plan.daemon_reload = plan.daemon_reload or bool(plan.stale)
     plan.new_state = new_state
     return plan
 
@@ -362,22 +429,10 @@ def _atomic_symlink(source: str | Path, target: Path) -> None:
     os.replace(tmp, target)
 
 
-# Dependency folders that ``systemctl enable`` fills from [Install].
-_DEPENDENCY_SUFFIXES = (".wants", ".requires", ".upholds")
-
-
 def _dependency_links(unit_dir: Path, name: str) -> list[Path]:
     """Symlinks named ``name`` in ``unit_dir/*.wants`` and its siblings."""
-    if not unit_dir.is_dir():
-        return []
-    found = []
-    for folder in sorted(unit_dir.iterdir()):
-        wanted = folder.name.endswith(_DEPENDENCY_SUFFIXES)
-        if wanted and folder.is_dir() and not folder.is_symlink():
-            candidate = folder / name
-            if candidate.is_symlink():
-                found.append(candidate)
-    return found
+    candidates = [folder / name for folder in _dependency_folders(unit_dir)]
+    return [candidate for candidate in candidates if candidate.is_symlink()]
 
 
 def _systemctl(runner: Runner, *args: str) -> None:
@@ -398,6 +453,15 @@ def _unit_command(runner: Runner, *args: str) -> None:
     if any(hint in text for hint in _UNIT_GONE):
         return
     raise CliError(_failure(command, result))
+
+
+def _loaded_units(name: str) -> str:
+    """What to stop or reset for unit ``name``: a template stands for all of its instances.
+
+    systemctl refuses to stop ``NAME@.service`` itself; the pattern matches the loaded instances
+    and is fine when there are none.
+    """
+    return name.replace("@.", "@*.")
 
 
 def _failure(command: list[str], result: Result) -> str:
@@ -465,11 +529,18 @@ def apply_plan(
     verb_remove = verbs["would remove"] if dry_run else verbs["removed"]
     sym = output.ok_sym
 
-    # 1. take units that go away out of the boot targets while their files still exist. They are
-    #    stopped only at the very end: when the unit that runs p94-link is among them, systemd
-    #    ends the whole cgroup, p94-link included.
+    # 1. take units that go away out of the boot targets while their files still exist. Timers
+    #    and paths are also stopped now: one that loses its file while active ends up as
+    #    "not-found failed". All other units are stopped only at the very end: when the unit that
+    #    runs p94-link is among them, systemd ends the whole cgroup, p94-link included.
     for name in plan.disable:
         _unit_command(runner, "disable", name)
+    unit_dir = type_root("unit", home, config_home, data_home)
+    stale_units = [path.name for path in plan.stale if path.parent == unit_dir]
+    gone = list(dict.fromkeys(plan.disable + stale_units))
+    waiting = [name for name in gone if name.endswith(_WAITING_UNITS)]
+    for name in waiting:
+        _unit_command(runner, "stop", _loaded_units(name))
 
     # 2. remove links
     removed = 0
@@ -502,6 +573,18 @@ def apply_plan(
         if not dry_run:
             target.unlink()
             _prune_empty_dirs(target, root)
+
+    for path in plan.stale:
+        # systemctl disable (step 1) may have removed it already; in a dry run it has not run
+        if not path.is_symlink():
+            continue
+        if dry_run and path.parent != unit_dir and path.name in plan.disable:
+            continue
+        output.result(f"{sym} {verb_remove.ljust(width)} {_tilde(path, home)}")
+        removed += 1
+        if not dry_run:
+            path.unlink()
+            _prune_empty_dirs(path, unit_dir)
 
     # 3. create and replace links
     created = 0
@@ -551,7 +634,6 @@ def apply_plan(
     #    the link at the unit link instead; it then survives upgrades. is-enabled still says
     #    "enabled" for a dangling link, so this check runs on every call, and for every linked
     #    unit: a setup command of the tool may have enabled it without the enable option.
-    unit_dir = type_root("unit", home, config_home, data_home)
     verb_fix = verbs["would repoint"] if dry_run else verbs["repointed"]
     fixed = 0
     for name in plan.units:
@@ -612,9 +694,17 @@ def apply_plan(
         output.note(_("all links are up to date (%d)") % plan.current)
 
     # 7. last step, after links and state are final: stop removed units without waiting; this
-    #    may end the process itself when it runs inside one of them.
-    for name in plan.disable:
-        _unit_command(runner, "stop", "--no-block", name)
+    #    may end the process itself when it runs inside one of them. reset-failed clears what
+    #    would otherwise stay as "not-found failed".
+    for name in waiting:
+        _unit_command(runner, "reset-failed", _loaded_units(name))
+    others = [name for name in gone if name not in waiting]
+    for name in others:
+        _unit_command(runner, "stop", "--no-block", _loaded_units(name))
+    # a stale enable link without a unit file is not stopped, only its failed state is cleared
+    for name in dict.fromkeys(others + [path.name for path in plan.stale]):
+        if name not in waiting:
+            _unit_command(runner, "reset-failed", _loaded_units(name))
     return cli.EXIT_ERROR if conflicts or not_started else cli.EXIT_OK
 
 
@@ -721,7 +811,15 @@ def main(argv: list[str] | None = None) -> int:
         output.note(_("no link lists found (%s)") % (prefix / "share" / "p94-links"))
         return cli.EXIT_OK
 
-    plan = make_plan(links, state, selected, args.remove, prefix=prefix, protected=protected)
+    plan = make_plan(
+        links,
+        state,
+        selected,
+        args.remove,
+        prefix=prefix,
+        protected=protected,
+        unit_dir=type_root("unit", home, config_home, data_home),
+    )
     needs_systemd = plan.daemon_reload or plan.enable or plan.disable
     if needs_systemd and not args.dry_run and not os.environ.get("XDG_RUNTIME_DIR"):
         raise CliError(
