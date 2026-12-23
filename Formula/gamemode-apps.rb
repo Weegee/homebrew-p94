@@ -1,8 +1,8 @@
 class GamemodeApps < Formula
   desc "Steam shortcuts for apps in the SteamOS Game Mode, per Steam account"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/gamemode-apps-20261223.01.tar.gz"
-  sha256 "8e2e4ca225718b22d3e1f575b204480332068c6ecaa66546351fcd2302972d27"
+  url "https://github.com/Weegee/p94/releases/download/src/gamemode-apps-20261223.02.tar.gz"
+  sha256 "2138df0e8f1af8ed6d77bd18df83a4fc438b1415dc23643853b9a2c6acd3c555"
   license "GPL-3.0-or-later"
 
   depends_on "gettext" => :build # msgfmt for the German catalog
