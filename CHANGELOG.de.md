@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) | Deutsch
 
-## Unveröffentlicht
+## 20261223.01 (2026-12-23)
 
 - `brew p94-link` endet nicht mehr mit einem Fehler, wenn eine Vorlagen-Unit (`NAME@.service`) wegfällt: Es stoppt die laufenden Instanzen.
 - Entfernte Timer und Pfad-Units werden gestoppt, solange ihre Datei noch da ist, und bleiben nicht mehr als „not-found failed“ stehen.

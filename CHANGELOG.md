@@ -2,7 +2,7 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
-## Unreleased
+## 20261223.01 (2026-12-23)
 
 - `brew p94-link` no longer ends with an error when a template unit (`NAME@.service`) goes away: it stops the running instances.
 - Removed timers and paths are stopped while their files still exist, so they no longer stay as "not-found failed".
