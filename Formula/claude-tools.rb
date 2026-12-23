@@ -4,8 +4,8 @@ class ClaudeTools < Formula
   desc "Befehle für Claude Code: Modellwahl, Audits, Recherche und Wissensabgleich"
   homepage "https://github.com/Weegee/p94"
   # Vorlage: Die CI des Taps Weegee/homebrew-p94 trägt url und sha256 der Veröffentlichung ein.
-  url "https://github.com/Weegee/p94/releases/download/src/claude-tools-20261223.03.tar.gz"
-  sha256 "34b584d4067533abff8fa2a0adbdf25ef77dab2ef20cdfe64f34554fd248fb5d"
+  url "https://github.com/Weegee/p94/releases/download/src/claude-tools-20261223.04.tar.gz"
+  sha256 "d527371b80401583238fb170d917eb4fbd3e6d75c046c8beca5e2aa79a51f181"
   license "GPL-3.0-or-later"
 
   depends_on "gettext" => :build
@@ -16,7 +16,7 @@ class ClaudeTools < Formula
     python = formula_opt_bin("python@3.14")/"python3.14"
     system "make", "install", "PREFIX=#{prefix}", "PYTHON=#{python}",
            "RUNTIME_BINDIR=#{opt_bin}", "RUNTIME_PKGLIBDIR=#{opt_lib}/claude-tools"
-    rewrite_shebang detected_python_shebang, bin/"claude-brain", bin/"claude-sdk", bin/"claude-jobs", bin/"claude-log", bin/"claude-probe", bin/"claude-form", bin/"claude-post-ui", bin/"claude-post-gui"
+    rewrite_shebang detected_python_shebang, bin/"claude-brain", bin/"claude-sdk", bin/"claude-jobs", bin/"claude-log", bin/"claude-probe", bin/"claude-form", bin/"claude-board", bin/"claude-post-ui", bin/"claude-post-gui"
     (share/"p94-links").install "packaging/homebrew/claude-tools.links"
   end
 
