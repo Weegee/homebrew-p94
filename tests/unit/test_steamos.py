@@ -252,6 +252,7 @@ class RenderTest(Fixture):
     def test_no_line_longer_than_118(self):
         for text in (SYSROOT, TOOLS, PYSIDE):
             for line in self.render(text, sync_extra=PYSIDE_PACKAGES).splitlines():
+                line = line.replace(str(self.root), "")  # its length depends on TMPDIR
                 self.assertLessEqual(len(line), 118, line)
 
     def test_root_only(self):
