@@ -206,6 +206,9 @@ def verify(
                             "of brew style and brew audit"
                         )
                     )
+                    output.info(
+                        _("details: %s") % "brew install-bundler-gems --add-groups=audit,style"
+                    )
                     if mirror:
                         _note_ci(info, output)
                     break

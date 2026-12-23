@@ -7,7 +7,8 @@ English | [Deutsch](CHANGELOG.de.md)
 - `brew p94-link` no longer ends with an error when a template unit (`NAME@.service`) goes away: it stops the running instances.
 - Removed timers and paths are stopped while their files still exist, so they no longer stay as "not-found failed".
 - When a formula is switched or uninstalled, `brew p94-link` also removes its unit and enable links that lead nowhere.
-- `brew p94-sync` updates the formulae again when Homebrew cannot build the gems of `brew style`: it reports the missing check tool instead of `error: style or audit reports findings`. Homebrew had changed the message the tool waits for.
+- `brew p94-sync` updates the formulae again when Homebrew cannot build the gems of `brew style`: it reports the missing check tool instead of `error: style or audit reports findings`. Homebrew had changed the message the tool waits for. The warning names the command that shows why the gems do not build.
+- `p94-formula-try` builds the gems of `brew style` and `brew audit` with the compiler from the Homebrew prefix again when Homebrew finds none; since the changed message it reported this as a failed check.
 
 ## 20261222.02 (2026-12-22)
 
