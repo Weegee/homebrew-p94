@@ -1,39 +1,22 @@
+# The bridge: the last release of the old formula. It depends on supd, installs only the
+# program and the two units the old updater runs, and removes itself after the handover.
 class SteamosUnattendedUpgrades < Formula
-  desc "Automatic updates for SteamOS, Homebrew and Flatpak with a status display"
+  desc "Hands the device over to steamos-unattended (supd), then removes itself"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261209.01.tar.gz"
-  sha256 "183f389980ff95c8d5a546b39222602f4aba713d0199273e8b90c019e0c9ad55"
+  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261223.01.tar.gz"
+  sha256 "74a0ba986145fd04dff21863f339cc96c3e7ddb7a63b533882f8b87e30daa4d1"
   license "GPL-3.0-or-later"
 
-  depends_on "gettext" => :build
   depends_on "make" => :build
   depends_on :linux
-  depends_on "weegee/p94/steamos-pyside"
+  depends_on "weegee/p94/steamos-unattended"
 
   def install
-    system "make", "install", "PREFIX=#{prefix}", "RUNTIME_BINDIR=#{opt_bin}", "BREW_PREFIX=#{HOMEBREW_PREFIX}"
+    system "make", "install-bridge", "PREFIX=#{prefix}", "RUNTIME_BINDIR=#{opt_bin}"
     (share/"p94-links").install "packaging/homebrew/steamos-unattended-upgrades.links"
   end
 
-  def caveats
-    <<~EOS
-      Link units, autostart, menu entry and icons into your home:
-        brew p94-link steamos-unattended-upgrades
-      Set up the system part for SteamOS and system-wide Flatpaks once:
-        sudo #{HOMEBREW_PREFIX}/bin/suu setup
-      After an upgrade suu tells you when the system part is outdated; then run setup again.
-      gamemode-apps (20261109.06 or later) creates the Steam shortcut for Game Mode. Install it first:
-        brew install weegee/p94/gamemode-apps
-      Update an older version with brew upgrade gamemode-apps. If Homebrew then reports
-      a conflict on bin/suu-gamemode, link again:
-        brew link steamos-unattended-upgrades
-    EOS
-  end
-
   test do
-    assert_match "suu #{version}", shell_output("#{bin}/suu --version")
-    assert_match "Commands:", shell_output("#{bin}/suu --help")
-    assert_match "suu-gui (suu) #{version}", shell_output("#{bin}/suu-gui --version")
-    assert_path_exists share/"suu/system"
+    assert_empty shell_output("#{bin}/suu run flatpak-user")
   end
 end
