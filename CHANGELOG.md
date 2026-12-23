@@ -2,6 +2,12 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
+## Unreleased
+
+- `brew p94-link` no longer ends with an error when a template unit (`NAME@.service`) goes away: it stops the running instances.
+- Removed timers and paths are stopped while their files still exist, so they no longer stay as "not-found failed".
+- When a formula is switched or uninstalled, `brew p94-link` also removes its unit and enable links that lead nowhere.
+
 ## 20261222.02 (2026-12-22)
 
 - `brew p94-link` starts a `.timer` or `.path` unit with the `enable` option that is already on but inactive, also one you stopped by hand. A unit that cannot be started is named in a warning and the exit code is 1.

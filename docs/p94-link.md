@@ -42,7 +42,12 @@ config  share/p94-hello/hello.conf          p94-hello/hello.conf
 SOURCE is inside the keg of the formula (`HOMEBREW_PREFIX/opt/FORMULA`). TARGET is relative to the target folder of
 the type, without `..`. The `enable` option turns a unit on with `systemctl --user enable`; timers and paths also start at once (`enable --now`).
 A timer or path unit that is already on but inactive is started again on every run, also one you stopped by hand.
-Units that go away are stopped as the last step, so a unit may run `brew p94-link` and remove itself.
+Units that go away are stopped as the last step, so a unit may run `brew p94-link` and remove itself. Timers and paths
+are stopped earlier, while their files still exist. For a template (`NAME@.service`) the running instances are stopped,
+and `reset-failed` clears what would stay as failed.
+
+When a formula is switched or uninstalled, the command also removes unit and enable links that lead nowhere in its keg,
+such as those made by a setup command of the tool.
 
 | TYPE | Target folder | TARGET |
 |---|---|---|
