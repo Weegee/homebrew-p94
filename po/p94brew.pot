@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:52+0100\n"
+"POT-Creation-Date: 2026-12-23 21:19+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1091,8 +1091,8 @@ msgstr ""
 
 #: lib/p94brew/sync.py:205
 msgid ""
-"formula check skipped: brew has no C compiler to build the gems of brew "
-"style and brew audit"
+"formula check skipped: check tool missing, brew cannot build the gems of "
+"brew style and brew audit"
 msgstr ""
 
 #: lib/p94brew/sync.py:214

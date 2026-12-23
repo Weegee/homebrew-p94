@@ -20,7 +20,7 @@ from typing import NoReturn
 
 from . import __version__, cli, env, formula_edit, gitsrc, steamos
 from .cli import CliError, Output
-from .gems import lacks_compiler
+from .gems import cannot_build
 from .i18n import _, ngettext
 from .runner import Runner
 
@@ -181,7 +181,7 @@ def verify(
 ) -> bool:
     """Write the candidate into the tap clone, run style and audit, always restore the clone.
 
-    Without a compiler for Homebrew's gems the check is skipped for the whole run, with one warning.
+    If Homebrew cannot build its gems, the check is skipped for the whole run, with one warning.
     """
     if info.check_unavailable:
         if mirror:
@@ -197,13 +197,13 @@ def verify(
         for command in (["style", "--formula", name], ["audit", "--formula", name]):
             result = runner.run(["brew", *command])
             if result.returncode != 0:
-                if lacks_compiler(result.stdout + result.stderr):
+                if cannot_build(result.stdout + result.stderr):
                     # Audit needs the same gems, so there is nothing left to try.
                     info.check_unavailable = True
                     output.warn(
                         _(
-                            "formula check skipped: brew has no C compiler to build the gems of "
-                            "brew style and brew audit"
+                            "formula check skipped: check tool missing, brew cannot build the gems "
+                            "of brew style and brew audit"
                         )
                     )
                     if mirror:

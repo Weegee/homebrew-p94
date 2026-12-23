@@ -32,7 +32,7 @@ Gem::Ext::BuildError: ERROR: Failed to build gem native extension.
 mkmf.rb:528:in 'MakeMakefile#try_do': The compiler failed to generate an executable file.
 (RuntimeError)
 You have to install development tools first.
-Error: failed to run `/home/linuxbrew/.linuxbrew/Homebrew/vendor/portable-ruby/bin/bundle install`!
+Error: failed to run `/home/linuxbrew/.linuxbrew/Homebrew/vendor/portable-ruby/bin/bundle install`
 """
 
 
@@ -156,9 +156,24 @@ class SyncTest(SyncFixture):
         self.assertNotIn("Gem::Ext::BuildError", err)
         self.assertNotIn(["brew", "audit", "--formula", "weegee/p94/p94-demo"], runner.calls)
 
+    def test_check_is_skipped_for_the_older_message_and_a_compile_error(self):
+        older = NO_COMPILER_OUTPUT.replace("install`", "install`!")
+        compile_error = (
+            "Gem::Ext::BuildError: ERROR: Failed to build gem native extension.\n"
+            "An error occurred while installing json (3.2.0), and Bundler cannot continue.\n"
+            "Error: failed to run `/x/bin/bundle install`\n"
+        )
+        for output in (older, compile_error):
+            with self.subTest(output=output):
+                runner = self.runner(dry_run=False)
+                runner.add(("brew", "style"), Result([], 1, "", output))
+                info = sync.TapInfo("weegee/p94", self.tap, self.proj, "main")
+                self.assertTrue(sync.verify(info, "p94-demo", TEMPLATE, runner, mock.Mock()))
+                self.assertTrue(info.check_unavailable)
+
     def test_failed_gem_setup_for_another_reason_stays_an_error(self):
         runner = self.runner()
-        output = "Could not reach rubygems.org\nError: failed to run `/x/bin/bundle install`!\n"
+        output = "Could not reach rubygems.org\nError: failed to run `/x/bin/bundle install`\n"
         runner.add(("brew", "style"), Result([], 1, "", output))
         code, out, err, _ = self.run_sync(runner=runner)
         self.assertEqual(code, 1)

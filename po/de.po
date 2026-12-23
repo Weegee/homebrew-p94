@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: homebrew-p94\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:52+0100\n"
+"POT-Creation-Date: 2026-12-23 21:19+0100\n"
 "PO-Revision-Date: 2026-12-02 12:30+0100\n"
 "Last-Translator: Weegee\n"
 "Language-Team: German\n"
@@ -1148,11 +1148,11 @@ msgstr "Die CI prüft die Spiegel-Formeln nach git push"
 
 #: lib/p94brew/sync.py:205
 msgid ""
-"formula check skipped: brew has no C compiler to build the gems of brew "
-"style and brew audit"
+"formula check skipped: check tool missing, brew cannot build the gems of "
+"brew style and brew audit"
 msgstr ""
-"Formelprüfung übersprungen: brew hat keinen C-Compiler, um die Gems von brew "
-"style und brew audit zu bauen"
+"Formelprüfung übersprungen: Das Prüfwerkzeug fehlt, brew kann die Gems von "
+"brew style und brew audit nicht bauen"
 
 #: lib/p94brew/sync.py:214
 #, python-format
