@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from .runner import Runner
 
-# Output of Homebrew when it cannot set up the gems of ``brew style`` and ``brew audit``.
-GEM_SETUP_FAILED = "bundle install`!"
+# Output of Homebrew when it cannot set up the gems of ``brew style`` and ``brew audit``
+# (``utils/gem_setup.rb``: "failed to run `.../bundle install`"; older releases added "!").
+GEM_SETUP_FAILED = "bundle install`"
+BUILD_FAILED = "Failed to build gem native extension"
 NO_COMPILER = (
     "The compiler failed to generate an executable file",
     "You have to install development tools first",
@@ -32,6 +34,12 @@ def lacks_compiler(text: str) -> bool:
     """True if the command never ran because its gems need a compiler, so there are no findings."""
     flat = " ".join(text.split())
     return GEM_SETUP_FAILED in flat and any(marker in flat for marker in NO_COMPILER)
+
+
+def cannot_build(text: str) -> bool:
+    """True if building the gems failed, for lack of a compiler or with a compile error."""
+    flat = " ".join(text.split())
+    return lacks_compiler(text) or (GEM_SETUP_FAILED in flat and BUILD_FAILED in flat)
 
 
 def setup_with_prefix_path(brew: str, command: str, runner: Runner) -> tuple[bool, str]:
