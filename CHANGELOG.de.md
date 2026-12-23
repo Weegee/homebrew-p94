@@ -4,7 +4,8 @@
 
 ## Unveröffentlicht
 
-- `brew p94-sync` aktualisiert die Formeln wieder, wenn Homebrew die Gems von `brew style` nicht bauen kann: Es meldet das fehlende Prüfwerkzeug statt `error: style or audit reports findings`. Homebrew hatte die Meldung geändert, auf die das Werkzeug wartet.
+- `brew p94-sync` aktualisiert die Formeln wieder, wenn Homebrew die Gems von `brew style` nicht bauen kann: Es meldet das fehlende Prüfwerkzeug statt `error: style or audit reports findings`. Homebrew hatte die Meldung geändert, auf die das Werkzeug wartet. Die Warnung nennt den Befehl, der zeigt, warum die Gems nicht bauen.
+- `p94-formula-try` baut die Gems von `brew style` und `brew audit` wieder mit dem Compiler aus dem Homebrew-Prefix, wenn Homebrew keinen findet; seit der geänderten Meldung galt das als fehlgeschlagene Prüfung.
 - `brew p94-link` endet nicht mehr mit einem Fehler, wenn eine Vorlagen-Unit (`NAME@.service`) wegfällt: Es stoppt die laufenden Instanzen.
 - Entfernte Timer und Pfad-Units werden gestoppt, solange ihre Datei noch da ist, und bleiben nicht mehr als „not-found failed“ stehen.
 - Wird eine Formel gewechselt oder deinstalliert, entfernt `brew p94-link` auch ihre Unit- und Enable-Links, die ins Leere zeigen.

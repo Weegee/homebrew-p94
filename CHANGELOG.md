@@ -4,7 +4,8 @@ English | [Deutsch](CHANGELOG.de.md)
 
 ## Unreleased
 
-- `brew p94-sync` updates the formulae again when Homebrew cannot build the gems of `brew style`: it reports the missing check tool instead of `error: style or audit reports findings`. Homebrew had changed the message the tool waits for.
+- `brew p94-sync` updates the formulae again when Homebrew cannot build the gems of `brew style`: it reports the missing check tool instead of `error: style or audit reports findings`. Homebrew had changed the message the tool waits for. The warning names the command that shows why the gems do not build.
+- `p94-formula-try` builds the gems of `brew style` and `brew audit` with the compiler from the Homebrew prefix again when Homebrew finds none; since the changed message it reported this as a failed check.
 
 ## Unreleased
 

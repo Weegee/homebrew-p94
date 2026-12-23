@@ -152,6 +152,7 @@ class SyncTest(SyncFixture):
         self.assertEqual(self.project_log()[0], "p94-demo 20261104.01")
         self.assertEqual(git(self.tap, "status", "--porcelain"), "")
         self.assertEqual(err.count("formula check skipped"), 1)
+        self.assertIn("details: brew install-bundler-gems --add-groups=audit,style", err)
         self.assertNotIn("CI checks", err)  # CI covers only the mirror formulae
         self.assertNotIn("Gem::Ext::BuildError", err)
         self.assertNotIn(["brew", "audit", "--formula", "weegee/p94/p94-demo"], runner.calls)
