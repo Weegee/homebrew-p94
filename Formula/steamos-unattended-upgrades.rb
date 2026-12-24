@@ -3,8 +3,8 @@
 class SteamosUnattendedUpgrades < Formula
   desc "Hands the device over to steamos-unattended (supd), then removes itself"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261224.01.tar.gz"
-  sha256 "09dafdc684be7a1c59a627ad9fb715eafeefb74ed196497eb99fb5c07253dce7"
+  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261224.02.tar.gz"
+  sha256 "68c88f4e4a414486c58165e83792550dc2c1da1ae56b8a95ddd8c3cf6b652a76"
   license "GPL-3.0-or-later"
 
   depends_on "make" => :build
