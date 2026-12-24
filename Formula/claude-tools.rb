@@ -4,8 +4,8 @@ class ClaudeTools < Formula
   desc "Befehle für Claude Code: Modellwahl, Audits, Recherche und Wissensabgleich"
   homepage "https://github.com/Weegee/p94"
   # Vorlage: Die CI des Taps Weegee/homebrew-p94 trägt url und sha256 der Veröffentlichung ein.
-  url "https://github.com/Weegee/p94/releases/download/src/claude-tools-20261224.03.tar.gz"
-  sha256 "701c7e897787da2f760c869e80a5fa353e44428e25824be6be2bf867f41154be"
+  url "https://github.com/Weegee/p94/releases/download/src/claude-tools-20261224.04.tar.gz"
+  sha256 "6ed71813aa39d0d2534c9bdf8b05d7961238fd5e0760a614323b3b7d69f7efaf"
   license "GPL-3.0-or-later"
 
   depends_on "gettext" => :build
