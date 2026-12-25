@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) | Deutsch
 
-## Unveröffentlicht
+## 20261225.01 (2026-12-25)
 
 - Ein erster Lauf von `p94-brew-bootstrap` bricht in Schritt 6 nicht mehr mit `No such file or directory: 'brew'` ab: Die gestarteten Befehle finden Homebrew schon vor einer neuen Shell.
 - `p94-brew-bootstrap` aktualisiert `steamos-sysroot`, wenn der Tap eine neuere Version hat, mit dem vorübergehenden Link `bin/clang`, den das Upgrade braucht.

@@ -2,7 +2,7 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
-## Unreleased
+## 20261225.01 (2026-12-25)
 
 - A first run of `p94-brew-bootstrap` no longer stops in step 6 with `No such file or directory: 'brew'`: the commands it starts find Homebrew before a new shell does.
 - `p94-brew-bootstrap` upgrades `steamos-sysroot` when the tap has a newer version, with the temporary `bin/clang` link that the upgrade needs.
