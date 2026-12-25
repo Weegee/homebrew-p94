@@ -69,6 +69,7 @@ class SyncFixture(unittest.TestCase):
             "HOME": str(self.root),
             "TERM": "dumb",
             "LANG": "de_DE.UTF-8",
+            "HOMEBREW_BREW_FILE": "brew",
         }
         (self.root / "run").mkdir()
         self.patch = mock.patch.dict(os.environ, self.environ)
@@ -199,6 +200,51 @@ class SyncTest(SyncFixture):
         with self.assertRaises(CliError) as ctx:
             self.run_sync()
         self.assertIn("has uncommitted changes", str(ctx.exception))
+
+    def test_brew_outside_path_is_called_by_its_file(self):
+        brew = "/elsewhere/bin/brew"
+        fake = FakeRunner(passthrough=("git",))
+        fake.add((brew, "--repository"), Result([], 0, f"{self.tap}\n", ""))
+        with mock.patch.dict(os.environ, {"HOMEBREW_BREW_FILE": brew}):
+            code, _, err, runner = self.run_sync(runner=fake)
+        self.assertEqual(code, 0, err)
+        self.assertFalse(any(c[0] == "brew" for c in runner.calls))
+
+    def test_no_git_identity_commits_with_a_placeholder_and_writes_no_config(self):
+        # useConfigOnly stops git from guessing an identity from the host name
+        fresh = {
+            "GIT_CONFIG_COUNT": "2",
+            "GIT_CONFIG_KEY_1": "user.useConfigOnly",
+            "GIT_CONFIG_VALUE_1": "true",
+        }
+        config = (self.proj / ".git/config").read_text()
+        with mock.patch.dict(os.environ, fresh):
+            for name in [n for n in os.environ if n.startswith(("GIT_AUTHOR", "GIT_COMMITTER"))]:
+                del os.environ[name]
+            code, _, err, runner = self.run_sync(runner=self.runner())
+        self.assertEqual(code, 0, err)
+        commit_env = runner.envs[[c[3:4] for c in runner.calls].index(["commit"])]
+        self.assertEqual(commit_env["GIT_COMMITTER_EMAIL"], "p94-sync@homebrew.invalid")
+        author = git(self.proj, "log", "-1", "--format=%an <%ae>")
+        self.assertEqual(author, "brew p94-sync <p94-sync@homebrew.invalid>")
+        self.assertEqual(err.count("p94-sync@homebrew.invalid"), 1)
+        self.assertEqual((self.proj / ".git/config").read_text(), config)
+
+    def test_configured_identity_is_used_unchanged(self):
+        _, _, err, _ = self.run_sync()
+        self.assertEqual(git(self.proj, "log", "-1", "--format=%ae"), "t@example.org")
+        self.assertNotIn("homebrew.invalid", err)
+
+    def test_rerun_before_a_push_needs_no_second_commit(self):
+        # the tap follows another repository, so it does not get the commit of the project
+        published = self.root / "published"
+        git(self.root, "clone", "-q", "--bare", str(self.proj), str(published))
+        git(self.tap, "remote", "set-url", "origin", str(published))
+        with mock.patch.dict(os.environ, {"P94_TAP_PROJECT": str(self.proj)}):
+            self.assertEqual(self.run_sync()[0], 0)
+            code, _, err, _ = self.run_sync()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.project_log(), ["p94-demo 20261104.01", "init"])
 
     def test_wrong_branch_in_project(self):
         git(self.proj, "switch", "-q", "-c", "other")

@@ -46,7 +46,9 @@ Werkzeuge (`claude-tools` und andere) schreibt die CI von Weegee/p94 nach jedem 
    command -v BEFEHL
    ```
 
-`git push` machst du selbst. Exit 1 gibt es bei einem Fehler, etwa wenn `brew style` oder `brew audit` Befunde melden.
+`git push` machst du selbst. Ein Tap von GitHub bekommt die neuen Formeln erst nach diesem Push. Kennt git weder Namen
+noch E-Mail, trägt der Commit den Platzhalter `brew p94-sync <p94-sync@homebrew.invalid>`; deine git-Konfiguration
+bleibt unverändert. Exit 1 gibt es bei einem Fehler, etwa wenn `brew style` oder `brew audit` Befunde melden.
 Fehlt eine Bibliothek im Abbild und in der Liste, bricht der Befehl ab und nennt sie. Läuft ein SteamOS-Update, schließe
 es ab und starte neu.
 

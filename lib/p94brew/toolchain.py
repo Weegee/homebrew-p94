@@ -202,13 +202,18 @@ def run_checks(
                         False,
                         _(
                             "%(name)s headers %(headers)s do not match %(name)s %(installed)s "
-                            "on the system. Renew: brew p94-sync"
+                            "on the system"
                         )
                         % {
                             "name": pkg["name"],
                             "headers": pkg.get("version"),
                             "installed": installed.version,
                         },
+                        hint=_(
+                            "%s in the project folder (renews the formulas from this system "
+                            "and upgrades steamos-sysroot)"
+                        )
+                        % "bin/p94-brew-bootstrap --tap-from-project",
                     )
                 )
         if mismatches:

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:22+0100\n"
+"POT-Creation-Date: 2026-12-25 07:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -179,7 +179,7 @@ msgstr[1] ""
 msgid "Throwaway tap %(tap)s stays; remove it with: brew untap %(tap)s"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:212 lib/p94brew/toolchain.py:333
+#: lib/p94brew/formula_try.py:212 lib/p94brew/toolchain.py:338
 #, python-format
 msgid "%d check failed"
 msgid_plural "%d checks failed"
@@ -196,9 +196,9 @@ msgid ""
 "throwaway tap."
 msgstr ""
 
-#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:629
-#: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:425
-#: lib/p94brew/toolchain.py:477 bin/p94-brew-bootstrap:86
+#: lib/p94brew/formula_try.py:224 lib/p94brew/links.py:719
+#: lib/p94brew/migrate.py:595 lib/p94brew/sync.py:458
+#: lib/p94brew/toolchain.py:482 bin/p94-brew-bootstrap:86
 msgid "Examples:"
 msgstr ""
 
@@ -226,8 +226,8 @@ msgstr ""
 msgid "[OPTIONS] REPO [FORMULA ...]"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:644
-#: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:443
+#: lib/p94brew/formula_try.py:240 lib/p94brew/links.py:734
+#: lib/p94brew/migrate.py:614 lib/p94brew/sync.py:476
 msgid "Arguments"
 msgstr ""
 
@@ -239,8 +239,8 @@ msgstr ""
 msgid "folder of the source project"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:648
-#: lib/p94brew/links.py:707 lib/p94brew/sync.py:514
+#: lib/p94brew/formula_try.py:245 lib/p94brew/links.py:738
+#: lib/p94brew/links.py:797 lib/p94brew/sync.py:547
 msgid "FORMULA"
 msgstr ""
 
@@ -248,9 +248,9 @@ msgstr ""
 msgid "only these templates (default: all)"
 msgstr ""
 
-#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:651
-#: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:447
-#: lib/p94brew/toolchain.py:507
+#: lib/p94brew/formula_try.py:248 lib/p94brew/links.py:741
+#: lib/p94brew/migrate.py:621 lib/p94brew/sync.py:480
+#: lib/p94brew/toolchain.py:512
 msgid "Actions"
 msgstr ""
 
@@ -266,7 +266,7 @@ msgstr ""
 msgid "keep the throwaway tap and formulas"
 msgstr ""
 
-#: lib/p94brew/gitsrc.py:30 lib/p94brew/links.py:405 lib/p94brew/runner.py:17
+#: lib/p94brew/gitsrc.py:30 lib/p94brew/links.py:469 lib/p94brew/runner.py:17
 msgid "no error output"
 msgstr ""
 
@@ -280,238 +280,238 @@ msgstr ""
 msgid "git ls-remote exited with %(code)d: %(error)s"
 msgstr ""
 
-#: lib/p94brew/links.py:99
+#: lib/p94brew/links.py:101
 #, python-format
 msgid "%(where)s: %(what)s '%(value)s' must not be absolute"
 msgstr ""
 
-#: lib/p94brew/links.py:104
+#: lib/p94brew/links.py:106
 #, python-format
 msgid "%(where)s: %(what)s '%(value)s' must not contain '..'"
 msgstr ""
 
-#: lib/p94brew/links.py:121
+#: lib/p94brew/links.py:123
 #, python-format
 msgid "%s: the first line must be 'format 1'"
 msgstr ""
 
-#: lib/p94brew/links.py:128
+#: lib/p94brew/links.py:130
 #, python-format
 msgid "%(where)s: unknown type '%(kind)s'; allowed: %(allowed)s"
 msgstr ""
 
-#: lib/p94brew/links.py:132
+#: lib/p94brew/links.py:134
 #, python-format
 msgid "%s: SOURCE is missing"
 msgstr ""
 
-#: lib/p94brew/links.py:141
+#: lib/p94brew/links.py:143
 #, python-format
 msgid "%(where)s: option '%(option)s' is not allowed for type %(kind)s"
 msgstr ""
 
-#: lib/p94brew/links.py:149
+#: lib/p94brew/links.py:151
 #, python-format
 msgid "%(where)s: unknown option or second target '%(item)s'"
 msgstr ""
 
-#: lib/p94brew/links.py:155
+#: lib/p94brew/links.py:157
 #, python-format
 msgid "%(where)s: TARGET is missing (required for type %(kind)s)"
 msgstr ""
 
-#: lib/p94brew/links.py:162
+#: lib/p94brew/links.py:164
 #, python-format
 msgid "%(where)s: TARGET '%(target)s' must not start with '.'"
 msgstr ""
 
-#: lib/p94brew/links.py:167
+#: lib/p94brew/links.py:169
 #, python-format
 msgid "%s: the first line must be 'format 1' (the file is empty)"
 msgstr ""
 
-#: lib/p94brew/links.py:200
+#: lib/p94brew/links.py:202
 #, python-format
 msgid "%(where)s: source %(source)s is missing in %(keg)s"
 msgstr ""
 
-#: lib/p94brew/links.py:205
+#: lib/p94brew/links.py:207
 #, python-format
 msgid "%(where)s: source %(source)s is outside the keg of %(formula)s"
 msgstr ""
 
-#: lib/p94brew/links.py:224
+#: lib/p94brew/links.py:226
 #, python-format
 msgid "state file %(path)s is unreadable: %(error)s; check or delete the file"
 msgstr ""
 
-#: lib/p94brew/links.py:228
+#: lib/p94brew/links.py:230
 #, python-format
 msgid "state file %s has an unknown version; check the file"
 msgstr ""
 
-#: lib/p94brew/links.py:406
+#: lib/p94brew/links.py:470
 #, python-format
 msgid "%(command)s exited with %(code)s: %(last)s"
 msgstr ""
 
-#: lib/p94brew/links.py:432
+#: lib/p94brew/links.py:496
 msgid "linked"
 msgstr ""
 
-#: lib/p94brew/links.py:433
+#: lib/p94brew/links.py:497
 msgid "would link"
 msgstr ""
 
-#: lib/p94brew/links.py:434
+#: lib/p94brew/links.py:498
 msgid "removed"
 msgstr ""
 
-#: lib/p94brew/links.py:435
+#: lib/p94brew/links.py:499
 msgid "would remove"
 msgstr ""
 
-#: lib/p94brew/links.py:436
+#: lib/p94brew/links.py:500
 msgid "repointed"
 msgstr ""
 
-#: lib/p94brew/links.py:437
+#: lib/p94brew/links.py:501
 msgid "would repoint"
 msgstr ""
 
-#: lib/p94brew/links.py:438
+#: lib/p94brew/links.py:502
 msgid "started"
 msgstr ""
 
-#: lib/p94brew/links.py:439
+#: lib/p94brew/links.py:503
 msgid "would start"
 msgstr ""
 
-#: lib/p94brew/links.py:440
+#: lib/p94brew/links.py:504
 msgid "conflict"
 msgstr ""
 
-#: lib/p94brew/links.py:483
+#: lib/p94brew/links.py:554
 #, python-format
 msgid "%(target)s is outside %(root)s; removed from the state, nothing deleted"
 msgstr ""
 
-#: lib/p94brew/links.py:490
+#: lib/p94brew/links.py:561
 #, python-format
 msgid "%s is not a link made by p94-link; removed from the state"
 msgstr ""
 
-#: lib/p94brew/links.py:496
+#: lib/p94brew/links.py:567
 #, python-format
 msgid ""
 "%s no longer points to Homebrew; removed from the state, nothing deleted"
 msgstr ""
 
-#: lib/p94brew/links.py:518
+#: lib/p94brew/links.py:601
 msgid "the file does not belong to p94-link; move or delete it, then run again"
 msgstr ""
 
-#: lib/p94brew/links.py:544
+#: lib/p94brew/links.py:627
 #, python-format
 msgid "check it with: systemctl --user status %s"
 msgstr ""
 
-#: lib/p94brew/links.py:574
+#: lib/p94brew/links.py:656
 #, python-format
 msgid "%d link would be created"
 msgid_plural "%d links would be created"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:575
+#: lib/p94brew/links.py:657
 #, python-format
 msgid "%d link would be removed"
 msgid_plural "%d links would be removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:579
+#: lib/p94brew/links.py:661
 #, python-format
 msgid "%d link created"
 msgid_plural "%d links created"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:580
+#: lib/p94brew/links.py:662
 #, python-format
 msgid "%d link removed"
 msgid_plural "%d links removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:582
+#: lib/p94brew/links.py:664
 #, python-format
 msgid "%d conflict"
 msgid_plural "%d conflicts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:586
+#: lib/p94brew/links.py:668
 #, python-format
 msgid "%d enable link would be repointed"
 msgid_plural "%d enable links would be repointed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:592
+#: lib/p94brew/links.py:674
 #, python-format
 msgid "%d enable link repointed"
 msgid_plural "%d enable links repointed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:596
+#: lib/p94brew/links.py:678
 #, python-format
 msgid "%d unit would be started"
 msgid_plural "%d units would be started"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:599
+#: lib/p94brew/links.py:681
 #, python-format
 msgid "%d unit started"
 msgid_plural "%d units started"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:602
+#: lib/p94brew/links.py:684
 #, python-format
 msgid "%d unit not started"
 msgid_plural "%d units not started"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/links.py:606
+#: lib/p94brew/links.py:688
 #, python-format
 msgid "Dry run: %s"
 msgstr ""
 
-#: lib/p94brew/links.py:609
+#: lib/p94brew/links.py:691
 #, python-format
 msgid "%s; ran systemctl --user daemon-reload"
 msgstr ""
 
-#: lib/p94brew/links.py:612
+#: lib/p94brew/links.py:694
 #, python-format
 msgid "all links are up to date (%d)"
 msgstr ""
 
-#: lib/p94brew/links.py:627
+#: lib/p94brew/links.py:717
 msgid ""
 "Link files from Homebrew formulae into the home directory and remove stale "
 "links."
 msgstr ""
 
-#: lib/p94brew/links.py:633
+#: lib/p94brew/links.py:723
 msgid "Exit status: 0 success, 1 error or conflict, 2 usage error."
 msgstr ""
 
-#: lib/p94brew/links.py:636
+#: lib/p94brew/links.py:726
 msgid ""
 "Link list format: share/p94-links/FORMULA.links, lines TYPE SOURCE [TARGET] "
 "[OPTION]. Types: unit, skill, autostart, fontconfig, fish-conf, "
@@ -520,49 +520,49 @@ msgid ""
 "state.json. Page: docs/p94-link.md."
 msgstr ""
 
-#: lib/p94brew/links.py:643
+#: lib/p94brew/links.py:733
 msgid "[OPTIONS] [FORMULA ...]"
 msgstr ""
 
-#: lib/p94brew/links.py:649
+#: lib/p94brew/links.py:739
 msgid "only these formulae (default: all)"
 msgstr ""
 
-#: lib/p94brew/links.py:656
+#: lib/p94brew/links.py:746
 msgid "show links and systemctl calls, change nothing"
 msgstr ""
 
-#: lib/p94brew/links.py:661
+#: lib/p94brew/links.py:751
 msgid "remove the links of the named formulae (without names: all)"
 msgstr ""
 
-#: lib/p94brew/links.py:663
+#: lib/p94brew/links.py:753
 msgid "show the managed links"
 msgstr ""
 
-#: lib/p94brew/links.py:707
+#: lib/p94brew/links.py:797
 msgid "TYPE"
 msgstr ""
 
-#: lib/p94brew/links.py:707
+#: lib/p94brew/links.py:797
 msgid "TARGET"
 msgstr ""
 
-#: lib/p94brew/links.py:709
+#: lib/p94brew/links.py:799
 msgid "no managed links"
 msgstr ""
 
-#: lib/p94brew/links.py:717
+#: lib/p94brew/links.py:807
 #, python-format
 msgid "formula %s has no link list and no managed links"
 msgstr ""
 
-#: lib/p94brew/links.py:721
+#: lib/p94brew/links.py:811
 #, python-format
 msgid "no link lists found (%s)"
 msgstr ""
 
-#: lib/p94brew/links.py:728
+#: lib/p94brew/links.py:826
 msgid ""
 "systemd user manager not reachable (XDG_RUNTIME_DIR is missing); run in a "
 "session"
@@ -625,7 +625,7 @@ msgstr ""
 msgid "replaced by steamos-unattended-upgrades"
 msgstr ""
 
-#: lib/p94brew/migrate.py:259 bin/p94-brew-bootstrap:478
+#: lib/p94brew/migrate.py:259 bin/p94-brew-bootstrap:501
 msgid "installed"
 msgstr ""
 
@@ -797,7 +797,7 @@ msgid ""
 "~/.local/state/homebrew-umstieg/backup-YYYYMMDD-HHMMSS/ and deletes nothing."
 msgstr ""
 
-#: lib/p94brew/migrate.py:603 lib/p94brew/sync.py:433
+#: lib/p94brew/migrate.py:603 lib/p94brew/sync.py:466
 msgid "Exit status: 0 success, 1 error, 2 usage error."
 msgstr ""
 
@@ -910,11 +910,11 @@ msgstr[1] ""
 msgid "already migrated"
 msgstr ""
 
-#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:514
+#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:547
 msgid "OLD"
 msgstr ""
 
-#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:514
+#: lib/p94brew/migrate.py:747 lib/p94brew/sync.py:547
 msgid "NEW"
 msgstr ""
 
@@ -941,8 +941,8 @@ msgstr ""
 msgid "%(command)s exited with %(code)d: %(error)s"
 msgstr ""
 
-#: lib/p94brew/runner.py:81 bin/p94-brew-bootstrap:830
-#: bin/p94-brew-bootstrap:843
+#: lib/p94brew/runner.py:81 bin/p94-brew-bootstrap:853
+#: bin/p94-brew-bootstrap:866
 #, python-format, sh-printf-format
 msgid "would run: %s"
 msgstr ""
@@ -1021,44 +1021,44 @@ msgid ""
 "add %(dep)s to the list"
 msgstr ""
 
-#: lib/p94brew/sync.py:48
+#: lib/p94brew/sync.py:51
 #, python-format
 msgid "%(file)s is unreadable: %(error)s"
 msgstr ""
 
-#: lib/p94brew/sync.py:53
+#: lib/p94brew/sync.py:56
 #, python-format
 msgid "%(file)s: unknown key '%(key)s'"
 msgstr ""
 
-#: lib/p94brew/sync.py:59
+#: lib/p94brew/sync.py:62
 #, python-format
 msgid "%s: [[source]] without name"
 msgstr ""
 
-#: lib/p94brew/sync.py:63
+#: lib/p94brew/sync.py:66
 #, python-format
 msgid "%(file)s: unknown key '%(key)s' in [[source]] %(name)s"
 msgstr ""
 
-#: lib/p94brew/sync.py:70
+#: lib/p94brew/sync.py:73
 #, python-format
 msgid "%(file)s: [[source]] %(name)s without url"
 msgstr ""
 
-#: lib/p94brew/sync.py:77
+#: lib/p94brew/sync.py:80
 #, python-format
 msgid "%(file)s: unknown key '%(key)s' in [steamos]"
 msgstr ""
 
-#: lib/p94brew/sync.py:108
+#: lib/p94brew/sync.py:112
 #, python-format
 msgid ""
 "%(var)s=%(value)s is not a Git repository; set the path of the project: "
 "export %(var)s=PATH"
 msgstr ""
 
-#: lib/p94brew/sync.py:125
+#: lib/p94brew/sync.py:129
 #, python-format
 msgid ""
 "no project directory found for tap %(tap)s: origin is %(url)s, and commits "
@@ -1066,93 +1066,100 @@ msgid ""
 "or set the path: export %(var)s=PATH"
 msgstr ""
 
-#: lib/p94brew/sync.py:138
+#: lib/p94brew/sync.py:142
 #, python-format
 msgid "tap %s is not tapped; tap it with: bin/p94-brew-bootstrap"
 msgstr ""
 
-#: lib/p94brew/sync.py:156
+#: lib/p94brew/sync.py:160
 #, python-format
 msgid ""
 "project %(repo)s is on branch %(branch)s, the tap follows %(tap_branch)s; "
 "switch with: git -C %(repo)s switch %(tap_branch)s"
 msgstr ""
 
-#: lib/p94brew/sync.py:165
+#: lib/p94brew/sync.py:169
 #, python-format
 msgid ""
 "Formula/ in project %(repo)s has uncommitted changes; commit or discard them "
 "first (git -C %(repo)s status)"
 msgstr ""
 
-#: lib/p94brew/sync.py:176
+#: lib/p94brew/sync.py:180
 msgid "CI checks the mirror formulae after git push"
 msgstr ""
 
-#: lib/p94brew/sync.py:205
+#: lib/p94brew/sync.py:209
 msgid ""
 "formula check skipped: check tool missing, brew cannot build the gems of "
 "brew style and brew audit"
 msgstr ""
 
-#: lib/p94brew/sync.py:210
+#: lib/p94brew/sync.py:214
 #, python-format
 msgid "details: %s"
 msgstr ""
 
-#: lib/p94brew/sync.py:217
+#: lib/p94brew/sync.py:221
 #, python-format
 msgid "brew %(command)s reports findings for %(formula)s:"
 msgstr ""
 
-#: lib/p94brew/sync.py:274
+#: lib/p94brew/sync.py:247
+#, python-format
+msgid ""
+"git has no user name or email: committing as %s, git config unchanged; check "
+"the author before you push"
+msgstr ""
+
+#: lib/p94brew/sync.py:307
 #, python-format
 msgid "error: %s"
 msgstr ""
 
-#: lib/p94brew/sync.py:278
+#: lib/p94brew/sync.py:311
 msgid "would update"
 msgstr ""
 
-#: lib/p94brew/sync.py:278
+#: lib/p94brew/sync.py:311
 msgid "would add"
 msgstr ""
 
-#: lib/p94brew/sync.py:297
+#: lib/p94brew/sync.py:330
 msgid "skipped: repository not found"
 msgstr ""
 
-#: lib/p94brew/sync.py:301
+#: lib/p94brew/sync.py:334
 msgid "skipped: no tag vYYYYMMDD.NN"
 msgstr ""
 
-#: lib/p94brew/sync.py:315 lib/p94brew/sync.py:324
+#: lib/p94brew/sync.py:348 lib/p94brew/sync.py:357
 #, python-format
 msgid "skipped: no template in %s"
 msgstr ""
 
-#: lib/p94brew/sync.py:339 lib/p94brew/sync.py:384
+#: lib/p94brew/sync.py:372 lib/p94brew/sync.py:417
 msgid "current"
 msgstr ""
 
-#: lib/p94brew/sync.py:347 lib/p94brew/sync.py:392
+#: lib/p94brew/sync.py:380 lib/p94brew/sync.py:425
 msgid "error: style or audit reports findings"
 msgstr ""
 
-#: lib/p94brew/sync.py:358 lib/p94brew/sync.py:397
+#: lib/p94brew/sync.py:391 lib/p94brew/sync.py:430
 msgid "updated"
 msgstr ""
 
-#: lib/p94brew/sync.py:358 lib/p94brew/sync.py:397
+#: lib/p94brew/sync.py:391 lib/p94brew/sync.py:430
 msgid "new"
 msgstr ""
 
-#: lib/p94brew/sync.py:412
+#: lib/p94brew/sync.py:445
 #, python-format
 msgid "already running (lock %s)"
 msgstr ""
 
-#: lib/p94brew/sync.py:420
+#: lib/p94brew/sync.py:453
 msgid ""
 "Generate the SteamOS mirror formulae from the lists in steamos/, check and\n"
 "commit them in the project directory of the tap, and upgrade installed "
@@ -1160,16 +1167,16 @@ msgid ""
 "It also fetches the source projects from p94-sync.toml."
 msgstr ""
 
-#: lib/p94brew/sync.py:428
+#: lib/p94brew/sync.py:461
 msgid "Environment:"
 msgstr ""
 
-#: lib/p94brew/sync.py:430
+#: lib/p94brew/sync.py:463
 #, python-format
 msgid "%(var)s  project directory of the tap (default: ~/%(default)s)"
 msgstr ""
 
-#: lib/p94brew/sync.py:436
+#: lib/p94brew/sync.py:469
 msgid ""
 "The lists live in steamos/*.toml and the command generates the formulae; "
 "never edit a formula. It only commits in the project directory; git push "
@@ -1177,62 +1184,62 @@ msgid ""
 "without access as skipped. Page: docs/p94-sync.md."
 msgstr ""
 
-#: lib/p94brew/sync.py:442
+#: lib/p94brew/sync.py:475
 msgid "[OPTIONS] [SOURCE ...]"
 msgstr ""
 
-#: lib/p94brew/sync.py:445 lib/p94brew/sync.py:514
+#: lib/p94brew/sync.py:478 lib/p94brew/sync.py:547
 msgid "SOURCE"
 msgstr ""
 
-#: lib/p94brew/sync.py:445
+#: lib/p94brew/sync.py:478
 msgid "only these sources (default: all)"
 msgstr ""
 
-#: lib/p94brew/sync.py:452
+#: lib/p94brew/sync.py:485
 msgid "show new tags and changes, write nothing"
 msgstr ""
 
-#: lib/p94brew/sync.py:455
+#: lib/p94brew/sync.py:488
 msgid "commit, but do not run brew upgrade"
 msgstr ""
 
-#: lib/p94brew/sync.py:460
+#: lib/p94brew/sync.py:493
 msgid "generate only the mirror formulae from the lists"
 msgstr ""
 
-#: lib/p94brew/sync.py:462
+#: lib/p94brew/sync.py:495
 msgid "skip the mirror formulae"
 msgstr ""
 
-#: lib/p94brew/sync.py:466
+#: lib/p94brew/sync.py:499
 msgid "NAME"
-msgstr ""
-
-#: lib/p94brew/sync.py:467
-#, python-format
-msgid "another tap (default: %s)"
-msgstr ""
-
-#: lib/p94brew/sync.py:482
-msgid "--steamos-only and --no-steamos cannot be combined"
 msgstr ""
 
 #: lib/p94brew/sync.py:500
 #, python-format
+msgid "another tap (default: %s)"
+msgstr ""
+
+#: lib/p94brew/sync.py:515
+msgid "--steamos-only and --no-steamos cannot be combined"
+msgstr ""
+
+#: lib/p94brew/sync.py:533
+#, python-format
 msgid "source %s is not in p94-sync.toml"
 msgstr ""
 
-#: lib/p94brew/sync.py:507
+#: lib/p94brew/sync.py:540
 #, python-format
 msgid "source %(name)s: %(url)s"
 msgstr ""
 
-#: lib/p94brew/sync.py:514
+#: lib/p94brew/sync.py:547
 msgid "RESULT"
 msgstr ""
 
-#: lib/p94brew/sync.py:532
+#: lib/p94brew/sync.py:565
 #, python-format
 msgid ""
 "%(count)d source checked: %(updated)d updated, %(skipped)d skipped, "
@@ -1243,7 +1250,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/sync.py:543
+#: lib/p94brew/sync.py:576
 #, python-format
 msgid "%(count)d source checked: %(updated)d updated, %(skipped)d skipped"
 msgid_plural ""
@@ -1251,17 +1258,17 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/sync.py:558
+#: lib/p94brew/sync.py:591
 #, python-format
 msgid "Upgrading %s ..."
 msgstr ""
 
-#: lib/p94brew/sync.py:563
+#: lib/p94brew/sync.py:596
 #, python-format
 msgid "%(formula)s: not installed; install with: brew install %(name)s"
 msgstr ""
 
-#: lib/p94brew/sync.py:567
+#: lib/p94brew/sync.py:600
 msgid "Next step: brew p94-link"
 msgstr ""
 
@@ -1305,182 +1312,189 @@ msgstr ""
 #, python-format
 msgid ""
 "%(name)s headers %(headers)s do not match %(name)s %(installed)s on the "
-"system. Renew: brew p94-sync"
+"system"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:220
+#: lib/p94brew/toolchain.py:213
+#, python-format
+msgid ""
+"%s in the project folder (renews the formulas from this system and upgrades "
+"steamos-sysroot)"
+msgstr ""
+
+#: lib/p94brew/toolchain.py:225
 #, python-format
 msgid "Headers match the system (%s)"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:224
+#: lib/p94brew/toolchain.py:229
 #, python-format
 msgid "%s is valid"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:229
+#: lib/p94brew/toolchain.py:234
 #, python-format
 msgid "%s is missing"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:230
+#: lib/p94brew/toolchain.py:235
 msgid "Homebrew creates it on the next brew install"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:239
+#: lib/p94brew/toolchain.py:244
 msgid "specs file with SteamOS headers"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:242
+#: lib/p94brew/toolchain.py:247
 msgid "specs file without SteamOS headers"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:252
+#: lib/p94brew/toolchain.py:257
 #, python-format
 msgid "crt files linked (%d)"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:255
+#: lib/p94brew/toolchain.py:260
 #, python-format
 msgid "no crt files in %s"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:255
+#: lib/p94brew/toolchain.py:260
 msgid "Check the SteamOS image"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:261
+#: lib/p94brew/toolchain.py:266
 #, python-format
 msgid "crt files not linked (%s)"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:273
+#: lib/p94brew/toolchain.py:278
 #, python-format
 msgid "cc, gcc, c++, g++, cpp point to gcc %d"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:279
+#: lib/p94brew/toolchain.py:284
 #, python-format
 msgid "%(names)s does not point to gcc %(major)d"
 msgid_plural "%(names)s do not point to gcc %(major)d"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/toolchain.py:305
+#: lib/p94brew/toolchain.py:310
 #, python-format
 msgid "clang configuration is missing or outdated (%s)"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:310
+#: lib/p94brew/toolchain.py:315
 msgid "clang configuration"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:312
+#: lib/p94brew/toolchain.py:317
 msgid "clang configuration: clang is not installed"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:314
+#: lib/p94brew/toolchain.py:319
 msgid "Test build: C with cc"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:316
+#: lib/p94brew/toolchain.py:321
 msgid "Test build: C++ with c++"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:319
+#: lib/p94brew/toolchain.py:324
 msgid "Test build: C with clang"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:328
+#: lib/p94brew/toolchain.py:333
 #, python-format
 msgid "Fix: %s"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:336
+#: lib/p94brew/toolchain.py:341
 msgid "Toolchain ready"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:357 lib/p94brew/toolchain.py:438
+#: lib/p94brew/toolchain.py:362 lib/p94brew/toolchain.py:443
 msgid "gcc is missing: brew install --skip-post-install gcc"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:359
+#: lib/p94brew/toolchain.py:364
 msgid "steamos-sysroot is missing: brew install weegee/p94/steamos-sysroot"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:371
+#: lib/p94brew/toolchain.py:376
 #, python-format
 msgid ""
 "%s was not written by brew p94-toolchain; check the file and move it away, "
 "then run the command again"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:381
+#: lib/p94brew/toolchain.py:386
 #, python-format
 msgid "would link %(count)d crt file to %(dir)s"
 msgid_plural "would link %(count)d crt files to %(dir)s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/toolchain.py:386 lib/p94brew/toolchain.py:389
+#: lib/p94brew/toolchain.py:391 lib/p94brew/toolchain.py:394
 #, python-format
 msgid "would write: %s"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:398
+#: lib/p94brew/toolchain.py:403
 #, python-format
 msgid "%(count)d crt file linked to %(dir)s"
 msgid_plural "%(count)d crt files linked to %(dir)s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/p94brew/toolchain.py:408
+#: lib/p94brew/toolchain.py:413
 #, python-format
 msgid "specs written: %s"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:414
+#: lib/p94brew/toolchain.py:419
 #, python-format
 msgid "clang configuration written: %s"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:416
+#: lib/p94brew/toolchain.py:421
 msgid "clang is not installed; clang configuration skipped"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:443
+#: lib/p94brew/toolchain.py:448
 #, python-format
 msgid "brew outdated returned no valid JSON: %s"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:445
+#: lib/p94brew/toolchain.py:450
 #, python-format
 msgid "gcc is up to date (%s)"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:449
+#: lib/p94brew/toolchain.py:454
 msgid "Steps for the gcc upgrade:"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:454
+#: lib/p94brew/toolchain.py:459
 msgid "would run: brew p94-toolchain setup"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:456
+#: lib/p94brew/toolchain.py:461
 msgid ""
 "would run on a new major version: brew reinstall weegee/p94/steamos-sysroot"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:462
+#: lib/p94brew/toolchain.py:467
 #, python-format
 msgid "gcc %(old)d becomes gcc %(new)d; renewing steamos-sysroot"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:480
+#: lib/p94brew/toolchain.py:485
 msgid "Exit status: 0 success, 1 error or failed check, 2 usage error."
 msgstr ""
 
-#: lib/p94brew/toolchain.py:483
+#: lib/p94brew/toolchain.py:488
 msgid ""
 "check tests gcc, pinning, sysroot, headers and a test build; exit 1 if "
 "anything is missing. setup writes the specs file, crt links and clang "
@@ -1489,27 +1503,27 @@ msgid ""
 "check. Page: docs/p94-toolchain.md."
 msgstr ""
 
-#: lib/p94brew/toolchain.py:490
+#: lib/p94brew/toolchain.py:495
 msgid ""
 "Make Homebrew's gcc and clang usable with the SteamOS headers and check them."
 msgstr ""
 
-#: lib/p94brew/toolchain.py:494
+#: lib/p94brew/toolchain.py:499
 msgid "[ACTION] [OPTIONS]"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:495
+#: lib/p94brew/toolchain.py:500
 msgid "Commands"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:503
+#: lib/p94brew/toolchain.py:508
 msgid ""
 "check tests toolchain and headers (default); setup writes specs, crt links "
 "and clang configuration, then tests; gcc-upgrade updates gcc in a controlled "
 "way"
 msgstr ""
 
-#: lib/p94brew/toolchain.py:509
+#: lib/p94brew/toolchain.py:514
 msgid "show the steps, change nothing"
 msgstr ""
 
@@ -1517,8 +1531,8 @@ msgstr ""
 msgid "WARNING"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:62 bin/p94-brew-bootstrap:832
-#: bin/p94-brew-bootstrap:845
+#: bin/p94-brew-bootstrap:62 bin/p94-brew-bootstrap:855
+#: bin/p94-brew-bootstrap:868
 #, sh-printf-format
 msgid "%s failed (output above)"
 msgstr ""
@@ -1696,473 +1710,481 @@ msgstr ""
 msgid "created (%s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:294
+#: bin/p94-brew-bootstrap:305
 #, sh-printf-format
 msgid "already installed (%s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:296
+#: bin/p94-brew-bootstrap:307
 #, sh-printf-format
 msgid "would install (install.sh from commit %s, the checksum is verified)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:299
+#: bin/p94-brew-bootstrap:310
 msgid "Downloading and installing Homebrew; this takes a few minutes."
 msgstr ""
 
-#: bin/p94-brew-bootstrap:303
+#: bin/p94-brew-bootstrap:314
 #, sh-printf-format
 msgid "%s is missing after the installation"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:305 bin/p94-brew-bootstrap:477
+#: bin/p94-brew-bootstrap:317 bin/p94-brew-bootstrap:500
 #, sh-printf-format
 msgid "%s failed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:307
+#: bin/p94-brew-bootstrap:319
 #, sh-printf-format
 msgid "installed (%s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:330
+#: bin/p94-brew-bootstrap:342
 #, sh-printf-format
 msgid "would add from %s (Homebrew is still missing)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:336
+#: bin/p94-brew-bootstrap:348
 #, sh-printf-format
 msgid "would add from %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:341
+#: bin/p94-brew-bootstrap:353
 #, sh-printf-format
 msgid "added from %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:346
+#: bin/p94-brew-bootstrap:358
 #, sh-printf-format
 msgid "the tap clone %s has uncommitted changes; check with: git -C %s status"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:352 bin/p94-brew-bootstrap:362
+#: bin/p94-brew-bootstrap:364 bin/p94-brew-bootstrap:374
 #, sh-printf-format
 msgid "already added (%s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:358
+#: bin/p94-brew-bootstrap:370
 #, sh-printf-format
 msgid "the tap clone %s cannot be fast-forwarded; check with: git -C %s status"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:364
+#: bin/p94-brew-bootstrap:376
 #, sh-printf-format
 msgid "fast-forwarded to %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:368
+#: bin/p94-brew-bootstrap:380
 #, sh-printf-format
 msgid "would switch origin to %s (currently %s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:378
+#: bin/p94-brew-bootstrap:390
 #, sh-printf-format
 msgid "origin switched to %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:400
+#: bin/p94-brew-bootstrap:416
 #, sh-printf-format
 msgid ""
 "gcc is missing under %s/opt/gcc; run brew install --skip-post-install gcc "
 "first"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:412
+#: bin/p94-brew-bootstrap:428
 msgid ""
 "would set up gcc, steamos-sysroot and the toolchain (Homebrew is still "
 "missing)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:418
+#: bin/p94-brew-bootstrap:434
 msgid "tap"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:419
+#: bin/p94-brew-bootstrap:435
 msgid "install gcc"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:420
+#: bin/p94-brew-bootstrap:436
 msgid "pin gcc"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:421
+#: bin/p94-brew-bootstrap:438
 msgid "install steamos-sysroot"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:426 bin/p94-brew-bootstrap:454
-#: bin/p94-brew-bootstrap:690
+#: bin/p94-brew-bootstrap:440
+msgid "upgrade steamos-sysroot"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:446 bin/p94-brew-bootstrap:477
+#: bin/p94-brew-bootstrap:713
 msgid "already set up"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:428
+#: bin/p94-brew-bootstrap:448
 #, sh-printf-format
 msgid "would set up (%s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:435
+#: bin/p94-brew-bootstrap:455
 msgid "mirror formulas refreshed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:437
+#: bin/p94-brew-bootstrap:457
 msgid "Downloading gcc; this takes a few minutes."
 msgstr ""
 
-#: bin/p94-brew-bootstrap:439
+#: bin/p94-brew-bootstrap:459
 msgid "gcc installed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:443
+#: bin/p94-brew-bootstrap:463
 msgid "gcc pinned"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:447
+#: bin/p94-brew-bootstrap:467
 msgid "steamos-sysroot installed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:451
+#: bin/p94-brew-bootstrap:470
+msgid "steamos-sysroot upgraded"
+msgstr ""
+
+#: bin/p94-brew-bootstrap:474
 msgid "setup"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:458
+#: bin/p94-brew-bootstrap:481
 #, sh-printf-format
 msgid "set up (%s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:465
+#: bin/p94-brew-bootstrap:488
 msgid "would install the Brewfile (Homebrew is still missing)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:469
+#: bin/p94-brew-bootstrap:492
 msgid "already installed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:471
+#: bin/p94-brew-bootstrap:494
 #, sh-printf-format
 msgid "would install (brew bundle install --file %s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:473
+#: bin/p94-brew-bootstrap:496
 msgid ""
 "Installing the Brewfile; this takes several minutes, depending on the "
 "network."
 msgstr ""
 
-#: bin/p94-brew-bootstrap:475
+#: bin/p94-brew-bootstrap:498
 #, sh-printf-format
 msgid ""
 "%s failed (output above); run the bootstrap again after fixing the cause"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:509
+#: bin/p94-brew-bootstrap:532
 msgid "would load the check tools (Homebrew is still missing)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:511
+#: bin/p94-brew-bootstrap:534
 msgid "already loaded"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:513
+#: bin/p94-brew-bootstrap:536
 msgid "would load Ruby gems for brew style, audit and test"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:515
+#: bin/p94-brew-bootstrap:538
 msgid ""
 "Downloading and compiling the Ruby gems for brew style, audit and test; this "
 "takes a few minutes."
 msgstr ""
 
-#: bin/p94-brew-bootstrap:519
+#: bin/p94-brew-bootstrap:542
 #, sh-printf-format
 msgid ""
 "bundle install for the check tools failed (output above); check gcc and make "
 "under %s/bin"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:523 bin/p94-brew-bootstrap:525
+#: bin/p94-brew-bootstrap:546 bin/p94-brew-bootstrap:548
 #, sh-printf-format
 msgid "%s reports findings (output above)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:526
+#: bin/p94-brew-bootstrap:549
 msgid "loaded"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:532
+#: bin/p94-brew-bootstrap:555
 msgid "skipped (Homebrew is still missing)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:536
+#: bin/p94-brew-bootstrap:559
 msgid "brew doctor and brew p94-toolchain check skipped in the dry run"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:541
+#: bin/p94-brew-bootstrap:564
 msgid "brew doctor reports no findings"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:543
+#: bin/p94-brew-bootstrap:566
 msgid "brew doctor reports findings (above)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:545
+#: bin/p94-brew-bootstrap:568
 msgid ""
 "brew p94-toolchain check reports findings; details: brew p94-toolchain check"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:546
+#: bin/p94-brew-bootstrap:569
 msgid "Open a new shell: exec bash -l"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:589
+#: bin/p94-brew-bootstrap:612
 msgid ""
 "chezmoi is missing; the shell integration cannot be set up without it (--no-"
 "chezmoi skips it)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:592
+#: bin/p94-brew-bootstrap:615
 #, sh-printf-format
 msgid "the chezmoi source %s is not in a Git repository"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:618
+#: bin/p94-brew-bootstrap:641
 #, sh-printf-format
 msgid ""
 "the chezmoi source has uncommitted changes; commit or discard them first "
 "(git -C %s status)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:620
+#: bin/p94-brew-bootstrap:643
 #, sh-printf-format
 msgid "%s differs from the chezmoi source; check with: chezmoi diff %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:636
+#: bin/p94-brew-bootstrap:659
 #, sh-printf-format
 msgid ""
 "git push failed; the commit stays local; push later with: git -C %s push"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:647
+#: bin/p94-brew-bootstrap:670
 #, sh-printf-format
 msgid "would copy: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:648
+#: bin/p94-brew-bootstrap:671
 #, sh-printf-format
 msgid "would insert block: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:649
+#: bin/p94-brew-bootstrap:672
 #, sh-printf-format
 msgid "would apply: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:650
+#: bin/p94-brew-bootstrap:673
 #, sh-printf-format
 msgid "would push: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:651 bin/p94-brew-bootstrap:895
+#: bin/p94-brew-bootstrap:674 bin/p94-brew-bootstrap:918
 #, sh-printf-format
 msgid "would delete: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:652
+#: bin/p94-brew-bootstrap:675
 #, sh-printf-format
 msgid "would remove block: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:666
+#: bin/p94-brew-bootstrap:689
 msgid "skipped (--no-chezmoi)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:696 bin/p94-brew-bootstrap:770
+#: bin/p94-brew-bootstrap:719 bin/p94-brew-bootstrap:793
 #, sh-printf-format
 msgid "would commit: %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:699
+#: bin/p94-brew-bootstrap:722
 #, sh-printf-format
 msgid "would set up the integration (%d step, see above)"
 msgid_plural "would set up the integration (%d steps, see above)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: bin/p94-brew-bootstrap:706
+#: bin/p94-brew-bootstrap:729
 msgid "applied (chezmoi apply)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:710
+#: bin/p94-brew-bootstrap:733
 msgid "pushed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:732
+#: bin/p94-brew-bootstrap:755
 #, sh-printf-format
 msgid ""
 "anchor for the block not found in %s (line \"fi\" after environment-d-"
 "generator); nothing written"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:744
+#: bin/p94-brew-bootstrap:767
 #, sh-printf-format
 msgid "set up (chezmoi commit %s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:750 bin/p94-brew-bootstrap:765
+#: bin/p94-brew-bootstrap:773 bin/p94-brew-bootstrap:788
 msgid "already done (no shell integration was set up)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:772
+#: bin/p94-brew-bootstrap:795
 #, sh-printf-format
 msgid "would remove the integration (%d step, see above)"
 msgid_plural "would remove the integration (%d steps, see above)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: bin/p94-brew-bootstrap:801
+#: bin/p94-brew-bootstrap:824
 #, sh-printf-format
 msgid "removed (chezmoi commit %s)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:809
+#: bin/p94-brew-bootstrap:832
 msgid "Prerequisites"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:809
+#: bin/p94-brew-bootstrap:832
 msgid "Prefix"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:809
+#: bin/p94-brew-bootstrap:832
 msgid "Tap"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:809
+#: bin/p94-brew-bootstrap:832
 msgid "Shell integration"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:809
+#: bin/p94-brew-bootstrap:832
 msgid "Toolchain"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:810
+#: bin/p94-brew-bootstrap:833
 msgid "Check tools"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:810
+#: bin/p94-brew-bootstrap:833
 msgid "Finish"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:811
+#: bin/p94-brew-bootstrap:834
 msgid "Confirmation"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:811
+#: bin/p94-brew-bootstrap:834
 msgid "Links"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:811
+#: bin/p94-brew-bootstrap:834
 msgid "Shell"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:811
+#: bin/p94-brew-bootstrap:834
 msgid "Trust"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:811
+#: bin/p94-brew-bootstrap:834
 msgid "Folders"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:811
+#: bin/p94-brew-bootstrap:834
 msgid "State"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:818
+#: bin/p94-brew-bootstrap:841
 #, sh-printf-format
 msgid "would ask: remove Homebrew with all formulas from %s?"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:819
+#: bin/p94-brew-bootstrap:842
 #, sh-printf-format
 msgid "Remove Homebrew with all formulas from %s?"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:820
+#: bin/p94-brew-bootstrap:843
 msgid "confirmed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:822
+#: bin/p94-brew-bootstrap:845
 msgid "Aborted; nothing changed."
 msgstr ""
 
-#: bin/p94-brew-bootstrap:833
+#: bin/p94-brew-bootstrap:856
 msgid "links removed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:836
+#: bin/p94-brew-bootstrap:859
 msgid "already done (brew p94-link not present)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:846
+#: bin/p94-brew-bootstrap:869
 #, sh-printf-format
 msgid "trust for %s removed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:849
+#: bin/p94-brew-bootstrap:872
 msgid "already done (tap not added)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:855 bin/p94-brew-bootstrap:869
-#: bin/p94-brew-bootstrap:893
+#: bin/p94-brew-bootstrap:878 bin/p94-brew-bootstrap:892
+#: bin/p94-brew-bootstrap:916
 msgid "already removed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:857
+#: bin/p94-brew-bootstrap:880
 #, sh-printf-format
 msgid "would download uninstall.sh from commit %s, verify and run it"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:863
+#: bin/p94-brew-bootstrap:886
 msgid "Homebrew removed"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:872
+#: bin/p94-brew-bootstrap:895
 #, sh-printf-format
 msgid "would remove once Homebrew is gone: %s and /home/linuxbrew (with sudo)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:874
+#: bin/p94-brew-bootstrap:897
 #, sh-printf-format
 msgid "%s is not empty and stays; check the contents with: ls -A %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:875
+#: bin/p94-brew-bootstrap:898
 msgid "not removed (not empty)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:877
+#: bin/p94-brew-bootstrap:900
 #, sh-printf-format
 msgid "would remove: %s and /home/linuxbrew (with sudo)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:882
+#: bin/p94-brew-bootstrap:905
 #, sh-printf-format
 msgid "sudo is required to remove /home/linuxbrew; run in a terminal: sudo %s"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:883
+#: bin/p94-brew-bootstrap:906
 msgid "removed (/home/linuxbrew)"
 msgstr ""
 
-#: bin/p94-brew-bootstrap:898
+#: bin/p94-brew-bootstrap:921
 #, sh-printf-format
 msgid "deleted: %s"
 msgstr ""

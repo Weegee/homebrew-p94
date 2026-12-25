@@ -289,8 +289,19 @@ step_prefix() {
     fi
 }
 
+# In a first run the shell integration has not put Homebrew into PATH yet, but the commands started from
+# here (brew p94-sync, formula builds) look up brew and its tools there. Appended: system commands win.
+add_brew_path() {
+    local dir
+    for dir in "$PREFIX/bin" "$PREFIX/sbin"; do
+        [[ :$PATH: == *":$dir:"* ]] || PATH=$PATH:$dir
+    done
+    export PATH
+}
+
 step_homebrew() {
     if [[ -x $BREW ]]; then
+        add_brew_path
         result_done "$(tf "$(gettext 'already installed (%s)')" "$("$BREW" --version | sed -n 1p)")"
     elif ((DRY_RUN)); then
         result_would "$(tf "$(gettext 'would install (install.sh from commit %s, the checksum is verified)')" "${INSTALL_COMMIT:0:7}")"
@@ -301,6 +312,7 @@ step_homebrew() {
         run env NONINTERACTIVE=1 /bin/bash "$TMP/install.sh" ||
             fail_cmd install.sh
         [[ -x $BREW ]] || fail "$(tf "$(gettext '%s is missing after the installation')" "$BREW")"
+        add_brew_path
         if [[ ! -e $PREFIX/etc/bash_completion.d/brew ]]; then
             run "$BREW" completions link || warn "$(tf "$(gettext '%s failed')" 'brew completions link')"
         fi
@@ -391,19 +403,23 @@ toolchain_ok() {
     "$BREW" p94-toolchain check -q >/dev/null 2>&1
 }
 
-# Homebrew refuses every source install while bin/gcc and bin/clang are missing, and the sysroot is what
-# provides bin/gcc. For that one install a temporary bin/clang link stands in (docs/p94-toolchain.md).
-install_sysroot() {
+brew_outdated() { # $1: formula; true when the tap has a newer version than the installed one
+    [[ -n $("$BREW" outdated --quiet "$1" 2>/dev/null) ]]
+}
+
+# Homebrew refuses a source install while bin/clang is missing. The sysroot provides bin/gcc, but an
+# upgrade takes that link away too, so a temporary bin/clang link stands in (docs/p94-toolchain.md).
+build_sysroot() { # $1: install or upgrade
     local stub=$PREFIX/bin/clang gcc_bin made=0 rc=0
-    if [[ ! -e $stub && ! -e $PREFIX/bin/gcc ]]; then
+    if [[ ! -e $stub ]]; then
         gcc_bin=$(printf '%s\n' "$PREFIX"/opt/gcc/bin/gcc-[0-9]* | sort -V | tail -n 1)
         [[ -e $gcc_bin ]] || fail "$(tf "$(gettext 'gcc is missing under %s/opt/gcc; run brew install --skip-post-install gcc first')" "$PREFIX")"
         ln -s "../opt/gcc/bin/${gcc_bin##*/}" "$stub"
         made=1
     fi
-    run "$BREW" install "$TAP/steamos-sysroot" || rc=$?
+    run "$BREW" "$1" "$TAP/steamos-sysroot" || rc=$?
     ((!made)) || rm -f "$stub"
-    ((rc == 0)) || fail_cmd "brew install $TAP/steamos-sysroot"
+    ((rc == 0)) || fail_cmd "brew $1 $TAP/steamos-sysroot"
 }
 
 step_toolchain() {
@@ -418,7 +434,11 @@ step_toolchain() {
         [[ ! -d $dir ]] && pending+=("$(gettext 'tap')")
         brew_has gcc || pending+=("$(gettext 'install gcc')")
         brew_pinned gcc || pending+=("$(gettext 'pin gcc')")
-        brew_has steamos-sysroot || pending+=("$(gettext 'install steamos-sysroot')")
+        if ! brew_has steamos-sysroot; then
+            pending+=("$(gettext 'install steamos-sysroot')")
+        elif brew_outdated "$TAP/steamos-sysroot"; then
+            pending+=("$(gettext 'upgrade steamos-sysroot')")
+        fi
         if ((${#pending[@]} == 0)) && ! toolchain_ok; then
             pending+=("p94-toolchain setup")
         fi
@@ -443,8 +463,11 @@ step_toolchain() {
         done_list+=("$(gettext 'gcc pinned')")
     fi
     if ! brew_has steamos-sysroot; then
-        install_sysroot
+        build_sysroot install
         done_list+=("$(gettext 'steamos-sysroot installed')")
+    elif brew_outdated "$TAP/steamos-sysroot"; then
+        build_sysroot upgrade
+        done_list+=("$(gettext 'steamos-sysroot upgraded')")
     fi
     if ! toolchain_ok; then
         run "$BREW" p94-toolchain setup || fail_cmd brew p94-toolchain setup

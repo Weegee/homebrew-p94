@@ -7,7 +7,8 @@ English: [docs/homebrew-einrichten.md](../homebrew-einrichten.md)
 Das Skript installiert Homebrew nach `/home/linuxbrew/.linuxbrew`, bindet den Tap und die Shell ein und richtet
 Toolchain und Brewfile ein. Voraussetzungen: SteamOS 3.9, ein normaler Benutzer (nicht root), `git`, `curl`, `bsdtar`
 und `/usr/bin/python3` aus dem Abbild. `sudo` braucht es einmal, um `/home/linuxbrew` anzulegen. Mit
-`--tap-from-project` bindet es den Tap aus dem Projektordner ein, etwa zum Prüfen eigener Änderungen.
+`--tap-from-project` bindet es den Tap aus dem Projektordner ein, etwa zum Prüfen eigener Änderungen oder wenn die Formeln
+auf GitHub älter als das System sind.
 
 1. Klone das Projekt und wechsle hinein:
 

@@ -190,12 +190,10 @@ class ChecksTest(Tree):
         self.assertEqual(failed, [])
 
     def test_header_mismatch_text(self):
-        labels = [c.label for c in self.checks(db=local_db(glibc="2.44-1"))]
-        self.assertIn(
-            "glibc headers 2.43+r37-1 do not match glibc 2.44-1 on the system. "
-            "Renew: brew p94-sync",
-            labels,
-        )
+        by_label = {c.label: c for c in self.checks(db=local_db(glibc="2.44-1"))}
+        check = by_label["glibc headers 2.43+r37-1 do not match glibc 2.44-1 on the system"]
+        self.assertFalse(check.ok)
+        self.assertIn("bin/p94-brew-bootstrap --tap-from-project", check.hint)
 
     def test_header_match_text(self):
         labels = [c.label for c in self.checks()]

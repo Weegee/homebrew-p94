@@ -14,7 +14,7 @@ schreibt. `p94-brew-bootstrap` erledigt das in Schritt 6; von Hand geht es so:
    ```
 
 2. Installiere das Sysroot. Homebrew lehnt Quell-Installationen ab, solange `bin/clang` fehlt; lege dafür einen Link
-   an und entferne ihn danach (ersetze `16` durch die Hauptversion von gcc):
+   an und entferne ihn danach (ersetze `16` durch die Hauptversion von gcc). Denselben Link braucht `brew upgrade steamos-sysroot`:
 
    ```bash
    ln -s ../opt/gcc/bin/gcc-16 /home/linuxbrew/.linuxbrew/bin/clang
@@ -34,8 +34,9 @@ Erwartet: lauter `✓` und zuletzt `✓ Toolchain bereit`.
 
 ## Nach einem SteamOS-Update
 
-Prüfe die Header mit `brew p94-toolchain check`. Passen sie nicht mehr, nennt die Prüfung den Befehl zum Erneuern
-(`brew p94-sync`). Aktualisiere gcc mit `brew p94-toolchain gcc-upgrade` statt mit `brew upgrade gcc`; `--dry-run`
+Prüfe die Header mit `brew p94-toolchain check`. Passen sie nicht mehr, starte im Projektordner
+`bin/p94-brew-bootstrap --tap-from-project`: Es erneuert die Formeln aus diesem System, auch wenn die auf GitHub älter
+sind, und aktualisiert `steamos-sysroot`. Aktualisiere gcc mit `brew p94-toolchain gcc-upgrade` statt mit `brew upgrade gcc`; `--dry-run`
 zeigt vorher die Schritte. `gcc-upgrade` ist nur im Trockenlauf und mit Attrappen geprüft, nicht an einem echten
 gcc-Wechsel.
 

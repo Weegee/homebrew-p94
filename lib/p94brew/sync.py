@@ -30,6 +30,9 @@ PROJECT_ENV = "P94_TAP_PROJECT"
 LEGACY_PROJECT_ENV = "P94_TAP_PROJEKT"
 PROJECT_DEFAULT = "Projects/Linux/homebrew-p94"
 SOURCE_KEYS = {"name", "url", "formulae"}
+# Author of a commit where git has no identity; .invalid is reserved, never a real address.
+FALLBACK_NAME = "brew p94-sync"
+FALLBACK_EMAIL = "p94-sync@homebrew.invalid"
 
 
 @dataclass
@@ -87,6 +90,7 @@ class TapInfo:
     branch: str
     check_unavailable: bool = False  # set once brew style or audit cannot run on this system
     ci_noted: bool = False  # the CI hint was printed
+    ident_noted: bool = False  # the placeholder author was announced
 
 
 def _git(runner: Runner, repo: Path, *args: str, check: bool = True) -> str:
@@ -132,7 +136,7 @@ def _project_dir(tap: str, clone: Path, runner: Runner) -> Path:
 
 def tap_info(tap: str, runner: Runner) -> TapInfo:
     """Locate the tap clone and the repository its commits belong to."""
-    result = runner.run(["brew", "--repository", tap], check=True)
+    result = runner.run([str(env.brew_bin()), "--repository", tap], check=True)
     path = Path(result.stdout.strip())
     if not path.is_dir():
         raise CliError(_("tap %s is not tapped; tap it with: bin/p94-brew-bootstrap") % tap)
@@ -195,7 +199,7 @@ def verify(
         target.write_text(text, encoding="utf-8")
         name = f"{info.name}/{formula}"
         for command in (["style", "--formula", name], ["audit", "--formula", name]):
-            result = runner.run(["brew", *command])
+            result = runner.run([str(env.brew_bin()), *command])
             if result.returncode != 0:
                 if cannot_build(result.stdout + result.stderr):
                     # Audit needs the same gems, so there is nothing left to try.
@@ -228,13 +232,41 @@ def verify(
     return ok
 
 
-def commit(info: TapInfo, formula: str, text: str, version: str, runner: Runner) -> None:
-    """Write the formula into the project repository and commit it there."""
+def _identity_env(info: TapInfo, runner: Runner, output: Output) -> dict[str, str]:
+    """A placeholder author for this one commit where git has none; no git config is written."""
+    extra: dict[str, str] = {}
+    for role in ("AUTHOR", "COMMITTER"):
+        probe = ["git", "-C", str(info.source_repo), "var", f"GIT_{role}_IDENT"]
+        if runner.run(probe).returncode != 0:
+            extra[f"GIT_{role}_NAME"] = FALLBACK_NAME
+            extra[f"GIT_{role}_EMAIL"] = FALLBACK_EMAIL
+    if extra and not info.ident_noted:
+        info.ident_noted = True
+        output.warn(
+            _(
+                "git has no user name or email: committing as %s, git config unchanged; "
+                "check the author before you push"
+            )
+            % f"{FALLBACK_NAME} <{FALLBACK_EMAIL}>"
+        )
+    return extra
+
+
+def commit(
+    info: TapInfo, formula: str, text: str, version: str, runner: Runner, output: Output
+) -> None:
+    """Write the formula into the project repository and commit it there.
+
+    A formula the project already holds (an earlier run that was not pushed) needs no commit.
+    """
     target = info.source_repo / "Formula" / f"{formula}.rb"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
     rel = f"Formula/{formula}.rb"
     runner.run(["git", "-C", str(info.source_repo), "add", "--", rel], check=True)
+    staged = ["git", "-C", str(info.source_repo), "diff", "--cached", "--quiet", "--", rel]
+    if runner.run(staged).returncode == 0:
+        return
     runner.run(
         [
             "git",
@@ -248,6 +280,7 @@ def commit(info: TapInfo, formula: str, text: str, version: str, runner: Runner)
             rel,
         ],
         check=True,
+        env_extra=_identity_env(info, runner, output),
     )
 
 
@@ -349,7 +382,7 @@ def process_source(
             row.changed = False
             continue
         try:
-            commit(info, formula, text, new_version, runner)
+            commit(info, formula, text, new_version, runner, output)
         except CliError as exc:
             row.result = _error_text(exc)
             row.error = True
@@ -393,7 +426,7 @@ def process_list(
             row.error = True
             row.changed = False
         else:
-            commit(info, lst.formula, text, row.new, runner)
+            commit(info, lst.formula, text, row.new, runner, output)
             row.result = _("updated") if old_text is not None else _("new")
     except (CliError, OSError, ValueError) as exc:
         row.result = _error_text(exc)
@@ -553,10 +586,10 @@ def _upgrade(info: TapInfo, changed: list[Row], runner: Runner, output: Output) 
     upgraded = False
     for row in changed:
         name = f"{info.name}/{row.formula}"
-        listed = runner.run(["brew", "list", "--formula", "--versions", name])
+        listed = runner.run([str(env.brew_bin()), "list", "--formula", "--versions", name])
         if listed.returncode == 0 and listed.stdout.strip():
             output.info(_("Upgrading %s ...") % name)
-            runner.run(["brew", "upgrade", name], check=True, capture=False)
+            runner.run([str(env.brew_bin()), "upgrade", name], check=True, capture=False)
             upgraded = True
         else:
             output.info(

@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) | Deutsch
 
+## Unveröffentlicht
+
+- Ein erster Lauf von `p94-brew-bootstrap` bricht in Schritt 6 nicht mehr mit `No such file or directory: 'brew'` ab: Die gestarteten Befehle finden Homebrew schon vor einer neuen Shell.
+- `p94-brew-bootstrap` aktualisiert `steamos-sysroot`, wenn der Tap eine neuere Version hat, mit dem vorübergehenden Link `bin/clang`, den das Upgrade braucht.
+- `brew p94-sync` committet auch auf einem Gerät ohne git-Namen oder -E-Mail, mit einem Platzhalter als Autor und einer Warnung; deine git-Konfiguration bleibt unverändert.
+- Ein zweites `brew p94-sync` vor dem `git push` schlägt nicht mehr fehl.
+- Passen die Header nicht zum System, nennt `brew p94-toolchain` als Abhilfe `bin/p94-brew-bootstrap --tap-from-project`.
+
 ## 20261223.01 (2026-12-23)
 
 - `brew p94-link` endet nicht mehr mit einem Fehler, wenn eine Vorlagen-Unit (`NAME@.service`) wegfällt: Es stoppt die laufenden Instanzen.

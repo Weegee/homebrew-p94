@@ -48,7 +48,9 @@ each release.
    command -v COMMAND
    ```
 
-You run `git push` yourself. The command exits with 1 on an error, for example when `brew style` or `brew audit`
+You run `git push` yourself. A tap that comes from GitHub gets the new formulas only after that push. If git has no user
+name or email, the commit carries the placeholder `brew p94-sync <p94-sync@homebrew.invalid>`; your git config stays
+unchanged. The command exits with 1 on an error, for example when `brew style` or `brew audit`
 report findings. If a library is missing in both the image and the list, the command stops and names it. If a SteamOS
 update is running, finish it and restart.
 
