@@ -1,9 +1,10 @@
 class SteamosUnattended < Formula
   desc "Keeps Flatpak and Homebrew current in the background without disturbing a game"
   homepage "https://github.com/Weegee/p94"
-  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-20261224.02.tar.gz"
-  sha256 "68c88f4e4a414486c58165e83792550dc2c1da1ae56b8a95ddd8c3cf6b652a76"
+  url "https://github.com/Weegee/p94/releases/download/src/steamos-unattended-upgrades-1.0.0.tar.gz"
+  sha256 "904020141a81c8e92668695b75317cd77531293875d4da2d441e453579488d0b"
   license "GPL-3.0-or-later"
+  version_scheme 1
 
   depends_on "gettext" => :build
   depends_on "make" => :build
