@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) | Deutsch
 
+## Unveröffentlicht
+
+- `brew p94-sync` und `p94-formula-try` nehmen neben Datums-Tags auch Release-Tags `vMAJOR.MINOR.PATCH` an und halten sie für neuer als jedes Datum.
+
 ## 20261225.01 (2026-12-25)
 
 - Ein erster Lauf von `p94-brew-bootstrap` bricht in Schritt 6 nicht mehr mit `No such file or directory: 'brew'` ab: Die gestarteten Befehle finden Homebrew schon vor einer neuen Shell.

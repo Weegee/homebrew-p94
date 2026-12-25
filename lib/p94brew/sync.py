@@ -331,7 +331,7 @@ def process_source(
     except CliError as exc:
         return [Row(source.name, result=_error_text(exc), error=True)]
     if tag is None:
-        return [Row(source.name, result=_("skipped: no tag vYYYYMMDD.NN"), skipped=True)]
+        return [Row(source.name, result=_("skipped: no version tag"), skipped=True)]
     new_version = _version_of(tag.name)
     try:
         cache = cache_root / f"{source.name}.git"

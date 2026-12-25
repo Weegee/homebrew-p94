@@ -7,7 +7,7 @@ import re
 from .cli import CliError
 from .i18n import _
 
-SOURCE_TAG_RE = re.compile(r"^v\d{8}\.\d{2}$")
+SOURCE_TAG_RE = re.compile(r"^v(?:\d{8}\.\d{2}|\d+\.\d+\.\d+)$")
 _REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 _URL_LINE = re.compile(r'^(?P<indent>[ \t]*)url[ \t]+"(?P<url>[^"]*)"', re.MULTILINE)
 _TAG = re.compile(r'(?P<key>\btag:\s*)"(?P<value>[^"]*)"')
@@ -46,7 +46,7 @@ def get_source(text: str) -> tuple[str, str | None, str | None]:
 def set_source(text: str, url: str, tag: str, revision: str) -> str:
     """Replace url, tag and revision; a local path additionally gets ``using: :git``."""
     if not SOURCE_TAG_RE.match(tag):
-        raise CliError(_("tag '%s' does not match vYYYYMMDD.NN") % tag)
+        raise CliError(_("tag '%s' does not match vMAJOR.MINOR.PATCH or vYYYYMMDD.NN") % tag)
     if not _REVISION_RE.match(revision):
         raise CliError(_("revision '%s' is not a 40-character commit hash") % revision)
     start, end, statement = _statement(text)

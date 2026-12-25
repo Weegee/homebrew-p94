@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 07:02+0100\n"
+"POT-Creation-Date: 2026-12-25 12:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -99,7 +99,7 @@ msgstr ""
 
 #: lib/p94brew/formula_edit.py:49
 #, python-format
-msgid "tag '%s' does not match vYYYYMMDD.NN"
+msgid "tag '%s' does not match vMAJOR.MINOR.PATCH or vYYYYMMDD.NN"
 msgstr ""
 
 #: lib/p94brew/formula_edit.py:51 lib/p94brew/formula_edit.py:79
@@ -1130,7 +1130,7 @@ msgid "skipped: repository not found"
 msgstr ""
 
 #: lib/p94brew/sync.py:334
-msgid "skipped: no tag vYYYYMMDD.NN"
+msgid "skipped: no version tag"
 msgstr ""
 
 #: lib/p94brew/sync.py:348 lib/p94brew/sync.py:357

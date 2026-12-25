@@ -10,7 +10,7 @@ from .cli import CliError
 from .i18n import _
 from .runner import Runner
 
-TAG_RE = re.compile(r"^v(\d{8})\.(\d{2})$")
+TAG_RE = re.compile(r"^v(?:(\d{8})\.(\d{2})|(\d+)\.(\d+)\.(\d+))$")
 _GIT_ENV = {"GIT_TERMINAL_PROMPT": "0"}
 _CREDENTIALS = re.compile(r"(://)[^/@\s]+@")
 
@@ -31,7 +31,7 @@ def _last_line(text: str) -> str:
 
 
 def list_tags(url: str, runner: Runner) -> list[Tag]:
-    """Tags ``vJJJJMMTT.NN`` of a remote; for annotated tags the commit behind the tag."""
+    """Version tags of a remote; for annotated tags the commit behind the tag."""
     result = runner.run(["git", "ls-remote", "--tags", url], env_extra=_GIT_ENV)
     if result.returncode != 0:
         err = result.stderr
@@ -58,10 +58,17 @@ def list_tags(url: str, runner: Runner) -> list[Tag]:
 
 
 def newest(tags: list[Tag]) -> Tag | None:
-    """The tag with the highest (date, NN)."""
+    """The highest version; MAJOR.MINOR.PATCH is newer than any date version."""
     if not tags:
         return None
-    return max(tags, key=lambda t: tuple(int(g) for g in TAG_RE.match(t.name).groups()))
+    return max(tags, key=lambda t: _order(t.name))
+
+
+def _order(name: str) -> tuple[int, ...]:
+    date, number, *semver = TAG_RE.match(name).groups()
+    if date is None:
+        return (1, *map(int, semver))
+    return (0, int(date), int(number))
 
 
 def fetch_tag(url: str, tag: str, cache: Path, runner: Runner) -> None:

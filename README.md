@@ -23,7 +23,7 @@ Homebrew must be installed. If it is not, [`p94-brew-bootstrap`](docs/homebrew-e
    brew install weegee/p94/claude-tools
    ```
 
-3. Check that it runs with `claude-brain --version`. Expect one line, `claude-brain YYYYMMDD.NN`.
+3. Check that it runs with `claude-brain --version`. Expect one line, `claude-brain MAJOR.MINOR.PATCH`.
 
 Formulae never write to your home directory. Their caveats name the command `brew p94-link FORMULA`.
 

@@ -2,6 +2,10 @@
 
 English | [Deutsch](CHANGELOG.de.md)
 
+## Unreleased
+
+- `brew p94-sync` and `p94-formula-try` accept release tags `vMAJOR.MINOR.PATCH` besides date tags, and take them as newer than any date.
+
 ## 20261225.01 (2026-12-25)
 
 - A first run of `p94-brew-bootstrap` no longer stops in step 6 with `No such file or directory: 'brew'`: the commands it starts find Homebrew before a new shell does.

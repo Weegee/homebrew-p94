@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: homebrew-p94\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 07:01+0100\n"
+"POT-Creation-Date: 2026-12-25 12:10+0100\n"
 "PO-Revision-Date: 2026-12-02 12:30+0100\n"
 "Last-Translator: Weegee\n"
 "Language-Team: German\n"
@@ -93,8 +93,8 @@ msgstr "Vorlage ohne url-Anweisung"
 
 #: lib/p94brew/formula_edit.py:49
 #, python-format
-msgid "tag '%s' does not match vYYYYMMDD.NN"
-msgstr "Tag '%s' passt nicht zu vJJJJMMTT.NN"
+msgid "tag '%s' does not match vMAJOR.MINOR.PATCH or vYYYYMMDD.NN"
+msgstr "Tag '%s' passt nicht zu vMAJOR.MINOR.PATCH oder vJJJJMMTT.NN"
 
 #: lib/p94brew/formula_edit.py:51 lib/p94brew/formula_edit.py:79
 #, python-format
@@ -1191,8 +1191,8 @@ msgid "skipped: repository not found"
 msgstr "übersprungen: Repository nicht gefunden"
 
 #: lib/p94brew/sync.py:334
-msgid "skipped: no tag vYYYYMMDD.NN"
-msgstr "übersprungen: kein Tag vJJJJMMTT.NN"
+msgid "skipped: no version tag"
+msgstr "übersprungen: kein Versions-Tag"
 
 #: lib/p94brew/sync.py:348 lib/p94brew/sync.py:357
 #, python-format
@@ -1389,8 +1389,7 @@ msgid ""
 "%(name)s headers %(headers)s do not match %(name)s %(installed)s on the "
 "system"
 msgstr ""
-"%(name)s-Header %(headers)s passen nicht zu %(name)s %(installed)s im "
-"System"
+"%(name)s-Header %(headers)s passen nicht zu %(name)s %(installed)s im System"
 
 #: lib/p94brew/toolchain.py:213
 #, python-format
@@ -1398,8 +1397,8 @@ msgid ""
 "%s in the project folder (renews the formulas from this system and upgrades "
 "steamos-sysroot)"
 msgstr ""
-"%s im Projektordner (erneuert die Formeln aus diesem System und "
-"aktualisiert steamos-sysroot)"
+"%s im Projektordner (erneuert die Formeln aus diesem System und aktualisiert "
+"steamos-sysroot)"
 
 #: lib/p94brew/toolchain.py:225
 #, python-format
@@ -2326,6 +2325,13 @@ msgstr "entfernt (/home/linuxbrew)"
 #, sh-printf-format
 msgid "deleted: %s"
 msgstr "gelöscht: %s"
+
+#, python-format
+#~ msgid "tag '%s' does not match vYYYYMMDD.NN"
+#~ msgstr "Tag '%s' passt nicht zu vJJJJMMTT.NN"
+
+#~ msgid "skipped: no tag vYYYYMMDD.NN"
+#~ msgstr "übersprungen: kein Tag vJJJJMMTT.NN"
 
 #, python-format
 #~ msgid ""

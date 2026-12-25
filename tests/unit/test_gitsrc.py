@@ -73,6 +73,12 @@ class GitSrcTest(unittest.TestCase):
         tags = [gitsrc.Tag("v20261104.09", "a"), gitsrc.Tag("v20261104.10", "b")]
         self.assertEqual(gitsrc.newest(tags).name, "v20261104.10")
 
+    def test_newest_semver_beats_any_date(self):
+        tags = [gitsrc.Tag(n, n) for n in ("v20261225.02", "v1.9.0", "v1.10.0", "v0.1.0")]
+        self.assertEqual(gitsrc.newest(tags).name, "v1.10.0")
+        self.assertEqual(gitsrc.newest([tags[0], tags[3]]).name, "v0.1.0")
+        self.assertIsNone(gitsrc.TAG_RE.match("v1.0"))
+
     def test_fetch_list_and_read(self):
         cache = self.root / "cache" / "src.git"
         gitsrc.fetch_tag(str(self.repo), "v20261104.02", cache, self.runner)

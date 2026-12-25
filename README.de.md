@@ -23,7 +23,7 @@ Voraussetzung: Homebrew ist installiert. Wenn nicht, richtet es [`p94-brew-boots
    brew install weegee/p94/claude-tools
    ```
 
-3. Prüfe mit `claude-brain --version`, dass es läuft; erwartet ist eine Zeile `claude-brain JJJJMMTT.NN`.
+3. Prüfe mit `claude-brain --version`, dass es läuft; erwartet ist eine Zeile `claude-brain MAJOR.MINOR.PATCH`.
 
 Formeln schreiben nie ins Home; sie nennen in den Hinweisen den Befehl `brew p94-link FORMEL`.
 

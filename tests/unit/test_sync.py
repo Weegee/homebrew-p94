@@ -186,7 +186,7 @@ class SyncTest(SyncFixture):
         code, out, _, _ = self.run_sync()
         self.assertEqual(code, 0)
         self.assertIn("skipped: repository not found", out)
-        self.assertIn("skipped: no tag vYYYYMMDD.NN", out)
+        self.assertIn("skipped: no version tag", out)
 
     def test_tag_without_template(self):
         commit_file(self.untagged, "README", "y\n")
